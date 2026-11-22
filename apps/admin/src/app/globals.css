@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@import '@3dmini/ui/tokens.css';
+
+@source '../../../../packages/ui/src';
+
+/* Admin "Drewl" direction: light neutral dashboard (docs/design/DESIGN.md). */
+:root {
+  --color-bg: #f7f7f8;
+  --color-surface: #ffffff;
+  --color-tile: #f1f1f3;
+  --color-line: #e4e4e7;
+}
