@@ -1,0 +1,118 @@
+# Phase 1 draft of the public HTTP API. From Phase 2 on, docs/api/openapi.json is generated
+# from the Zod schemas in packages/contracts (`pnpm --filter @3dmini/contracts openapi`), and
+# this draft is only the roadmap for slices that are not built yet.
+openapi: 3.1.0
+info:
+  title: 3dmini API
+  version: 0.1.0-draft
+  description: |
+    Storefront and admin API. Errors are RFC 9457 application/problem+json.
+    Mutations on payments, orders, refunds and claims require an Idempotency-Key header.
+    Prices and totals are always computed by the server.
+servers:
+  - url: /api/v1
+    description: Same-origin through the Next.js rewrite
+tags:
+  - { name: health }
+  - { name: market }
+  - { name: catalog }
+  - { name: pages }
+  - { name: cart, description: S4 }
+  - { name: checkout, description: S6 }
+  - { name: orders, description: S5/S7 }
+  - { name: returns, description: S8 }
+  - { name: webhooks, description: S6/S7 }
+  - { name: admin }
+paths:
+  /health/live: { get: { tags: [health], summary: Process is up, responses: { '200': { description: OK } } } }
+  /health/ready: { get: { tags: [health], summary: Database reachable, responses: { '200': { description: Ready }, '503': { description: Not ready } } } }
+  /markets:
+    get: { tags: [market], summary: Enabled markets (country, currency), responses: { '200': { description: List } } }
+  /settings/public:
+    get: { tags: [market], summary: Public platform settings, responses: { '200': { description: Map } } }
+  /categories:
+    get:
+      tags: [catalog]
+      summary: Published categories with theme tokens
+      parameters: [{ $ref: '#/components/parameters/Locale' }]
+      responses: { '200': { description: List } }
+  /categories/{slug}:
+    get:
+      tags: [catalog]
+      parameters: [{ $ref: '#/components/parameters/Locale' }, { name: slug, in: path, required: true, schema: { type: string, maxLength: 120 } }]
+      responses: { '200': { description: Category }, '404': { $ref: '#/components/responses/Problem' } }
+  /products:
+    get:
+      tags: [catalog]
+      summary: Product list with prices for the resolved market
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - $ref: '#/components/parameters/Country'
+        - { name: category, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 24 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 200 } }
+      responses: { '200': { description: Page of products } }
+  /products/{slug}:
+    get:
+      tags: [catalog]
+      parameters: [{ $ref: '#/components/parameters/Locale' }, { $ref: '#/components/parameters/Country' }, { name: slug, in: path, required: true, schema: { type: string, maxLength: 120 } }]
+      responses: { '200': { description: Product detail with variants, prices, stock }, '404': { $ref: '#/components/responses/Problem' } }
+  /pages/{key}:
+    get:
+      tags: [pages]
+      summary: Published page blocks (home, category landing, legal)
+      parameters: [{ $ref: '#/components/parameters/Locale' }, { name: key, in: path, required: true, schema: { type: string, maxLength: 120 } }]
+      responses: { '200': { description: Page }, '404': { $ref: '#/components/responses/Problem' } }
+  /cart:
+    get: { tags: [cart], summary: Current cart with server-computed totals, responses: { '200': { description: Cart } } }
+  /cart/lines:
+    post:
+      tags: [cart]
+      summary: Add a line (variantId + quantity only)
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/AddCartLine' } } } }
+      responses: { '200': { description: Cart }, '409': { $ref: '#/components/responses/Problem' } }
+  /cart/reservations:
+    post: { tags: [cart], summary: Reserve stock (Turnstile token required), responses: { '201': { description: Reservation } } }
+  /checkout/sessions:
+    post:
+      tags: [checkout]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      summary: Create Stripe Checkout Session or COD order
+      responses: { '201': { description: Session }, '409': { $ref: '#/components/responses/Problem' }, '422': { $ref: '#/components/responses/Problem' } }
+  /orders/lookup:
+    post: { tags: [orders], summary: Guest order lookup (order number + email), responses: { '200': { description: Order } } }
+  /orders/{id}/withdrawals:
+    post:
+      tags: [returns]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }, { name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '201': { description: Withdrawal acknowledged } }
+  /webhooks/stripe:
+    post: { tags: [webhooks], summary: Stripe events (raw body, signature verified), responses: { '200': { description: Accepted } } }
+  /webhooks/furgonetka:
+    post: { tags: [webhooks], summary: Tracking events, responses: { '200': { description: Accepted } } }
+  /admin/products:
+    get: { tags: [admin], summary: Product list for admin, responses: { '200': { description: List } } }
+  /admin/settings:
+    get: { tags: [admin], summary: Platform settings with registry metadata, responses: { '200': { description: List } } }
+components:
+  parameters:
+    Locale: { name: locale, in: query, schema: { type: string, enum: [pl, en], default: pl } }
+    Country: { name: country, in: query, description: Overrides the market cookie; must be an enabled market, schema: { type: string, pattern: '^[A-Z]{2}$' } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 16, maxLength: 64 } }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      properties: { amountMinor: { type: integer }, currency: { type: string, enum: [PLN, EUR, USD] } }
+    AddCartLine:
+      type: object
+      additionalProperties: false
+      required: [variantId, quantity]
+      properties: { variantId: { type: string, format: uuid }, quantity: { type: integer, minimum: 1, maximum: 20 } }
+    Problem:
+      type: object
+      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, instance: { type: string }, errors: { type: array, items: { type: object } } }
