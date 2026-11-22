@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.avif binary
+*.webp binary
+*.glb binary
+*.ktx2 binary
+*.usdz binary
+*.woff2 binary
+*.pdf binary

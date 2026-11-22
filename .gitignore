@@ -1,0 +1,65 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+out/
+.next/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test and coverage
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+reports/
+.stryker-tmp/
+
+# Environment and secrets (only .env.example files are committed)
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+secrets/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local data volumes (Docker dev)
+.data/
+docker/volumes/
+
+# Generated 3D / media artifacts
+packages/asset-pipeline/.cache/
+packages/asset-pipeline/output/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Agent local settings (shared settings stay committed)
+.claude/settings.local.json
