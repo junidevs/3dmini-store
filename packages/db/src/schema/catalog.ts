@@ -1,0 +1,157 @@
+import type { CraftSpecs, ThemeTokens } from '@3dmini/contracts';
+import { sql } from 'drizzle-orm';
+import {
+  type AnyPgColumn,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { createdAt, tsNullable, updatedAt } from './_shared.js';
+
+/** Bounded context: catalog (+ themes). Only the catalog module writes these tables. */
+export const categories = pgTable(
+  'categories',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    slug: text().notNull().unique(),
+    parentId: uuid().references((): AnyPgColumn => categories.id, { onDelete: 'restrict' }),
+    position: integer().notNull().default(0),
+    themeKey: text(),
+    publishAt: tsNullable(),
+    unpublishAt: tsNullable(),
+    isPlaceholder: boolean().notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [check('categories_slug_format', sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`)],
+);
+
+export const categoryTranslations = pgTable(
+  'category_translations',
+  {
+    categoryId: uuid()
+      .notNull()
+      .references(() => categories.id, { onDelete: 'cascade' }),
+    locale: text().notNull(),
+    name: text().notNull(),
+    slug: text().notNull(),
+    description: text(),
+  },
+  (t) => [primaryKey({ columns: [t.categoryId, t.locale] }), unique().on(t.locale, t.slug)],
+);
+
+export const categoryThemes = pgTable('category_themes', {
+  categoryId: uuid()
+    .primaryKey()
+    .references(() => categories.id, { onDelete: 'cascade' }),
+  tokens: jsonb().$type<ThemeTokens>().notNull(),
+  updatedAt: updatedAt(),
+});
+
+export const products = pgTable(
+  'products',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    slug: text().notNull().unique(),
+    categoryId: uuid()
+      .notNull()
+      .references(() => categories.id, { onDelete: 'restrict' }),
+    productType: text().notNull(),
+    availability: text().notNull().default('in_stock'),
+    partCount: integer().notNull().default(1),
+    assemblyRequired: boolean().notNull().default(false),
+    editionSize: integer(),
+    craftSpecs: jsonb().$type<CraftSpecs>().notNull().default({}),
+    position: integer().notNull().default(0),
+    publishAt: tsNullable(),
+    unpublishAt: tsNullable(),
+    isPlaceholder: boolean().notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('products_category_idx').on(t.categoryId, t.position),
+    check(
+      'products_type_valid',
+      sql`${t.productType} in ('single','kit','bundle','base','spare_part','limited')`,
+    ),
+    check(
+      'products_availability_valid',
+      sql`${t.availability} in ('in_stock','made_to_order','preorder')`,
+    ),
+    check('products_part_count_positive', sql`${t.partCount} >= 1`),
+    check('products_edition_size_positive', sql`${t.editionSize} is null or ${t.editionSize} > 0`),
+  ],
+);
+
+export const productTranslations = pgTable(
+  'product_translations',
+  {
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    locale: text().notNull(),
+    name: text().notNull(),
+    slug: text().notNull(),
+    description: text().notNull().default(''),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.locale] }), unique().on(t.locale, t.slug)],
+);
+
+export const variants = pgTable(
+  'variants',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    sku: text().notNull().unique(),
+    scaleMm: integer().notNull(),
+    finish: text().notNull(),
+    taxClass: text().notNull().default('standard'),
+    position: integer().notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('variants_product_idx').on(t.productId),
+    check('variants_scale_valid', sql`${t.scaleMm} in (28, 32, 54, 75)`),
+    check('variants_finish_valid', sql`${t.finish} in ('unpainted','painted')`),
+  ],
+);
+
+export const mediaAssets = pgTable(
+  'media_assets',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    kind: text().notNull(),
+    url: text().notNull(),
+    width: integer().notNull(),
+    height: integer().notNull(),
+    altPl: text().notNull().default(''),
+    altEn: text().notNull().default(''),
+    isPlaceholder: boolean().notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [check('media_kind_valid', sql`${t.kind} in ('image','poster','turntable','glb','usdz')`)],
+);
+
+export const productMedia = pgTable(
+  'product_media',
+  {
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    mediaId: uuid()
+      .notNull()
+      .references(() => mediaAssets.id, { onDelete: 'restrict' }),
+    position: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.mediaId] })],
+);
