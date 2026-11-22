@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "title": "Miniatury z żywicy 28-75 mm",
+    "description": "Ręcznie wykańczane figurki z druku żywicznego. Treści demonstracyjne."
+  },
+  "nav": {
+    "skip": "Przejdź do treści",
+    "categories": "Kategorie",
+    "cart": "Koszyk",
+    "language": "English",
+    "languageHref": "/en",
+    "country": "Kraj dostawy i waluta"
+  },
+  "product": {
+    "from": "od",
+    "lowest30d": "Najniższa cena z 30 dni przed obniżką",
+    "regular": "Cena regularna",
+    "limited": "Limitowana",
+    "preorder": "Przedsprzedaż",
+    "madeToOrder": "Na zamówienie",
+    "placeholder": "Demo",
+    "variants": "Warianty",
+    "scale": "Skala",
+    "finish": "Wykończenie",
+    "unpainted": "Surowa żywica",
+    "painted": "Malowana",
+    "price": "Cena",
+    "availability": "Dostępność",
+    "inStock": "{count} szt.",
+    "outOfStock": "Brak",
+    "parts": "Liczba części",
+    "assembly": "Wymaga składania",
+    "yes": "Tak",
+    "no": "Nie",
+    "howMade": "Jak to jest zrobione",
+    "printer": "Drukarka",
+    "resin": "Żywica",
+    "layer": "Wysokość warstwy",
+    "postProcessing": "Obróbka",
+    "addToCart": "Dodaj do koszyka",
+    "cartSoon": "Koszyk i zamówienia pojawią się w kolejnych etapach (S4-S6).",
+    "safety": "Przedmiot kolekcjonerski dla osób 14+. Nie jest zabawką. Zawiera drobne elementy.",
+    "vatNote": "Cena zawiera VAT.",
+    "vatExemptNote": "Sprzedawca zwolniony z VAT (art. 113 ust. 1 ustawy o VAT)."
+  },
+  "category": { "empty": "Brak produktów w tej kategorii." },
+  "footer": {
+    "demo": "Sklep demonstracyjny - wszystkie treści to placeholdery.",
+    "terms": "Regulamin (DRAFT)"
+  },
+  "notFound": { "title": "Nie znaleziono strony", "back": "Wróć na stronę główną" }
+}

@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "Resin miniatures 28-75 mm",
+    "description": "Hand-finished resin printed miniatures. Demo content."
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "categories": "Categories",
+    "cart": "Cart",
+    "language": "Polski",
+    "languageHref": "/",
+    "country": "Delivery country and currency"
+  },
+  "product": {
+    "from": "from",
+    "lowest30d": "Lowest price in the 30 days before the reduction",
+    "regular": "Regular price",
+    "limited": "Limited",
+    "preorder": "Pre-order",
+    "madeToOrder": "Made to order",
+    "placeholder": "Demo",
+    "variants": "Variants",
+    "scale": "Scale",
+    "finish": "Finish",
+    "unpainted": "Raw resin",
+    "painted": "Painted",
+    "price": "Price",
+    "availability": "Availability",
+    "inStock": "{count} pcs",
+    "outOfStock": "Out of stock",
+    "parts": "Parts",
+    "assembly": "Assembly required",
+    "yes": "Yes",
+    "no": "No",
+    "howMade": "How it's made",
+    "printer": "Printer",
+    "resin": "Resin",
+    "layer": "Layer height",
+    "postProcessing": "Post-processing",
+    "addToCart": "Add to cart",
+    "cartSoon": "Cart and checkout arrive in the next slices (S4-S6).",
+    "safety": "Collector item for ages 14+. Not a toy. Contains small parts.",
+    "vatNote": "Price includes VAT.",
+    "vatExemptNote": "Seller is VAT-exempt (art. 113(1) Polish VAT Act)."
+  },
+  "category": { "empty": "No products in this category." },
+  "footer": { "demo": "Demo store - all content is placeholder.", "terms": "Terms (DRAFT)" },
+  "notFound": { "title": "Page not found", "back": "Back to the home page" }
+}

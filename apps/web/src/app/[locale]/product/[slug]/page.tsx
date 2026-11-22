@@ -1,0 +1,209 @@
+import { Badge, Button, PriceTag, themeCss } from '@3dmini/ui';
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { type AppLocale, hrefFor } from '../../../../i18n/routing';
+import { ApiNotFound, api } from '../../../../lib/api';
+
+type Params = Promise<{ locale: AppLocale; slug: string }>;
+
+async function load(locale: AppLocale, slug: string) {
+  try {
+    return await api.product(locale, slug);
+  } catch (error) {
+    if (error instanceof ApiNotFound) notFound();
+    throw error;
+  }
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const product = await load(locale, slug);
+  return { title: product.name, description: product.description.slice(0, 160) };
+}
+
+export default async function ProductPage({ params }: { params: Params }) {
+  const { locale, slug } = await params;
+  const [product, t, settings, nonce] = await Promise.all([
+    load(locale, slug),
+    getTranslations('product'),
+    api.publicSettings(),
+    headers().then((h) => h.get('x-nonce') ?? undefined),
+  ]);
+  const intlLocale = locale === 'pl' ? 'pl-PL' : 'en-IE';
+  const priceLabels = { lowest30d: t('lowest30d'), regular: t('regular') };
+  const css = product.category.theme
+    ? themeCss(product.category.key, product.category.theme)
+    : null;
+  const specs = product.craftSpecs;
+  const gallery = product.media.filter((m) => m.kind === 'poster' || m.kind === 'image');
+
+  return (
+    <div
+      data-theme-id={css ? product.category.key : undefined}
+      className="-mx-4 px-4 py-8 md:-mx-8 md:px-8"
+    >
+      {css ? <style nonce={nonce}>{css}</style> : null}
+      <nav aria-label="breadcrumb" className="text-ink-muted mb-6 text-sm">
+        <a href={hrefFor(locale, 'category', product.category.slug)} className="hover:underline">
+          {product.category.name}
+        </a>
+      </nav>
+      <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {gallery.map((m, i) => (
+            <figure key={m.id} className={i === 0 ? 'sm:col-span-2' : undefined}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- poster is the LCP element; 3D tiers replace it in S2 */}
+              <img
+                src={m.url}
+                alt={m.alt}
+                width={m.width}
+                height={m.height}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchPriority={i === 0 ? 'high' : 'auto'}
+                className="bg-tile aspect-[4/5] w-full rounded-lg object-cover"
+              />
+            </figure>
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+          <div className="flex flex-wrap gap-2">
+            {product.isLimited ? <Badge tone="highlight">{t('limited')}</Badge> : null}
+            {product.availability === 'preorder' ? (
+              <Badge tone="highlight">{t('preorder')}</Badge>
+            ) : null}
+            {product.availability === 'made_to_order' ? (
+              <Badge tone="outline">{t('madeToOrder')}</Badge>
+            ) : null}
+            {product.isPlaceholder ? <Badge tone="outline">{t('placeholder')}</Badge> : null}
+          </div>
+          <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
+            {product.name}
+          </h1>
+          {product.priceFrom ? (
+            <div>
+              <PriceTag
+                locale={intlLocale}
+                current={product.priceFrom.current}
+                compareAt={product.priceFrom.compareAt}
+                lowest30d={product.priceFrom.lowest30d}
+                prefix={product.variants.length > 1 ? t('from') : undefined}
+                labels={priceLabels}
+                className="text-2xl"
+              />
+              <p className="text-ink-muted mt-1 text-xs">
+                {settings['tax.regime'] === 'exempt' ? t('vatExemptNote') : t('vatNote')}
+              </p>
+            </div>
+          ) : null}
+          <p className="text-ink-muted">{product.description}</p>
+
+          <section aria-labelledby="variants-heading" className="grid gap-3">
+            <h2
+              id="variants-heading"
+              className="text-ink-muted text-xs font-semibold tracking-[0.12em] uppercase"
+            >
+              {t('variants')}
+            </h2>
+            <table className="tabular w-full text-sm">
+              <thead className="text-ink-muted text-left">
+                <tr>
+                  <th scope="col" className="py-2 font-medium">
+                    {t('scale')}
+                  </th>
+                  <th scope="col" className="py-2 font-medium">
+                    {t('finish')}
+                  </th>
+                  <th scope="col" className="py-2 font-medium">
+                    {t('price')}
+                  </th>
+                  <th scope="col" className="py-2 text-right font-medium">
+                    {t('availability')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-line border-line divide-y border-t">
+                {product.variants.map((v) => (
+                  <tr key={v.id}>
+                    <td className="py-2 font-mono">{v.scaleMm} mm</td>
+                    <td className="py-2">
+                      {v.finish === 'painted' ? t('painted') : t('unpainted')}
+                    </td>
+                    <td className="py-2">
+                      {v.price ? (
+                        <PriceTag
+                          locale={intlLocale}
+                          current={v.price.current}
+                          compareAt={v.price.compareAt}
+                          lowest30d={v.price.lowest30d}
+                          labels={priceLabels}
+                        />
+                      ) : (
+                        '-'
+                      )}
+                    </td>
+                    <td className="py-2 text-right">
+                      {v.available > 0 ? t('inStock', { count: v.available }) : t('outOfStock')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          <div className="grid gap-2">
+            <Button size="lg" disabled aria-describedby="cart-soon">
+              {t('addToCart')}
+            </Button>
+            <p id="cart-soon" className="text-ink-muted text-xs">
+              {t('cartSoon')}
+            </p>
+          </div>
+
+          <dl className="tabular border-line grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-4 text-sm">
+            <dt className="text-ink-muted">{t('parts')}</dt>
+            <dd className="font-mono">{product.partCount}</dd>
+            <dt className="text-ink-muted">{t('assembly')}</dt>
+            <dd>{product.assemblyRequired ? t('yes') : t('no')}</dd>
+          </dl>
+
+          <section aria-labelledby="craft-heading" className="bg-surface grid gap-3 rounded-lg p-5">
+            <h2 id="craft-heading" className="font-display text-xl font-semibold">
+              {t('howMade')}
+            </h2>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              {specs.printer ? (
+                <>
+                  <dt className="text-ink-muted">{t('printer')}</dt>
+                  <dd>{specs.printer}</dd>
+                </>
+              ) : null}
+              {specs.resin ? (
+                <>
+                  <dt className="text-ink-muted">{t('resin')}</dt>
+                  <dd>{specs.resin}</dd>
+                </>
+              ) : null}
+              {specs.layerHeightMicrons ? (
+                <>
+                  <dt className="text-ink-muted">{t('layer')}</dt>
+                  <dd className="font-mono">{specs.layerHeightMicrons} µm</dd>
+                </>
+              ) : null}
+              {specs.postProcessing?.length ? (
+                <>
+                  <dt className="text-ink-muted">{t('postProcessing')}</dt>
+                  <dd>{specs.postProcessing.join(', ')}</dd>
+                </>
+              ) : null}
+            </dl>
+          </section>
+
+          <p className="border-line text-ink-muted rounded-md border p-3 text-xs">{t('safety')}</p>
+        </div>
+      </div>
+    </div>
+  );
+}

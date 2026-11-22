@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+@import '@3dmini/ui/tokens.css';
+
+/* Tailwind v4 scans this app automatically; shared packages are added explicitly. */
+@source '../../../../packages/ui/src';
+@source '../../../../packages/blocks/src';
