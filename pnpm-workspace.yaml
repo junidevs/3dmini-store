@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Supply chain (ADR-0003): only allowlisted packages may run install scripts,
+# and new releases must be at least 3 days old before pnpm resolves them.
+onlyBuiltDependencies: []
+minimumReleaseAge: 4320

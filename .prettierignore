@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+**/dist/**
+**/.next/**
+**/coverage/**
+**/drizzle/meta/**
+**/.turbo/**
+CHANGELOG.md
+docs/design/references/**
+infra/terraform/**/.terraform/**
+**/*.md
+docs/**

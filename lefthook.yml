@@ -1,0 +1,23 @@
+# Git hooks (ADR-0003). Install: pnpm exec lefthook install (done automatically by `pnpm install`).
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      glob: '*.{ts,tsx,js,mjs,json,md,yml,yaml,css}'
+      run: pnpm exec prettier --check {staged_files}
+    block-env-files:
+      glob: '{.env,.env.*,**/.env,**/.env.*}'
+      exclude: '\.env\.example$'
+      run: echo "Refusing to commit env files {staged_files}" && exit 1
+    block-applied-migrations:
+      run: node scripts/check-migrations.mjs
+
+pre-push:
+  commands:
+    verify:
+      run: pnpm verify:quick
