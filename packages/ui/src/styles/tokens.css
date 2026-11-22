@@ -1,0 +1,85 @@
+/*
+ * 3dmini design tokens (docs/design/DESIGN.md). Tailwind v4 @theme: every token becomes a CSS
+ * variable and a utility (bg-bg, text-ink, border-line, ...). Category themes override the
+ * whitelisted colour tokens on a [data-theme] element (ADR-0014).
+ * Import in an app stylesheet after `@import "tailwindcss";`.
+ */
+@theme {
+  /* Direction A "Atelier" (default) */
+  --color-bg: #eeedea;
+  --color-surface: #f7f6f3;
+  --color-tile: #e4e2dd;
+  --color-ink: #141414;
+  --color-ink-muted: #5c5a55;
+  --color-line: #d6d3cd;
+  --color-accent: #141414;
+  --color-accent-ink: #ffffff;
+  --color-highlight: #a9360a;
+  --color-focus: #a9360a;
+  --color-danger: #b42318;
+  --color-success: #1f6f3f;
+
+  --font-display: var(--font-fraunces), 'Iowan Old Style', Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, 'SFMono-Regular', monospace;
+
+  --text-display: clamp(2.75rem, 6vw, 5.5rem);
+  --text-display--line-height: 1.02;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-pop: 0 12px 32px -12px rgb(20 20 20 / 0.25);
+
+  --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Direction B "Forge" - also seeded as the limited-drops category theme. */
+[data-theme='forge'] {
+  --color-bg: #0d0f1a;
+  --color-surface: #161a2b;
+  --color-tile: #1d2238;
+  --color-ink: #f2f1f7;
+  --color-ink-muted: #a3a6bd;
+  --color-line: #2a2f47;
+  --color-accent: #7c3aed;
+  --color-accent-ink: #ffffff;
+  --color-highlight: #a78bfa;
+  --color-focus: #a78bfa;
+  --font-display: var(--font-big-shoulders), var(--font-manrope), sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  [data-theme] {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
