@@ -1,6 +1,6 @@
 # ADR-0001: Phase 0 discovery decisions
 
-- Status: Accepted
+- Status: Accepted; decisions 4 and 10 amended by [ADR-0002](0002-amend-vat-regime-and-country-selection.md)
 - Date: 2026-11-22
 - Deciders: owner, AI agent (lead engineer)
 
