@@ -31,7 +31,7 @@ export class WorkerModule implements OnApplicationShutdown {
         {
           provide: DB,
           useFactory: () =>
-            createDb(env.DATABASE_URL, { applicationName: '3dmini-worker', max: 5 }),
+            createDb(env.DATABASE_URL, { applicationName: '3dmini-worker', max: 10 }),
         },
         BossService,
         OutboxRelayService,

@@ -20,7 +20,7 @@ import { createTransport, type Transporter } from 'nodemailer';
 import type { Logger } from 'pino';
 import { ConsumersService } from './consumers.service.js';
 import { type Email, type Locale, type OrderEmailData, emails } from './emails.js';
-import { DB, LOGGER, WORKER_ENV, type WorkerEnv } from './env.js';
+import { LOGGER, WORKER_ENV, type WorkerEnv } from './env.js';
 
 type Tx = Parameters<Parameters<DbHandle['db']['transaction']>[0]>[0];
 
@@ -34,7 +34,6 @@ export class NotificationsService implements OnModuleInit {
   private readonly transport: Transporter;
 
   constructor(
-    @Inject(DB) private readonly handle: DbHandle,
     @Inject(ConsumersService) private readonly consumers: ConsumersService,
     @Inject(WORKER_ENV) private readonly env: WorkerEnv,
     @Inject(LOGGER) private readonly log: Logger,
@@ -42,8 +41,12 @@ export class NotificationsService implements OnModuleInit {
     this.transport = createTransport(env.SMTP_URL);
   }
 
-  private async brand(): Promise<string> {
-    const [row] = await this.handle.db
+  /**
+   * Reads through the consumer's own transaction: a second pool connection per handler can
+   * deadlock the pool when every connection is already held by an open consumer transaction.
+   */
+  private async brand(tx: Tx): Promise<string> {
+    const [row] = await tx
       .select({ value: platformSettings.value })
       .from(platformSettings)
       .where(eq(platformSettings.key, 'brand.name'))
@@ -90,7 +93,7 @@ export class NotificationsService implements OnModuleInit {
     return {
       id: o.id,
       email: o.email,
-      brand: await this.brand(),
+      brand: await this.brand(tx),
       locale,
       number: o.number,
       // Signed-in customers open it from the account; guests use number + email lookup.
@@ -295,7 +298,7 @@ export class NotificationsService implements OnModuleInit {
           `ticket:${ticketId}`,
           t.email,
           'ticket-received',
-          emails.ticketReceived(await this.brand(), 'pl', t.number, t.subject),
+          emails.ticketReceived(await this.brand(tx), 'pl', t.number, t.subject),
         );
     });
     on('support.ticket_replied', 'email.ticket-reply', async (e, tx) => {
@@ -313,7 +316,7 @@ export class NotificationsService implements OnModuleInit {
           `ticket-reply:${m.id}`,
           t.email,
           'ticket-reply',
-          emails.ticketReply(await this.brand(), 'pl', t.number, t.subject, m.body),
+          emails.ticketReply(await this.brand(tx), 'pl', t.number, t.subject, m.body),
         );
     });
     on('identity.magic_link_requested', 'email.magic-link', async (e, tx) => {
@@ -324,7 +327,7 @@ export class NotificationsService implements OnModuleInit {
         `magic:${token.slice(0, 16)}`,
         email,
         'magic-link',
-        emails.magicLink(await this.brand(), locale, `${this.env.APP_URL}${path}?token=${token}`),
+        emails.magicLink(await this.brand(tx), locale, `${this.env.APP_URL}${path}?token=${token}`),
       );
       // The raw sign-in token must not stay in the outbox after it was delivered.
       await tx
