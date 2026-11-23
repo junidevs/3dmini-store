@@ -18,6 +18,7 @@ WORKDIR /repo
 # Dependencies are fetched from the lockfile only, so this layer is cached until it changes.
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch --frozen-lockfile
 
 FROM deps AS build

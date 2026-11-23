@@ -1,0 +1,73 @@
+/*
+ * Sonner toasts restyled with the design tokens (thin border, surface background, pill-ish radius,
+ * quiet type). Sonner's own runtime <style> injection is disabled by a pnpm patch because the
+ * strict CSP only allows nonce-bearing styles; apps import `sonner/dist/styles.css` and then this.
+ */
+/* Radix modals set pointer-events:none on <body>; toasts stay dismissible above them. */
+[data-sonner-toaster] {
+  pointer-events: auto;
+}
+
+[data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--color-surface);
+  --normal-bg-hover: var(--color-tile, var(--color-surface));
+  --normal-border: var(--color-line);
+  --normal-border-hover: var(--color-ink-muted);
+  --normal-text: var(--color-ink);
+  --border-radius: 14px;
+  font-family: inherit;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  box-shadow: var(--shadow-pop);
+  padding: 14px 16px;
+  font-size: 0.875rem;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-title] {
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-icon] {
+  margin-top: 2px;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type='success'] [data-icon] {
+  color: var(--color-success);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type='error'] [data-icon] {
+  color: var(--color-danger);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type='warning'] [data-icon] {
+  color: var(--color-highlight);
+}
+[data-sonner-toaster] [data-sonner-toast][data-type='info'] [data-icon] {
+  color: var(--color-ink-muted);
+}
+
+/* Error toasts get a thin danger rail so they read at a glance without loud fills. */
+[data-sonner-toaster] [data-sonner-toast][data-type='error'][data-styled='true'] {
+  border-left: 3px solid var(--color-danger);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
+  border-radius: 999px;
+  height: 28px;
+  padding: 0 12px;
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button] {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}

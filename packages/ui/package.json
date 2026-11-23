@@ -9,7 +9,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./tokens.css": "./src/styles/tokens.css"
+    "./tokens.css": "./src/styles/tokens.css",
+    "./toaster.css": "./src/styles/toaster.css"
   },
   "files": [
     "dist",
@@ -26,6 +27,7 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "radix-ui": "1.8.1",
+    "sonner": "2.0.8",
     "tailwind-merge": "3.7.1"
   },
   "peerDependencies": {

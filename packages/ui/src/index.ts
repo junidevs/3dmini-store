@@ -8,3 +8,4 @@ export * from './components/mode-toggle.js';
 export * from './color-mode.js';
 export * from './placeholder.js';
 export * from './theme-css.js';
+export * from './components/toaster.js';
