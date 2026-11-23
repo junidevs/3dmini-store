@@ -58,6 +58,14 @@ export const settingsRegistry = {
     ownerRole: 'ops',
     public: true,
   }),
+  'inventory.low_stock_threshold': define({
+    schema: z.number().int().min(0).max(1000),
+    default: 3,
+    unit: 'units',
+    description: 'Available units at or below which a variant is flagged as low stock.',
+    ownerRole: 'ops',
+    public: false,
+  }),
   'drops.max_units_per_customer': define({
     schema: z.number().int().min(1).max(50),
     default: 2,

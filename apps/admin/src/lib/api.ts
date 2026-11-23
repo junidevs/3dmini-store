@@ -3,26 +3,83 @@ import { headers } from 'next/headers';
 
 const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
-/**
- * Admin API client. Forwards the Cloudflare Access JWT so the api's AdminGuard can verify the
- * staff identity (ADR-0007); nothing else from the browser is forwarded.
- */
-export async function adminGet<T>(path: string): Promise<T> {
+export interface ProblemBody {
+  title?: string;
+  detail?: string;
+  status?: number;
+  errors?: { path: string; message: string }[];
+}
+
+export class AdminApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly problem: ProblemBody,
+  ) {
+    super(problem.detail ?? problem.title ?? `Admin API ${status}`);
+  }
+}
+
+/** Forwards only the Cloudflare Access JWT (ADR-0007); nothing else from the browser. */
+async function forwardHeaders(): Promise<Record<string, string>> {
   const incoming = await headers();
   const forward: Record<string, string> = { accept: 'application/json' };
   const accessJwt = incoming.get('cf-access-jwt-assertion');
   if (accessJwt) forward['cf-access-jwt-assertion'] = accessJwt;
+  return forward;
+}
+
+export async function adminGet<T>(path: string): Promise<T> {
   const res = await fetch(`${API}/v1/admin${path}`, {
-    headers: forward,
+    headers: await forwardHeaders(),
     cache: 'no-store',
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`Admin API ${res.status} for ${path}`);
+  if (!res.ok) {
+    const problem = (await res.json().catch(() => ({}))) as ProblemBody;
+    throw new AdminApiError(res.status, problem);
+  }
   return (await res.json()) as T;
 }
 
+export type SendResult<T> =
+  | { ok: true; status: number; data: T | null }
+  | { ok: false; status: number; problem: ProblemBody };
+
+export async function adminSend<T = unknown>(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<SendResult<T>> {
+  const forward = await forwardHeaders();
+  if (body !== undefined) forward['content-type'] = 'application/json';
+  const res = await fetch(`${API}/v1/admin${path}`, {
+    method,
+    headers: forward,
+    body: body === undefined ? null : JSON.stringify(body),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) {
+    const problem = (await res.json().catch(() => ({ title: res.statusText }))) as ProblemBody;
+    return { ok: false, status: res.status, problem };
+  }
+  const text = await res.text();
+  return { ok: true, status: res.status, data: text ? (JSON.parse(text) as T) : null };
+}
+
+/** Raw upstream fetch for the media/upload proxy routes. */
+export async function adminUpstream(path: string, init: RequestInit): Promise<Response> {
+  const forward = await forwardHeaders();
+  const merged = new Headers(init.headers);
+  for (const [k, v] of Object.entries(forward)) if (!merged.has(k)) merged.set(k, v);
+  return fetch(`${API}${path}`, { ...init, headers: merged, signal: AbortSignal.timeout(60_000) });
+}
+
+// ---------------------------------------------------------------------------- types
 export interface StaffMe {
+  id: string;
   email: string;
+  role: string;
   authMode: 'dev' | 'cloudflare-access';
 }
 
@@ -38,17 +95,102 @@ export interface Summary {
   };
 }
 
-export interface AdminProduct {
+export interface AdminProductRow {
   id: string;
-  slug: string;
-  name: string;
+  key: string;
+  name: string | null;
+  status: 'draft' | 'active' | 'archived';
   productType: string;
   availability: string;
   isPlaceholder: boolean;
+  categoryName: string | null;
   variants: number;
   onHand: number;
   reserved: number;
   minPricePln: number | null;
+  posterUrl: string | null;
+  hasModel: boolean;
+}
+
+export interface Translation {
+  name: string;
+  slug: string;
+  description: string;
+}
+
+export interface AdminVariant {
+  id: string;
+  sku: string;
+  scaleMm: number;
+  finish: 'unpainted' | 'painted';
+  taxClass: string;
+  position: number;
+  onHand: number;
+  reserved: number;
+  prices: Partial<
+    Record<'PLN' | 'EUR' | 'USD', { amountMinor: number; compareAtMinor: number | null }>
+  >;
+}
+
+export interface AdminMedia {
+  id: string;
+  kind: 'image' | 'poster' | 'glb' | 'turntable' | 'usdz';
+  url: string;
+  width: number;
+  height: number;
+  altPl: string;
+  altEn: string;
+  bytes: number | null;
+  mime: string | null;
+  isPlaceholder: boolean;
+  position: number;
+}
+
+export interface AdminProduct {
+  id: string;
+  key: string;
+  categoryId: string;
+  productType: string;
+  availability: string;
+  status: 'draft' | 'active' | 'archived';
+  partCount: number;
+  assemblyRequired: boolean;
+  editionSize: number | null;
+  craftSpecs: {
+    printer?: string;
+    resin?: string;
+    layerHeightMicrons?: number;
+    postProcessing?: string[];
+  };
+  position: number;
+  publishAt: string | null;
+  unpublishAt: string | null;
+  isPlaceholder: boolean;
+  translations: Partial<Record<'pl' | 'en', Translation>>;
+  variants: AdminVariant[];
+  media: AdminMedia[];
+}
+
+export interface AdminCategoryRow {
+  id: string;
+  key: string;
+  position: number;
+  themeKey: string | null;
+  isPlaceholder: boolean;
+  namePl: string | null;
+  products: number;
+}
+
+export interface AdminCategory {
+  id: string;
+  key: string;
+  position: number;
+  themeKey: string | null;
+  theme: Record<string, string> | null;
+  publishAt: string | null;
+  unpublishAt: string | null;
+  isPlaceholder: boolean;
+  translations: Partial<Record<'pl' | 'en', Translation>>;
 }
 
 export interface AdminSetting {
@@ -58,4 +200,16 @@ export interface AdminSetting {
   unit: string | null;
   ownerRole: string;
   public: boolean;
+}
+
+export interface AuditItem {
+  id: number;
+  at: string;
+  actorType: string;
+  actorId: string | null;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  diff: unknown;
+  hash: string;
 }

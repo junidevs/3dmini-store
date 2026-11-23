@@ -1,105 +1,121 @@
 import { connection } from 'next/server';
+import { ActionForm } from '../../components/action-form';
+import { Input, PageHeader, Pill, Select, Textarea } from '../../components/ui';
 import { type AdminSetting, adminGet } from '../../lib/api';
+import { updateSetting } from './actions';
 
 export const metadata = { title: 'Ustawienia platformy' };
 
-interface Flag {
-  key: string;
-  enabled: boolean;
-  description: string;
-}
+const GROUPS: { prefix: string; title: string }[] = [
+  { prefix: 'brand.', title: 'Marka' },
+  { prefix: 'tax.', title: 'Podatki' },
+  { prefix: 'checkout.', title: 'Płatności' },
+  { prefix: 'inventory.', title: 'Magazyn i rezerwacje' },
+  { prefix: 'drops.', title: 'Limitowane dropy' },
+  { prefix: 'cod.', title: 'Płatność przy odbiorze' },
+  { prefix: 'shipping.', title: 'Wysyłka' },
+  { prefix: 'fulfillment.', title: 'Realizacja i terminy' },
+  { prefix: 'withdrawal.', title: 'Odstąpienia' },
+  { prefix: 'email.', title: 'E-mail' },
+  { prefix: 'maintenance.', title: 'Tryb serwisowy' },
+];
 
-interface MarketRow {
-  countryCode: string;
-  currency: string;
-  enabled: boolean;
+const ENUMS: Record<string, [string, string][]> = {
+  'tax.regime': [
+    ['vat_active', 'Czynny podatnik VAT (ceny z VAT)'],
+    ['exempt', 'Zwolnienie z VAT (art. 113)'],
+  ],
+};
+
+function ValueInput({ setting }: { setting: AdminSetting }) {
+  const options = ENUMS[setting.key];
+  if (options) {
+    return (
+      <>
+        <input type="hidden" name="kind" value="string" />
+        <Select name="value" defaultValue={String(setting.value)} className="w-72">
+          {options.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </Select>
+      </>
+    );
+  }
+  if (typeof setting.value === 'number') {
+    return (
+      <>
+        <input type="hidden" name="kind" value="number" />
+        <Input name="value" type="number" defaultValue={setting.value} className="w-36" />
+      </>
+    );
+  }
+  if (typeof setting.value === 'string') {
+    return (
+      <>
+        <input type="hidden" name="kind" value="string" />
+        <Input name="value" defaultValue={setting.value} className="w-72" />
+      </>
+    );
+  }
+  return (
+    <>
+      <input type="hidden" name="kind" value="json" />
+      <Textarea
+        name="value"
+        defaultValue={JSON.stringify(setting.value, null, 2)}
+        rows={3}
+        className="w-96 font-mono text-xs"
+      />
+    </>
+  );
 }
 
 export default async function SettingsPage() {
   await connection();
-  const [settings, flags, markets] = await Promise.all([
-    adminGet<AdminSetting[]>('/settings'),
-    adminGet<Flag[]>('/flags'),
-    adminGet<MarketRow[]>('/markets'),
-  ]);
+  const settings = await adminGet<AdminSetting[]>('/settings');
   return (
-    <div className="grid gap-8">
-      <header>
-        <h1 className="text-2xl font-semibold">Ustawienia platformy</h1>
-        <p className="text-ink-muted">
-          Rejestr ustawień (ADR-0015). Edycja z audytem i historią wersji - etap S10.
-        </p>
-      </header>
-      <section className="border-line bg-surface overflow-x-auto rounded-md border">
-        <table className="w-full text-left">
-          <thead className="bg-tile text-ink-muted">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Klucz
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Wartość
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Opis
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Właściciel
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-line divide-y">
-            {settings.map((s) => (
-              <tr key={s.key}>
-                <td className="px-4 py-3 font-mono text-xs">{s.key}</td>
-                <td className="px-4 py-3 font-mono text-xs">
-                  {JSON.stringify(s.value)}{' '}
-                  {s.unit ? <span className="text-ink-muted">{s.unit}</span> : null}
-                </td>
-                <td className="px-4 py-3">{s.description}</td>
-                <td className="px-4 py-3">
-                  {s.ownerRole}
-                  {s.public ? ' · publiczne' : ''}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-      <section className="grid gap-4 md:grid-cols-2">
-        <div className="border-line bg-surface rounded-md border p-5">
-          <h2 className="mb-3 text-lg font-semibold">Flagi i wyłączniki</h2>
-          <ul className="grid gap-2">
-            {flags.map((f) => (
-              <li key={f.key} className="flex justify-between gap-4">
-                <span>
-                  <span className="font-mono text-xs">{f.key}</span>
-                  <span className="text-ink-muted block text-xs">{f.description}</span>
-                </span>
-                <span className={f.enabled ? 'text-success' : 'text-ink-muted'}>
-                  {f.enabled ? 'włączona' : 'wyłączona'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="border-line bg-surface rounded-md border p-5">
-          <h2 className="mb-3 text-lg font-semibold">Rynki</h2>
-          <p className="text-ink-muted mb-3 text-xs">
-            Kraj można włączyć dopiero po wpisaniu rejestracji EPR (ADR-0001/0002).
-          </p>
-          <ul className="tabular grid grid-cols-3 gap-2 text-xs">
-            {markets.map((m) => (
-              <li
-                key={m.countryCode}
-                className={m.enabled ? 'text-success font-semibold' : 'text-ink-muted'}
-              >
-                {m.countryCode} · {m.currency}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </div>
+    <>
+      <PageHeader
+        title="Ustawienia platformy"
+        description="Wartości biznesowe edytowane bez programisty. Każda zmiana jest walidowana, wersjonowana i zapisana w dzienniku audytu. Kwoty w groszach/centach (np. 25000 = 250,00 zł)."
+      />
+      <div className="grid gap-8">
+        {GROUPS.map((group) => {
+          const items = settings.filter((s) => s.key.startsWith(group.prefix));
+          if (items.length === 0) return null;
+          return (
+            <section key={group.prefix} className="grid gap-2">
+              <h2 className="text-ink-muted text-xs font-medium tracking-wide uppercase">
+                {group.title}
+              </h2>
+              <div className="border-line bg-surface divide-line divide-y rounded-md border">
+                {items.map((s) => (
+                  <div key={s.key} className="grid gap-3 p-5 lg:grid-cols-[1fr_auto]">
+                    <div className="grid gap-1">
+                      <p className="text-sm font-medium">{s.description}</p>
+                      <p className="text-ink-muted flex flex-wrap items-center gap-2 font-mono text-xs">
+                        {s.key}
+                        {s.unit ? <span>· {s.unit}</span> : null}
+                        {s.public ? <Pill tone="draft">widoczne w sklepie</Pill> : null}
+                        <Pill tone="draft">rola: {s.ownerRole}</Pill>
+                      </p>
+                    </div>
+                    <ActionForm
+                      action={updateSetting.bind(null, s.key)}
+                      submitLabel="Zapisz"
+                      inline
+                    >
+                      <ValueInput setting={s} />
+                    </ActionForm>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </>
   );
 }

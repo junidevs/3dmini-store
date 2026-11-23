@@ -1,67 +1,141 @@
 import { formatMoney } from '@3dmini/contracts';
-import { Badge } from '@3dmini/ui';
+import { Box, Plus } from 'lucide-react';
 import { connection } from 'next/server';
-import { type AdminProduct, adminGet } from '../../lib/api';
+import {
+  EmptyState,
+  Input,
+  LinkButton,
+  PageHeader,
+  Pill,
+  Select,
+  Table,
+  Td,
+  Th,
+} from '../../components/ui';
+import { type AdminCategoryRow, type AdminProductRow, adminGet } from '../../lib/api';
+import { TYPE_PL } from './product-fields';
 
 export const metadata = { title: 'Produkty' };
 
-export default async function ProductsPage() {
+const STATUS_LABEL = { draft: 'szkic', active: 'aktywny', archived: 'archiwum' } as const;
+
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; category?: string; deleted?: string }>;
+}) {
   await connection();
-  const products = await adminGet<AdminProduct[]>('/products');
+  const sp = await searchParams;
+  const query = new URLSearchParams({ limit: '100' });
+  if (sp.q) query.set('q', sp.q.slice(0, 100));
+  if (sp.status && ['draft', 'active', 'archived'].includes(sp.status))
+    query.set('status', sp.status);
+  if (sp.category && /^[0-9a-f-]{36}$/.test(sp.category)) query.set('category', sp.category);
+  const [data, categories] = await Promise.all([
+    adminGet<{ items: AdminProductRow[]; total: number }>(`/products?${query.toString()}`),
+    adminGet<AdminCategoryRow[]>('/categories'),
+  ]);
   return (
-    <div className="grid gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Produkty</h1>
-        <p className="text-ink-muted">{products.length} pozycji. Dodawanie i edycja - etap S1.</p>
-      </header>
-      <div className="border-line bg-surface overflow-x-auto rounded-md border">
-        <table className="tabular w-full text-left">
-          <thead className="bg-tile text-ink-muted">
+    <>
+      <PageHeader
+        title="Produkty"
+        description={`${data.total} w katalogu. Edytuj treść, warianty, ceny, stany, zdjęcia i modele 3D.`}
+        actions={
+          <LinkButton href="/products/new">
+            <Plus size={16} aria-hidden /> Nowy produkt
+          </LinkButton>
+        }
+      />
+      {sp.deleted ? <p className="text-success mb-4 text-sm">Usunięto szkic produktu.</p> : null}
+      <form className="mb-5 flex flex-wrap gap-2" role="search">
+        <Input
+          name="q"
+          defaultValue={sp.q}
+          placeholder="Szukaj po nazwie lub kluczu…"
+          className="max-w-xs"
+        />
+        <Select name="status" defaultValue={sp.status ?? ''} className="max-w-44">
+          <option value="">Wszystkie statusy</option>
+          <option value="active">Aktywne</option>
+          <option value="draft">Szkice</option>
+          <option value="archived">Archiwum</option>
+        </Select>
+        <Select name="category" defaultValue={sp.category ?? ''} className="max-w-52">
+          <option value="">Wszystkie kategorie</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.namePl ?? c.key}
+            </option>
+          ))}
+        </Select>
+        <button
+          className="border-line bg-surface hover:bg-tile rounded-pill h-10 border px-4 text-sm"
+          type="submit"
+        >
+          Filtruj
+        </button>
+      </form>
+      {data.items.length === 0 ? (
+        <EmptyState title="Brak produktów">
+          <a className="underline" href="/products/new">
+            Dodaj pierwszy produkt
+          </a>
+        </EmptyState>
+      ) : (
+        <Table>
+          <thead>
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Nazwa
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Typ
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Dostępność
-              </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
-                Warianty
-              </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
-                Stan / rez.
-              </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
-                Cena od (PLN)
-              </th>
+              <Th>Produkt</Th>
+              <Th>Status</Th>
+              <Th>Typ</Th>
+              <Th className="text-right">Warianty</Th>
+              <Th className="text-right">Stan / rez.</Th>
+              <Th className="text-right">Cena od</Th>
             </tr>
           </thead>
-          <tbody className="divide-line divide-y">
-            {products.map((p) => (
-              <tr key={p.id}>
-                <td className="px-4 py-3">
-                  <span className="font-semibold">{p.name}</span>{' '}
-                  {p.isPlaceholder ? <Badge tone="outline">demo</Badge> : null}
-                  <div className="text-ink-muted font-mono text-xs">{p.slug}</div>
-                </td>
-                <td className="px-4 py-3">{p.productType}</td>
-                <td className="px-4 py-3">{p.availability}</td>
-                <td className="px-4 py-3 text-right">{p.variants}</td>
-                <td className="px-4 py-3 text-right">
-                  {p.onHand} / {p.reserved}
-                </td>
-                <td className="px-4 py-3 text-right">
+          <tbody>
+            {data.items.map((p) => (
+              <tr key={p.id} className="hover:bg-tile/50">
+                <Td>
+                  <a href={`/products/${p.id}`} className="flex items-center gap-3">
+                    <span className="bg-tile grid h-12 w-10 shrink-0 place-items-center overflow-hidden rounded-sm">
+                      {p.posterUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail
+                        <img src={p.posterUrl} alt="" className="h-full w-full object-cover" />
+                      ) : null}
+                    </span>
+                    <span className="grid">
+                      <span className="font-medium">{p.name ?? p.key}</span>
+                      <span className="text-ink-muted flex items-center gap-2 text-xs">
+                        {p.categoryName}
+                        {p.hasModel ? (
+                          <span className="inline-flex items-center gap-1" title="Ma model 3D">
+                            <Box size={12} aria-hidden /> 3D
+                          </span>
+                        ) : null}
+                        {p.isPlaceholder ? <Pill tone="demo">demo</Pill> : null}
+                      </span>
+                    </span>
+                  </a>
+                </Td>
+                <Td>
+                  <Pill tone={p.status}>{STATUS_LABEL[p.status]}</Pill>
+                </Td>
+                <Td className="text-ink-muted">{TYPE_PL[p.productType] ?? p.productType}</Td>
+                <Td className="text-right">{p.variants}</Td>
+                <Td className="text-right">
+                  {p.onHand} <span className="text-ink-muted">/ {p.reserved}</span>
+                </Td>
+                <Td className="text-right">
                   {p.minPricePln === null
-                    ? '-'
+                    ? '—'
                     : formatMoney({ amountMinor: p.minPricePln, currency: 'PLN' }, 'pl-PL')}
-                </td>
+                </Td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
-    </div>
+        </Table>
+      )}
+    </>
   );
 }

@@ -176,6 +176,12 @@ export class AdminCatalogController {
     return this.catalog.adjustStock(variantId, body, staffOf(req).email);
   }
 
+  @Get('stock')
+  @Header('cache-control', 'no-store')
+  stock() {
+    return this.catalog.stockOverview();
+  }
+
   @Get('variants/:id/stock-movements')
   @Header('cache-control', 'no-store')
   stockMovements(@Param('id', { schema: id }) variantId: string) {

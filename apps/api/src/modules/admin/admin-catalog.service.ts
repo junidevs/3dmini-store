@@ -668,6 +668,32 @@ export class AdminCatalogService {
     });
   }
 
+  /** All variants with stock (inventory view, low-stock first). */
+  async stockOverview() {
+    return this.db
+      .select({
+        variantId: variants.id,
+        productId: products.id,
+        sku: variants.sku,
+        scaleMm: variants.scaleMm,
+        finish: variants.finish,
+        name: productTranslations.name,
+        status: products.status,
+        availability: products.availability,
+        onHand: inventoryLevels.onHand,
+        reserved: inventoryLevels.reserved,
+      })
+      .from(variants)
+      .innerJoin(products, eq(products.id, variants.productId))
+      .innerJoin(inventoryLevels, eq(inventoryLevels.variantId, variants.id))
+      .leftJoin(
+        productTranslations,
+        and(eq(productTranslations.productId, products.id), eq(productTranslations.locale, 'pl')),
+      )
+      .orderBy(asc(sql`${inventoryLevels.onHand} - ${inventoryLevels.reserved}`), asc(variants.sku))
+      .limit(2000);
+  }
+
   async stockMovements(variantId: string) {
     return this.db
       .select()

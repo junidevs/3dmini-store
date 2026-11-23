@@ -5,8 +5,12 @@ import {
   SETTING_KEYS,
   settingsRegistry,
 } from '@3dmini/contracts';
+import { randomUUID } from 'node:crypto';
+import { access, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { and, eq } from 'drizzle-orm';
 import type { Database } from './client.js';
+import { createPlaceholderGlb } from './placeholder-model.js';
 import * as s from './schema/index.js';
 
 /**
@@ -579,10 +583,6 @@ export async function seedPlaceholderModels(
   mediaDir: string,
   log: (msg: string) => void = () => undefined,
 ): Promise<number> {
-  const { mkdir, writeFile, access } = await import('node:fs/promises');
-  const { join } = await import('node:path');
-  const { randomUUID } = await import('node:crypto');
-  const { createPlaceholderGlb } = await import('./placeholder-model.js');
   const rows = await db
     .select({ id: s.products.id, slug: s.products.slug, category: s.categories.slug })
     .from(s.products)

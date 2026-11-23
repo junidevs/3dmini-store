@@ -57,5 +57,20 @@
   "notFound": {
     "title": "Page not found",
     "back": "Back to the home page"
+  },
+  "viewer": {
+    "show3d": "View in 3D",
+    "loading": "Loading model…",
+    "error": "The 3D model could not be shown - showing the photo instead.",
+    "raw": "Raw resin",
+    "painted": "Painted",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Default view",
+    "height": "Scale",
+    "quality": "3D quality",
+    "description": "Interactive 3D model of the miniature. The same miniature is shown in the photos."
   }
 }

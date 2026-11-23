@@ -57,5 +57,20 @@
   "notFound": {
     "title": "Nie znaleziono strony",
     "back": "Wróć na stronę główną"
+  },
+  "viewer": {
+    "show3d": "Obróć w 3D",
+    "loading": "Ładowanie modelu…",
+    "error": "Nie udało się wyświetlić modelu 3D - pokazujemy zdjęcie.",
+    "raw": "Surowa żywica",
+    "painted": "Malowana",
+    "rotateLeft": "Obróć w lewo",
+    "rotateRight": "Obróć w prawo",
+    "zoomIn": "Przybliż",
+    "zoomOut": "Oddal",
+    "reset": "Widok domyślny",
+    "height": "Skala",
+    "quality": "Jakość 3D",
+    "description": "Interaktywny model 3D figurki. Ta sama figurka jest na zdjęciach powyżej."
   }
 }

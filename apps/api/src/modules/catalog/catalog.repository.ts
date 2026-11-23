@@ -206,7 +206,7 @@ export class CatalogRepository {
       )
       .where(
         and(
-          eq(productTranslations.slug, slug),
+          or(eq(productTranslations.slug, slug), eq(products.slug, slug)),
           isPublished(products),
           eq(products.status, 'active'),
         ),

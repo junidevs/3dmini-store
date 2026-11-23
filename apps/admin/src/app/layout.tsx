@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { SidebarNav } from '../components/sidebar';
 import { type StaffMe, adminGet } from '../lib/api';
 import './globals.css';
 
@@ -15,17 +16,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Panel', template: '%s | Panel 3dmini-store' },
+  title: { default: 'Panel', template: '%s · Panel 3dmini-store' },
   robots: { index: false, follow: false },
 };
 
-const NAV = [
-  { href: '/', label: 'Pulpit' },
-  { href: '/products', label: 'Produkty' },
-  { href: '/settings', label: 'Ustawienia platformy' },
-];
+const ROLE_PL: Record<string, string> = {
+  owner: 'właściciel',
+  ops: 'operacje',
+  production: 'produkcja',
+  support: 'obsługa klienta',
+  content: 'treści',
+};
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const [cookieStore, me] = await Promise.all([
     cookies(),
     adminGet<StaffMe>('/me').catch(() => null),
@@ -38,38 +41,38 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${geist.variable} ${geistMono.variable}`}
     >
       <body className="min-h-dvh text-[14px]">
-        <div className="grid min-h-dvh md:grid-cols-[248px_1fr]">
-          <aside className="border-line bg-surface flex flex-col border-b p-4 md:border-r md:border-b-0">
-            <div className="mb-6 flex items-center justify-between gap-2">
-              <p className="font-semibold tracking-tight">3dmini-store · panel</p>
+        <div className="grid min-h-dvh md:grid-cols-[240px_1fr]">
+          <aside className="border-line bg-surface flex flex-col gap-6 border-b p-4 md:sticky md:top-0 md:h-dvh md:border-r md:border-b-0">
+            <div className="flex items-center justify-between gap-2 px-2 pt-1">
+              <a href="/" className="text-[15px] font-semibold tracking-tight">
+                3dmini-store
+              </a>
               <ModeToggle
                 initial={mode}
                 labels={{ toggle: 'Motyw', system: 'systemowy', light: 'jasny', dark: 'ciemny' }}
               />
             </div>
-            <nav aria-label="Panel">
-              <ul className="grid gap-1">
-                {NAV.map((item) => (
-                  <li key={item.href}>
-                    <a href={item.href} className="hover:bg-tile block rounded-sm px-3 py-2">
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <p className="text-ink-muted mt-8 text-xs">
-              Szkielet Fazy 2: dane tylko do odczytu. Edycja produktów, motywów i ustawień - etapy
-              S1 i S10.
-            </p>
+            <div className="flex-1 overflow-y-auto">
+              <SidebarNav />
+            </div>
             {me ? (
-              <p className="border-line text-ink-muted mt-auto border-t pt-4 text-xs">
-                Zalogowano jako <span className="text-ink font-medium">{me.email}</span>
-                {me.authMode === 'dev' ? ' (tryb lokalny, dane testowe)' : ''}
-              </p>
-            ) : null}
+              <div className="border-line flex items-center gap-3 border-t px-2 pt-4">
+                <span className="bg-tile text-ink grid h-8 w-8 place-items-center rounded-full text-xs font-medium uppercase">
+                  {me.email.slice(0, 1)}
+                </span>
+                <span className="grid text-xs leading-tight">
+                  <span className="text-ink truncate font-medium">{me.email}</span>
+                  <span className="text-ink-muted">
+                    {ROLE_PL[me.role] ?? me.role}
+                    {me.authMode === 'dev' ? ' · tryb lokalny' : ''}
+                  </span>
+                </span>
+              </div>
+            ) : (
+              <p className="text-danger px-2 text-xs">Brak dostępu do API panelu.</p>
+            )}
           </aside>
-          <main className="p-4 md:p-8">{children}</main>
+          <main className="mx-auto w-full max-w-[1200px] p-5 md:p-10">{children}</main>
         </div>
       </body>
     </html>

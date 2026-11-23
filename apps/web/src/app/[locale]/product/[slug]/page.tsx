@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { type AppLocale, hrefFor } from '../../../../i18n/routing';
 import { ApiNotFound, api } from '../../../../lib/api';
+import { ProductViewer } from '../../../../components/product-viewer';
 
 type Params = Promise<{ locale: AppLocale; slug: string }>;
 
@@ -25,9 +26,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ProductPage({ params }: { params: Params }) {
   const { locale, slug } = await params;
-  const [product, t, settings, nonce] = await Promise.all([
+  const [product, t, tv, settings, nonce] = await Promise.all([
     load(locale, slug),
     getTranslations('product'),
+    getTranslations('viewer'),
     api.publicSettings(),
     headers().then((h) => h.get('x-nonce') ?? undefined),
   ]);
@@ -38,6 +40,24 @@ export default async function ProductPage({ params }: { params: Params }) {
     : null;
   const specs = product.craftSpecs;
   const gallery = product.media.filter((m) => m.kind === 'poster' || m.kind === 'image');
+  const model = product.media.find((m) => m.kind === 'glb');
+  const poster = product.media.find((m) => m.kind === 'poster') ?? gallery[0];
+  const scales = [...new Set(product.variants.map((v) => v.scaleMm))].sort((a, b) => a - b);
+  const viewerLabels = {
+    show3d: tv('show3d'),
+    loading: tv('loading'),
+    error: tv('error'),
+    raw: tv('raw'),
+    painted: tv('painted'),
+    rotateLeft: tv('rotateLeft'),
+    rotateRight: tv('rotateRight'),
+    zoomIn: tv('zoomIn'),
+    zoomOut: tv('zoomOut'),
+    reset: tv('reset'),
+    height: tv('height'),
+    quality: tv('quality'),
+    description: tv('description'),
+  };
 
   return (
     <div
@@ -52,20 +72,33 @@ export default async function ProductPage({ params }: { params: Params }) {
       </nav>
       <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
         <div className="grid gap-4 sm:grid-cols-2">
-          {gallery.map((m, i) => (
-            <figure key={m.id} className={i === 0 ? 'sm:col-span-2' : undefined}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- poster is the LCP element; 3D tiers replace it in S2 */}
-              <img
-                src={m.url}
-                alt={m.alt}
-                width={m.width}
-                height={m.height}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchPriority={i === 0 ? 'high' : 'auto'}
-                className="bg-tile aspect-[4/5] w-full rounded-lg object-cover"
+          {model ? (
+            <div className="sm:col-span-2">
+              <ProductViewer
+                src={model.url}
+                posterUrl={poster?.url}
+                posterAlt={poster?.alt ?? product.name}
+                scalesMm={scales}
+                labels={viewerLabels}
               />
-            </figure>
-          ))}
+            </div>
+          ) : null}
+          {gallery
+            .filter((m) => !model || m.id !== poster?.id)
+            .map((m, i) => (
+              <figure key={m.id} className={i === 0 && !model ? 'sm:col-span-2' : undefined}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- poster is the LCP element; 3D tiers replace it in S2 */}
+                <img
+                  src={m.url}
+                  alt={m.alt}
+                  width={m.width}
+                  height={m.height}
+                  loading={i === 0 && !model ? 'eager' : 'lazy'}
+                  fetchPriority={i === 0 && !model ? 'high' : 'auto'}
+                  className="bg-tile aspect-[4/5] w-full rounded-lg object-cover"
+                />
+              </figure>
+            ))}
         </div>
 
         <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">

@@ -1,53 +1,121 @@
+import { Plus } from 'lucide-react';
 import { connection } from 'next/server';
-import { type Summary, adminGet } from '../lib/api';
+import { Card, LinkButton, PageHeader, Pill, Stat } from '../components/ui';
+import { type AdminSetting, type AuditItem, type Summary, adminGet } from '../lib/api';
 
-function Card({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
-  return (
-    <div className="border-line bg-surface rounded-md border p-5">
-      <p className="text-ink-muted">{label}</p>
-      <p className="tabular mt-2 text-3xl font-semibold">{value}</p>
-      {hint ? <p className="text-ink-muted mt-1 text-xs">{hint}</p> : null}
-    </div>
-  );
+interface StockRow {
+  variantId: string;
+  productId: string;
+  sku: string;
+  name: string | null;
+  availability: string;
+  onHand: number;
+  reserved: number;
 }
 
 export default async function Dashboard() {
   await connection();
-  const s = await adminGet<Summary>('/summary');
+  const [s, audit, stock, settings] = await Promise.all([
+    adminGet<Summary>('/summary'),
+    adminGet<{ items: AuditItem[] }>('/audit?limit=8'),
+    adminGet<StockRow[]>('/stock'),
+    adminGet<AdminSetting[]>('/settings'),
+  ]);
+  const threshold = Number(
+    settings.find((x) => x.key === 'inventory.low_stock_threshold')?.value ?? 3,
+  );
+  const low = stock
+    .filter((r) => r.availability === 'in_stock' && r.onHand - r.reserved <= threshold)
+    .slice(0, 6);
   const c = s.launchChecklist;
+  const todo = c.placeholderProducts + c.placeholderCategories + c.placeholderPublishedPages;
   return (
-    <div className="grid gap-8">
-      <header>
-        <h1 className="text-2xl font-semibold">Pulpit</h1>
-        <p className="text-ink-muted">Stan sklepu i lista rzeczy do uzupełnienia przed startem.</p>
-      </header>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card label="Produkty" value={s.products} />
-        <Card label="Kategorie" value={s.categories} />
-        <Card label="Sztuki na stanie" value={s.stock.onHand} />
-        <Card label="Zarezerwowane" value={s.stock.reserved} hint="Rezerwacje koszyków (S4)" />
-      </section>
-      <section className="border-line bg-surface rounded-md border p-5">
-        <h2 className="text-lg font-semibold">Lista startowa: placeholdery</h2>
-        <p className="text-ink-muted mb-4">
-          Publikacja produkcyjna jest zablokowana, dopóki opublikowane treści są oznaczone jako
-          placeholder.
-        </p>
-        <ul className="tabular grid gap-2">
-          <li>
-            Produkty demonstracyjne: <strong>{c.placeholderProducts}</strong>
-          </li>
-          <li>
-            Kategorie demonstracyjne: <strong>{c.placeholderCategories}</strong>
-          </li>
-          <li>
-            Opublikowane strony z treścią demo: <strong>{c.placeholderPublishedPages}</strong>
-          </li>
-        </ul>
-        <p className={`mt-4 font-semibold ${c.ready ? 'text-success' : 'text-danger'}`}>
-          {c.ready ? 'Gotowe do startu.' : 'Nie gotowe do startu - uzupełnij prawdziwe treści.'}
-        </p>
-      </section>
-    </div>
+    <>
+      <PageHeader
+        title="Pulpit"
+        description="Stan sklepu w skrócie."
+        actions={
+          <LinkButton href="/products/new">
+            <Plus size={16} aria-hidden /> Nowy produkt
+          </LinkButton>
+        }
+      />
+      <div className="grid gap-6">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Stat label="Produkty" value={s.products} />
+          <Stat label="Kategorie" value={s.categories} />
+          <Stat label="Sztuk na stanie" value={s.stock.onHand} />
+          <Stat label="Zarezerwowane" value={s.stock.reserved} hint="Koszyki w trakcie płatności" />
+        </section>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card
+            title="Niski stan"
+            description={`Dostępne ≤ ${threshold} szt.`}
+            actions={
+              <a href="/stock?low=1" className="text-ink-muted text-xs">
+                Magazyn →
+              </a>
+            }
+          >
+            {low.length === 0 ? (
+              <p className="text-ink-muted text-sm">Wszystko w porządku.</p>
+            ) : (
+              <ul className="divide-line divide-y text-sm">
+                {low.map((r) => (
+                  <li key={r.variantId} className="flex justify-between gap-3 py-2">
+                    <a href={`/products/${r.productId}?tab=variants`}>
+                      {r.name} <span className="text-ink-muted font-mono text-xs">{r.sku}</span>
+                    </a>
+                    <Pill tone="warn">{r.onHand - r.reserved} szt.</Pill>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+          <Card
+            title="Lista startowa"
+            actions={
+              <a href="/checklist" className="text-ink-muted text-xs">
+                Szczegóły →
+              </a>
+            }
+          >
+            <p className="text-sm">
+              {todo === 0
+                ? 'Treści gotowe do startu.'
+                : `${todo} pozycji z treścią demonstracyjną do zastąpienia.`}
+            </p>
+            <div className="bg-tile mt-4 h-1.5 overflow-hidden rounded-full">
+              <div
+                className="bg-success h-full"
+                style={{ width: `${Math.max(4, 100 - Math.min(100, todo * 5))}%` }}
+              />
+            </div>
+          </Card>
+        </div>
+        <Card
+          title="Ostatnie zmiany"
+          actions={
+            <a href="/audit" className="text-ink-muted text-xs">
+              Dziennik →
+            </a>
+          }
+        >
+          <ul className="divide-line divide-y text-sm">
+            {audit.items.map((i) => (
+              <li key={i.id} className="flex flex-wrap justify-between gap-3 py-2">
+                <span>
+                  <span className="font-mono text-xs">{i.action}</span>{' '}
+                  <span className="text-ink-muted text-xs">· {i.actorId}</span>
+                </span>
+                <span className="text-ink-muted text-xs">
+                  {new Date(i.at).toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw' })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    </>
   );
 }

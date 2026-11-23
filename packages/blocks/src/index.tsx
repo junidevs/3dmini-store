@@ -9,6 +9,13 @@ export interface BlockContext {
   renderProductGrid: (
     block: Extract<Block, { type: 'product-grid' }>,
   ) => ReactNode | Promise<ReactNode>;
+  /** Optional slots for product-bound blocks (3d-showcase, craft-specs). */
+  renderProduct3d?: (
+    block: Extract<Block, { type: '3d-showcase' }>,
+  ) => ReactNode | Promise<ReactNode>;
+  renderCraftSpecs?: (
+    block: Extract<Block, { type: 'craft-specs' }>,
+  ) => ReactNode | Promise<ReactNode>;
   /** Request time, passed from the server so countdowns hydrate without a mismatch. */
   now: number;
 }
@@ -90,10 +97,19 @@ export async function renderBlock(
           />
         </section>
       );
-    case 'gallery':
     case '3d-showcase':
+      return ctx.renderProduct3d ? (
+        <section className="grid gap-8 py-14 md:grid-cols-[1fr_1.2fr] md:items-center">
+          <SectionTitle>{block.title}</SectionTitle>
+          {await ctx.renderProduct3d(block)}
+        </section>
+      ) : null;
     case 'craft-specs':
-      // Renderers arrive with slices S1/S2; until then the block is skipped (never crashes a page).
+      return ctx.renderCraftSpecs ? (
+        <section className="py-10">{await ctx.renderCraftSpecs(block)}</section>
+      ) : null;
+    case 'gallery':
+      // Gallery renderer needs media lookups; it ships with the media library (skipped, never crashes a page).
       return null;
   }
 }
