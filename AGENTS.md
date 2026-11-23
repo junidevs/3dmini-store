@@ -1,8 +1,7 @@
-# AGENTS.md (bootstrap)
+# AGENTS.md
 
-This repository is built from scratch by an AI coding agent working with a human owner.
-This is the bootstrap version. In Phase 2 the agent replaces it with the full AGENTS.md,
-but keeps the "Read first" list below.
+3dmini - e-commerce platform for 3D-printed resin miniatures (EU at launch, PL first).
+Built by an AI coding agent with a human owner. Codename `3dmini`; brand name is `[TBD]`.
 
 ## Read first, at the start of every session
 
@@ -13,20 +12,64 @@ but keeps the "Read first" list below.
 
 If any of these files is missing, stop and tell the owner instead of guessing.
 
-## Rules from the first minute
+## Golden rules
 
-- Follow the phases in `docs/MASTER_PROMPT.md`. Phases 0 and 1 end with a STOP and wait
-  for the owner's approval.
-- Never invent secrets, keys or company data. Unknown values are written as `[XXXXX]`.
+- Follow the phases and slices in `docs/PLAN.md`; one vertical slice per session, then STOP.
+- Money: integer minor units + currency (`Money` in `packages/contracts`). Never floats. Prices
+  and totals are computed on the server only (Semgrep rule `no-client-price-fields`).
+- PostgreSQL is the only source of truth; jobs go through pg-boss in the same transaction;
+  cross-module side effects go through the outbox (`outbox_events`), consumers are idempotent.
+- A module never writes another module's tables. Business constants live in the settings
+  registry (`packages/contracts/src/settings/registry.ts`), never hard-coded.
+- Never invent secrets, keys or company data: unknown values are `[XXXXX]`.
 - Verify before claiming: run the commands and report the results.
-- Every commit follows Conventional Commits: `feat(scope): ...`, `fix(scope): ...`,
-  `docs: ...`, `chore: ...`, `test(scope): ...`, `refactor(scope): ...`.
-- Before ending a session: update `docs/PLAN.md` (status, what was done, next step) and
-  write any decision to `docs/adr/NNNN-title.md`.
-- Talk to the owner in Polish. Code, comments and technical docs are in English;
-  `docs/admin-guide/` is in Polish.
+- Never edit an applied migration; add a new one (`pnpm db:generate`).
+- Conventional Commits on every commit (`feat(scope): ...`), enforced by commitlint + lefthook.
+- Before ending a session: update `docs/PLAN.md` and write decisions to `docs/adr/NNNN-*.md`.
+- Talk to the owner in Polish. Code, comments and technical docs in English;
+  `docs/admin-guide/` in Polish.
+- `docs/MASTER_PROMPT.md` `<project_inputs>` is owner-editable only.
 
-## Repository state
+## Commands
 
-Until Phase 2 the repository contains only `AGENTS.md` and `docs/`.
-The target layout is described in `<architecture>` in `docs/MASTER_PROMPT.md`.
+| Task | Command |
+| --- | --- |
+| Whole stack in Docker (db, migrations + seed, api, worker, web, admin, mailpit) | `docker compose up --build` |
+| Smoke test of the running stack | `bash scripts/smoke.sh` |
+| Install | `corepack enable && pnpm install` |
+| Lint + typecheck + unit tests | `pnpm verify:quick` |
+| Integration tests (needs Docker) | `pnpm test:integration` |
+| Build everything | `pnpm build` |
+| Hot-reload dev (apps on host, db in Docker) | `docker compose up -d postgres mailpit && pnpm db:migrate && pnpm db:seed && pnpm dev` |
+| New migration after schema change | `pnpm db:generate` |
+| Regenerate OpenAPI from Zod | `pnpm openapi` |
+| Pin new deps to versions >= 3 days old | `node scripts/pin-mature.mjs` |
+
+## Architecture map
+
+Modular monolith, Turborepo + pnpm, TypeScript 6 strict, Node 24 (ADR-0003).
+
+| Path | What |
+| --- | --- |
+| `apps/web` | Storefront, Next.js 16 App Router (RSC), next-intl (pl default, `/en`), CSP nonce in `src/proxy.ts`, `/api/*` route handler proxy to the api |
+| `apps/admin` | Admin, Next.js 16, behind Cloudflare Access (read-only in Phase 2) |
+| `apps/api` | NestJS 12 on Fastify, `/v1`, Zod validation via Standard Schema, problem+json |
+| `apps/worker` | NestJS standalone: pg-boss, outbox relay, consumers, schedules |
+| `packages/contracts` | Zod schemas: Money, markets, settings registry, page blocks, DTOs, events |
+| `packages/db` | Drizzle schema, SQL migrations (`drizzle/`), demo seed |
+| `packages/ui` | Tailwind v4 tokens (`tokens.css`) + Radix-based components |
+| `packages/blocks` | Server-driven page block renderers |
+| `packages/observability` | pino options with PII redaction, OpenTelemetry bootstrap |
+| `infra/terraform` | GitHub, Cloudflare, Hetzner stacks (state in R2) |
+| `infra/deploy` | Production compose + deploy script (run by `.github/workflows/deploy.yml`) |
+| `docs/` | ADRs, architecture, security, design, setup, runbooks, admin guide |
+
+Request path: browser -> Cloudflare -> Tunnel -> Next.js -> `/api/*` -> api (private network).
+
+## Pointers
+
+- Decisions: `docs/adr/` (0001-0023). Data model: `docs/architecture/erd.md`.
+- Threat model: `docs/security/threat-model.md`. Events: `docs/events/catalog.md`.
+- Local setup: `docs/setup/local-dev.md`. Accounts: `docs/setup/accounts.md`.
+- Deploy and first push: `docs/setup/deploy.md`.
+- Nested guides: `apps/*/AGENTS.md`, `packages/db/AGENTS.md`.
