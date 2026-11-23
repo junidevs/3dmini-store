@@ -36,6 +36,7 @@ If any of these files is missing, stop and tell the owner instead of guessing.
 | --- | --- |
 | Whole stack in Docker (db, migrations + seed, api, worker, web, admin, mailpit) | `docker compose up --build` |
 | Smoke test of the running stack | `bash scripts/smoke.sh` |
+| End-to-end purchase flow (running stack) | `node scripts/e2e-flow.mjs` |
 | Install | `corepack enable && pnpm install` |
 | Lint + typecheck + unit tests | `pnpm verify:quick` |
 | Integration tests (needs Docker) | `pnpm test:integration` |
@@ -68,7 +69,7 @@ Request path: browser -> Cloudflare -> Tunnel -> Next.js -> `/api/*` -> api (pri
 
 ## Pointers
 
-- Decisions: `docs/adr/` (0001-0023). Data model: `docs/architecture/erd.md`.
+- Decisions: `docs/adr/` (0001-0025). Data model: `docs/architecture/erd.md`.
 - Threat model: `docs/security/threat-model.md`. Events: `docs/events/catalog.md`.
 - Local setup: `docs/setup/local-dev.md`. Accounts: `docs/setup/accounts.md`.
 - Deploy and first push: `docs/setup/deploy.md`.

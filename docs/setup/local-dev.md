@@ -18,7 +18,8 @@ Starts `postgres`, `migrate` (migrations + idempotent demo seed, then exits), `a
 | PostgreSQL | localhost:55432 (user/password/db: `app`) |
 
 Host ports avoid the usual 5432/8025 so the stack can run next to other projects; change them
-in `.env` (copy `.env.example`). `bash scripts/smoke.sh` checks every service end to end.
+in `.env` (copy `.env.example`). `bash scripts/smoke.sh` checks every service end to end; `node scripts/e2e-flow.mjs` runs a
+full purchase (cart, checkout, payment simulator, fulfilment, withdrawal, refund, e-mails).
 `docker compose down -v` deletes the database volume (the next start seeds it again).
 
 ## Option B - hot reload on the host
