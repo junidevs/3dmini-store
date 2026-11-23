@@ -13,8 +13,16 @@ Każda zmiana zapisana w panelu trafia do **Dziennika audytu** (kto, co, kiedy, 
 
 Zamówienia dziś, opłacone i sprzedaż z ostatnich 7 dni, liczba otwartych zadań oraz lista „Do
 zrobienia” (pozycje do produkcji, gotowe do wysyłki, zgłoszenia, zwroty, reklamacje, klienci
-czekający na produkt). Niżej katalog, niski stan i lista startowa (ile treści demonstracyjnych
-zostało). Sklep produkcyjny nie opublikuje treści oznaczonych jako demo.
+czekający na produkt). Pod nimi **Trendujące produkty** (top 5 z 7 dni) i **Żywica do
+zamówienia** (stan poniżej progu, z linkiem do sklepu dostawcy). Niżej katalog, niski stan i lista
+startowa (ile treści demonstracyjnych zostało). Sklep produkcyjny nie opublikuje treści oznaczonych jako demo.
+
+## Trendy
+
+Ranking produktów z ostatnich 7 lub 30 dni względem poprzedniego okresu: wyświetlenia strony
+produktu (anonimowy licznik bez cookies, boty pomijane), sprzedane sztuki, sprzedaż PLN, dodania
+do listy życzeń i zapisy na powiadomienia. „nowość” = brak ruchu w poprzednim okresie. Źródła
+ruchu i kampanie są w Google Analytics / Tag Managerze (po zgodzie klienta).
 
 ## Zadania
 
@@ -49,7 +57,9 @@ Lista z wyszukiwaniem po numerze lub e-mailu i filtrem statusu. Po kliknięciu n
   opłacone pozycje do „W druku”. Nieudany wydruk wymaga przyczyny i wraca do kolejki. Żywica
   ubywa automatycznie; gdy spadnie poniżej progu, powstaje zadanie.
 - **Lista kompletacji** - wszystko w pakowaniu, zsumowane po SKU, do wydruku.
-- **Drukarki i żywice** - katalog sprzętu i materiałów (cena za litr, stan, próg alarmu).
+- **Drukarki i żywice** - katalog sprzętu i materiałów (cena za litr, stan, próg alarmu,
+  dostawca i link do zamówienia; przy drukarce link do instrukcji / części). Link „Zamów żywicę”
+  pojawia się też w zadaniu „Mało żywicy” i na pulpicie. Opakowania mają taki sam link.
 
 Przy zamówieniu: **List pakowy** (bez cen, z numerami egzemplarzy) do włożenia do paczki.
 
@@ -91,6 +101,10 @@ Rabat zawsze liczy serwer.
 
 ## Katalog
 
+- **Nowy produkt** - jeden formularz: treści, drukarka i żywica wybierane z listy (katalog
+  Produkcja -> Drukarki i żywice), pierwszy wariant z ceną PLN i stanem początkowym, zdjęcie
+  główne, galeria (kilka plików naraz) i model 3D (.glb). Jeśli coś się nie zapisze, strona
+  produktu pokaże co poprawić.
 - **Produkty** - pełna edycja: treści PL/EN, warianty (skala, wykończenie, SKU), ceny,
   stany, media (zdjęcia, model 3D GLB z podglądem), harmonogram publikacji. Drop to produkt
   „limitowany” z datą publikacji w przyszłości: sklep pokazuje odliczanie i listę oczekujących
@@ -153,3 +167,8 @@ Logowanie linkiem z e-maila albo kluczem dostępu (odcisk palca / Face ID). W ko
 lista życzeń, adresy i dane do faktury, klucze dostępu, zalogowane urządzenia, zgoda
 marketingowa, pobranie danych (RODO) i usunięcie konta. Przy logowaniu z nowego urządzenia
 klient dostaje e-mail z ostrzeżeniem.
+
+## Telefon
+
+Panel działa na telefonie: menu otwiera przycisk ☰ w prawym górnym rogu, zamyka X, kliknięcie
+obok menu albo przejście na inną stronę. Tabele przewijają się w poziomie.

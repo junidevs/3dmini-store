@@ -70,8 +70,13 @@ API refuses `ADMIN_AUTH_MODE=dev` when `APP_ENV=production`.
   Apple Pay domain. Test first with `sk_test_` keys and `stripe listen` locally.
 - Fakturownia: `FAKTUROWNIA_DOMAIN` + `FAKTUROWNIA_API_TOKEN` in `env/worker.env`; enable the
   KSeF integration in Fakturownia. Check one test invoice before going live (ADR-0026).
-- Analytics: `GA4_MEASUREMENT_ID`, `POSTHOG_KEY`, `POSTHOG_HOST` in `env/web.env` (loaded only
-  after cookie consent). `SITE_INDEXABLE=true` only when demo content is gone.
+- Analytics: `GTM_CONTAINER_ID` (Google Tag Manager, configure GA4/Ads tags inside the
+  container) or `GA4_MEASUREMENT_ID` (GA4 without GTM; ignored when GTM is set),
+  `POSTHOG_KEY`, `POSTHOG_HOST` in `env/web.env` - all loaded only after cookie consent, with
+  Consent Mode v2 (`ad_*` stay denied: the banner has no marketing category yet).
+  `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` add the Search Console / Bing meta tags.
+  `SITE_INDEXABLE=true` only when demo content is gone. Add these names to
+  `infra/deploy/env/web.env.example` (agent hooks block editing `.env*` files).
 - IndexNow: the same random `INDEXNOW_KEY` in `env/web.env` and `env/worker.env`.
 
 ## 6. Backups and restore drill
