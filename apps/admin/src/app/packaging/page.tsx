@@ -4,6 +4,7 @@ import { ActionForm } from '../../components/action-form';
 import {
   Card,
   Checkbox,
+  ExternalAnchor,
   Field,
   Input,
   PageHeader,
@@ -26,6 +27,7 @@ interface Item {
   weightGrams: number;
   supplier: string;
   docRef: string;
+  buyUrl: string;
   active: boolean;
 }
 interface Registration {
@@ -53,7 +55,7 @@ function ItemForm({ i }: { i?: Item }) {
       action={savePackaging}
       submitLabel={i ? 'Zapisz' : 'Dodaj'}
       resetOnSuccess={!i}
-      className="grid items-end gap-3 md:grid-cols-[2fr_1.5fr_1fr_1.5fr_1.5fr_auto_auto]"
+      className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1.5fr_1fr_1.5fr_1.5fr_2fr_auto_auto]"
     >
       <input type="hidden" name="id" value={i?.id ?? 'new'} />
       <Field label="Nazwa">
@@ -84,7 +86,18 @@ function ItemForm({ i }: { i?: Item }) {
       <Field label="Deklaracja zgodności (nr)">
         <Input name="docRef" maxLength={120} defaultValue={i?.docRef} />
       </Field>
+      <Field label="Link do zamówienia">
+        <Input
+          name="buyUrl"
+          type="url"
+          pattern="https://.*"
+          placeholder="https://"
+          maxLength={500}
+          defaultValue={i?.buyUrl}
+        />
+      </Field>
       <Checkbox name="active" label="Aktywne" defaultChecked={i?.active ?? true} />
+      <ExternalAnchor href={i?.buyUrl || undefined} label="Zamów" />
     </ActionForm>
   );
 }

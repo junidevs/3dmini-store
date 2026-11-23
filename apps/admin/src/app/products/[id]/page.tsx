@@ -34,7 +34,7 @@ import {
   updateProduct,
   updateVariant,
 } from '../actions';
-import { ProductFields } from '../product-fields';
+import { type CraftCatalog, ProductFields } from '../product-fields';
 
 export const metadata = { title: 'Edycja produktu' };
 
@@ -66,7 +66,7 @@ export default async function ProductPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string; created?: string }>;
+  searchParams: Promise<{ tab?: string; created?: string; warn?: string }>;
 }) {
   await connection();
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -113,7 +113,28 @@ export default async function ProductPage({
       />
       {sp.created ? (
         <p className="text-success mb-4 text-sm">
-          Utworzono produkt. Dodaj warianty, ceny i media.
+          Utworzono produkt. {product.variants.length === 0 ? 'Dodaj warianty i ceny. ' : null}
+          {product.media.length === 0 ? 'Dodaj zdjęcia i model 3D w zakładce Media.' : null}
+        </p>
+      ) : null}
+      {sp.warn ? (
+        <p role="alert" className="text-danger mb-4 text-sm">
+          Nie wszystko się zapisało:{' '}
+          {sp.warn
+            .split(',')
+            .map((w) =>
+              w === 'variant'
+                ? 'wariant (sprawdź, czy SKU jest unikalne)'
+                : w === 'price'
+                  ? 'cena'
+                  : w === 'stock'
+                    ? 'stan początkowy'
+                    : w.startsWith('media:')
+                      ? `pliki (${w.slice(6)}) - sprawdź format i rozmiar`
+                      : w,
+            )
+            .join(', ')}
+          .
         </p>
       ) : null}
 
@@ -242,11 +263,15 @@ export default async function ProductPage({
 }
 
 async function GeneralTab({ product }: { product: AdminProduct }) {
-  const categories = await adminGet<AdminCategoryRow[]>('/categories');
+  const [categories, printers, resins] = await Promise.all([
+    adminGet<AdminCategoryRow[]>('/categories'),
+    adminGet<CraftCatalog['printers']>('/printers').catch(() => []),
+    adminGet<CraftCatalog['resins']>('/resins').catch(() => []),
+  ]);
   return (
     <div className="grid gap-6">
       <ActionForm action={updateProduct.bind(null, product.id)} submitLabel="Zapisz zmiany">
-        <ProductFields product={product} categories={categories} />
+        <ProductFields product={product} categories={categories} craft={{ printers, resins }} />
       </ActionForm>
       <Card
         title="Usuń produkt"

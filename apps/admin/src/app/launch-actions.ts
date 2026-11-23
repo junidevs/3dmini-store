@@ -43,6 +43,7 @@ export async function savePrinter(_: ActionState, fd: FormData): Promise<ActionS
     model: str(fd, 'model'),
     technology: str(fd, 'technology') || 'msla',
     resolutionUm: int(fd, 'resolutionUm', 50),
+    url: str(fd, 'url'),
     active: bool(fd, 'active'),
   });
   revalidatePath('/production', 'layout');
@@ -60,6 +61,8 @@ export async function saveResin(_: ActionState, fd: FormData): Promise<ActionSta
     pricePerLiterMinor: price,
     stockMl: int(fd, 'stockMl', 0),
     lowStockMl: int(fd, 'lowStockMl', 500),
+    supplier: str(fd, 'supplier'),
+    buyUrl: str(fd, 'buyUrl'),
     active: bool(fd, 'active'),
   });
   revalidatePath('/production', 'layout');
@@ -103,6 +106,7 @@ export async function savePackaging(_: ActionState, fd: FormData): Promise<Actio
     weightGrams: int(fd, 'weightGrams', 0),
     supplier: str(fd, 'supplier'),
     docRef: str(fd, 'docRef'),
+    buyUrl: str(fd, 'buyUrl'),
     active: bool(fd, 'active'),
   });
   revalidatePath('/packaging');

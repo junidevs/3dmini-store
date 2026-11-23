@@ -106,6 +106,7 @@ test('admin dashboard and new back-office pages render', async ({ page }) => {
   for (const path of [
     '/',
     '/tasks',
+    '/trends',
     '/production/print',
     '/production/catalog',
     '/packaging',
@@ -119,5 +120,22 @@ test('admin dashboard and new back-office pages render', async ({ page }) => {
     expect(res?.status(), path).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
+  await expectAccessible(page);
+});
+
+test('admin navigation on a phone: drawer opens and closes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${ADMIN}/`);
+  const drawer = page.locator('#admin-nav');
+  await expect(drawer).toBeHidden();
+  await page.getByRole('button', { name: 'Otwórz menu' }).click();
+  await expect(drawer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await page.getByRole('button', { name: 'Otwórz menu' }).click();
+  await page.getByRole('link', { name: 'Trendy' }).click();
+  await page.waitForURL(/\/trends/);
+  await expect(drawer).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expectAccessible(page);
 });

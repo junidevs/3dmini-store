@@ -2,6 +2,39 @@ import { isoToWarsawLocal } from '@3dmini/contracts';
 import { Card, Checkbox, Field, Input, Select, Textarea } from '../../components/ui';
 import type { AdminCategoryRow, AdminProduct } from '../../lib/api';
 
+/** Production catalog entries offered in the "how it is made" selects. */
+export interface CraftCatalog {
+  printers: { id: string; name: string; model: string; active: boolean }[];
+  resins: { id: string; brand: string; name: string; color: string; active: boolean }[];
+}
+
+/**
+ * Select over the admin catalog. The stored value is the public label shown on the product page;
+ * a value saved earlier that is no longer in the catalog stays selectable so nothing is lost.
+ */
+function CatalogSelect({
+  name,
+  current,
+  options,
+}: {
+  name: string;
+  current: string | undefined;
+  options: { value: string; label: string }[];
+}) {
+  const known = options.some((o) => o.value === current);
+  return (
+    <Select name={name} defaultValue={current ?? ''}>
+      <option value="">— nie pokazuj —</option>
+      {current && !known ? <option value={current}>{current} (spoza katalogu)</option> : null}
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
 export const TYPE_PL: Record<string, string> = {
   single: 'Pojedyncza figurka',
   kit: 'Zestaw wieloczęściowy',
@@ -25,9 +58,11 @@ export const STATUS_PL: Record<string, string> = {
 export function ProductFields({
   product,
   categories,
+  craft,
 }: {
   product?: AdminProduct;
   categories: AdminCategoryRow[];
+  craft: CraftCatalog;
 }) {
   const t = product?.translations;
   return (
@@ -144,17 +179,47 @@ export function ProductFields({
         ))}
       </div>
 
-      <Card title="Jak to jest zrobione" description="Pokazywane na stronie produktu.">
+      <Card
+        title="Jak to jest zrobione"
+        description="Pokazywane na stronie produktu. Drukarki i żywice dodajesz w Produkcja → Drukarki i żywice."
+        actions={
+          <a
+            href="/production/catalog"
+            className="text-ink-muted hover:text-ink text-xs underline underline-offset-4"
+          >
+            Zarządzaj katalogiem
+          </a>
+        }
+      >
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Drukarka">
-            <Input
+          <Field
+            label="Drukarka"
+            hint={
+              craft.printers.length === 0 ? 'Brak drukarek w katalogu - dodaj pierwszą.' : undefined
+            }
+          >
+            <CatalogSelect
               name="craft.printer"
-              defaultValue={product?.craftSpecs.printer}
-              maxLength={120}
+              current={product?.craftSpecs.printer}
+              options={craft.printers
+                .filter((p) => p.active || p.model === product?.craftSpecs.printer)
+                .map((p) => ({ value: p.model, label: `${p.model} (${p.name})` }))}
             />
           </Field>
-          <Field label="Żywica">
-            <Input name="craft.resin" defaultValue={product?.craftSpecs.resin} maxLength={120} />
+          <Field
+            label="Żywica"
+            hint={craft.resins.length === 0 ? 'Brak żywic w katalogu - dodaj pierwszą.' : undefined}
+          >
+            <CatalogSelect
+              name="craft.resin"
+              current={product?.craftSpecs.resin}
+              options={craft.resins
+                .filter((r) => r.active || `${r.brand} ${r.name}` === product?.craftSpecs.resin)
+                .map((r) => ({
+                  value: `${r.brand} ${r.name}`,
+                  label: `${r.brand} ${r.name}${r.color ? ` · ${r.color}` : ''}`,
+                }))}
+            />
           </Field>
           <Field label="Wysokość warstwy (µm)">
             <Input

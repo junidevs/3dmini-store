@@ -4,7 +4,7 @@ import { parseMoneyInput, slugify, warsawLocalToIso } from '@3dmini/contracts';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { type ActionState, bool, fail, int, str, toActionState } from '../../lib/action-state';
-import { adminSend } from '../../lib/api';
+import { adminSend, adminUpstream } from '../../lib/api';
 
 function productInput(fd: FormData) {
   const name = (locale: string) => str(fd, `${locale}.name`);
@@ -47,10 +47,96 @@ function productInput(fd: FormData) {
   };
 }
 
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+
+/** Non-empty files from a multi/single file input. */
+function files(fd: FormData, key: string): File[] {
+  return fd.getAll(key).filter((v): v is File => v instanceof File && v.size > 0);
+}
+
+/** Same multipart contract as the media tab: the api validates and re-encodes every file. */
+async function uploadMedia(productId: string, kind: 'poster' | 'image' | 'glb', file: File) {
+  if (file.size > MAX_FILE_BYTES) return false;
+  const body = new FormData();
+  body.append('kind', kind);
+  body.append('file', file, file.name);
+  const res = await adminUpstream(`/v1/admin/products/${productId}/media`, {
+    method: 'POST',
+    body,
+  });
+  return res.ok;
+}
+
+/**
+ * New product in one step: the product, optionally its first variant (price + opening stock)
+ * and its photos / 3D model. Inputs are checked before anything is written; a failed upload
+ * does not undo the product - the media tab shows what is missing.
+ */
 export async function createProduct(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const sku = str(fd, 'variant.sku').toUpperCase();
+  const rawPrice = str(fd, 'variant.price');
+  const price = rawPrice ? parseMoneyInput(rawPrice) : null;
+  if (rawPrice && price === null) return fail('Niepoprawna cena: użyj formatu 49,90.');
+  if ((rawPrice || str(fd, 'variant.stock')) && !sku)
+    return fail('Podaj SKU pierwszego wariantu (albo zostaw sekcję wariantu pustą).');
+  const poster = files(fd, 'media.poster')[0];
+  const gallery = files(fd, 'media.images').slice(0, 12);
+  const model = files(fd, 'media.glb')[0];
+  const tooBig = [poster, model, ...gallery].find((f) => f && f.size > MAX_FILE_BYTES);
+  if (tooBig) return fail(`Plik ${tooBig.name} jest większy niż 25 MB.`);
+  if (model && !model.name.toLowerCase().endsWith('.glb'))
+    return fail('Model 3D musi być plikiem .glb (glTF 2.0).');
+
   const result = await adminSend<{ id: string }>('POST', '/products', productInput(fd));
   if (!result.ok || !result.data) return toActionState(result, '');
-  redirect(`/products/${result.data.id}?created=1`);
+  const id = result.data.id;
+  const problems: string[] = [];
+
+  if (sku) {
+    const variant = await adminSend<{ id: string }>('POST', `/products/${id}/variants`, {
+      sku,
+      scaleMm: int(fd, 'variant.scaleMm', 32),
+      finish: str(fd, 'variant.finish') || 'unpainted',
+      taxClass: 'standard',
+      position: 0,
+    });
+    const variantId = variant.ok ? variant.data?.id : undefined;
+    if (!variantId) problems.push('variant');
+    else {
+      if (price !== null) {
+        const prices = await adminSend('PUT', `/variants/${variantId}/prices`, {
+          PLN: { amountMinor: price, compareAtMinor: null },
+          EUR: null,
+          USD: null,
+        });
+        if (!prices.ok) problems.push('price');
+      }
+      const stock = int(fd, 'variant.stock', 0);
+      if (stock > 0) {
+        const adj = await adminSend('POST', `/variants/${variantId}/stock-adjustments`, {
+          delta: stock,
+          reason: 'received',
+          note: 'Stan początkowy przy tworzeniu produktu',
+        });
+        if (!adj.ok) problems.push('stock');
+      }
+    }
+  }
+
+  const uploads: (readonly [Parameters<typeof uploadMedia>[1], File])[] = [
+    ...(poster ? [['poster', poster] as const] : []),
+    ...gallery.map((f) => ['image', f] as const),
+    ...(model ? [['glb', model] as const] : []),
+  ];
+  let failedUploads = 0;
+  for (const [kind, file] of uploads) if (!(await uploadMedia(id, kind, file))) failedUploads++;
+  if (failedUploads) problems.push(`media:${failedUploads}`);
+
+  revalidatePath('/products');
+  const query = new URLSearchParams({ created: '1' });
+  if (problems.length) query.set('warn', problems.join(','));
+  if (failedUploads) query.set('tab', 'media');
+  redirect(`/products/${id}?${query.toString()}`);
 }
 
 export async function updateProduct(

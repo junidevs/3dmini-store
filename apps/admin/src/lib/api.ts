@@ -236,3 +236,31 @@ export interface AuditItem {
   diff: unknown;
   hash: string;
 }
+
+export interface TrendItem {
+  productId: string;
+  key: string;
+  name: string;
+  slug: string | null;
+  status: string;
+  views: number;
+  viewsPrev: number;
+  units: number;
+  unitsPrev: number;
+  revenueMinor: number;
+  wishlist: number;
+  alerts: number;
+  score: number;
+  scorePrev: number;
+  changePct: number | null;
+}
+
+export interface LowResin {
+  id: string;
+  brand: string;
+  name: string;
+  stockMl: number;
+  lowStockMl: number;
+  supplier: string;
+  buyUrl: string;
+}

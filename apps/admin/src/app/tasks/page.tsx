@@ -97,6 +97,23 @@ export default async function TasksPage({
                         Otwórz zamówienie →
                       </a>
                     ) : null}
+                    {typeof t.details.buyUrl === 'string' && t.details.buyUrl ? (
+                      <a
+                        href={t.details.buyUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="text-xs underline underline-offset-4"
+                      >
+                        Zamów żywicę u dostawcy ↗
+                      </a>
+                    ) : t.kind === 'low_resin' ? (
+                      <a
+                        href="/production/catalog"
+                        className="text-xs underline underline-offset-4"
+                      >
+                        Dodaj link do sklepu z żywicą →
+                      </a>
+                    ) : null}
                     {t.resolvedAt ? (
                       <p className="text-ink-muted text-xs">
                         Zamknięte {dt(t.resolvedAt)} przez {t.resolvedBy}

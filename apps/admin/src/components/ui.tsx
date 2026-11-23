@@ -1,3 +1,4 @@
+import { ExternalLink } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 /** Admin primitives: ElevenLabs-style minimal surfaces, thin borders, pill actions. */
@@ -43,7 +44,9 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`border-line bg-surface rounded-md border p-6 ${className ?? ''}`}>
+    <section
+      className={`border-line bg-surface min-w-0 rounded-md border p-4 sm:p-6 ${className ?? ''}`}
+    >
       {title || actions ? (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -191,10 +194,26 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="border-line bg-surface rounded-md border p-5">
+    <div className="border-line bg-surface min-w-0 rounded-md border p-4 sm:p-5">
       <p className="text-ink-muted text-xs">{label}</p>
-      <p className="tabular mt-2 text-3xl font-medium tracking-tight">{value}</p>
+      <p className="tabular mt-2 text-xl font-medium tracking-tight break-words sm:text-3xl">
+        {value}
+      </p>
       {hint ? <p className="text-ink-muted mt-1 text-xs">{hint}</p> : null}
     </div>
   );
+}
+
+/** Owner-entered supplier/manual link (https only, validated by the api), opens a new tab. */
+export function ExternalAnchor({ href, label }: { href: string | undefined; label: string }) {
+  return href ? (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="text-ink inline-flex h-10 items-center gap-1 text-sm underline underline-offset-4"
+    >
+      {label} <ExternalLink size={12} aria-hidden />
+    </a>
+  ) : null;
 }

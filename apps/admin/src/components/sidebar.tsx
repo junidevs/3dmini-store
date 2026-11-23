@@ -2,6 +2,7 @@
 
 import {
   BellRing,
+  TrendingUp,
   CalendarClock,
   ListChecks,
   PackageOpen,
@@ -42,6 +43,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { href: '/tasks', label: 'Zadania', icon: ListChecks },
       { href: '/orders', label: 'Zamówienia', icon: ReceiptText },
+      { href: '/trends', label: 'Trendy', icon: TrendingUp },
       { href: '/production', label: 'Produkcja', icon: Factory },
       { href: '/returns', label: 'Zwroty i reklamacje', icon: Undo2 },
       { href: '/tickets', label: 'Zgłoszenia', icon: LifeBuoy },

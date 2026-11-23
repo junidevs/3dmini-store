@@ -1,6 +1,15 @@
 import { connection } from 'next/server';
 import { ActionForm } from '../../../components/action-form';
-import { Card, Checkbox, Field, Input, PageHeader, Pill, Select } from '../../../components/ui';
+import {
+  Card,
+  Checkbox,
+  ExternalAnchor,
+  Field,
+  Input,
+  PageHeader,
+  Pill,
+  Select,
+} from '../../../components/ui';
 import { adminGet } from '../../../lib/api';
 import { pln } from '../../../lib/format';
 import { savePrinter, saveResin } from '../../launch-actions';
@@ -14,6 +23,7 @@ interface Printer {
   model: string;
   technology: string;
   resolutionUm: number;
+  url: string;
   active: boolean;
 }
 interface Resin {
@@ -25,6 +35,8 @@ interface Resin {
   pricePerLiterMinor: number;
   stockMl: number;
   lowStockMl: number;
+  supplier: string;
+  buyUrl: string;
   active: boolean;
 }
 
@@ -69,7 +81,18 @@ function PrinterForm({ p }: { p?: Printer }) {
           defaultValue={p?.resolutionUm ?? 50}
         />
       </Field>
+      <Field label="Link (instrukcja, części)" className="sm:col-span-2">
+        <Input
+          name="url"
+          type="url"
+          pattern="https://.*"
+          placeholder="https://"
+          maxLength={500}
+          defaultValue={p?.url}
+        />
+      </Field>
       <Checkbox name="active" label="Aktywna" defaultChecked={p?.active ?? true} />
+      <ExternalAnchor href={p?.url || undefined} label="Otwórz link" />
     </ActionForm>
   );
 }
@@ -115,7 +138,21 @@ function ResinForm({ r }: { r?: Resin }) {
       <Field label="Alarm poniżej (ml)">
         <Input name="lowStockMl" type="number" min={0} defaultValue={r?.lowStockMl ?? 500} />
       </Field>
+      <Field label="Dostawca">
+        <Input name="supplier" maxLength={120} defaultValue={r?.supplier} />
+      </Field>
+      <Field label="Link do zamówienia" className="sm:col-span-2">
+        <Input
+          name="buyUrl"
+          type="url"
+          pattern="https://.*"
+          placeholder="https://"
+          maxLength={500}
+          defaultValue={r?.buyUrl}
+        />
+      </Field>
       <Checkbox name="active" label="Aktywna" defaultChecked={r?.active ?? true} />
+      <ExternalAnchor href={r?.buyUrl || undefined} label="Zamów żywicę" />
     </ActionForm>
   );
 }
@@ -150,6 +187,7 @@ export default async function ProductionCatalogPage() {
                   <Pill tone="active">{r.stockMl} ml</Pill>
                 )}
                 {!r.active ? <Pill tone="draft">nieaktywna</Pill> : null}
+                {r.supplier ? <span className="text-ink-muted">· {r.supplier}</span> : null}
               </div>
               <ResinForm r={r} />
             </Card>
