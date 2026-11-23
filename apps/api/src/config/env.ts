@@ -19,6 +19,14 @@ const schema = z
     /** Local file storage for uploads (StoragePort local adapter; R2 adapter in production). */
     MEDIA_DIR: z.string().default('./.data/media'),
     /** Max upload size for 3D models and images. */
+    /** Secure cookies (__Host- prefix). false only for plain-http local development. */
+    COOKIE_SECURE: z.enum(['true', 'false']).default('false'),
+    /** HMAC secret for the local payment simulator and claim codes (openssl rand -hex 32). */
+    APP_SECRET: z.string().min(16).default('local-dev-secret-change-me'),
+    /** Cloudflare Turnstile secret; empty = verification skipped (local only). */
+    TURNSTILE_SECRET_KEY: z.string().optional(),
+    /** Public storefront URL used in links (emails, payment return). */
+    APP_URL: z.string().default('http://localhost:3000'),
     UPLOAD_MAX_BYTES: z.coerce.number().int().min(1_000_000).max(100_000_000).default(25_000_000),
   })
   .superRefine((env, ctx) => {
@@ -27,6 +35,16 @@ const schema = z
         code: 'custom',
         path: ['ADMIN_AUTH_MODE'],
         message: 'must be cloudflare-access in production',
+      });
+    }
+    if (
+      env.APP_ENV === 'production' &&
+      (env.COOKIE_SECURE !== 'true' || env.APP_SECRET.startsWith('local-dev'))
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['APP_SECRET'],
+        message: 'production needs COOKIE_SECURE=true and a real APP_SECRET',
       });
     }
     if (

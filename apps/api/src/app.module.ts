@@ -10,7 +10,15 @@ import { AdminMediaService } from './modules/admin/admin-media.service.js';
 import { AdminPlatformController } from './modules/admin/admin-platform.controller.js';
 import { AdminPlatformService } from './modules/admin/admin-platform.service.js';
 import { AdminController } from './modules/admin/admin.controller.js';
+import { AdminOpsController } from './modules/admin/admin-ops.controller.js';
+import { AdminOpsService } from './modules/admin/admin-ops.service.js';
 import { AuditService } from './modules/audit/audit.service.js';
+import { IdempotencyService } from './common/idempotency.service.js';
+import { AuthService } from './modules/identity/auth.service.js';
+import { SearchController } from './modules/search/search.controller.js';
+import { ShopController } from './modules/shop/shop.controller.js';
+import { ShopService } from './modules/shop/shop.service.js';
+import { SupportService } from './modules/support/support.service.js';
 import { MediaController } from './modules/storage/media.controller.js';
 import { StorageService } from './modules/storage/storage.service.js';
 import { AdminGuard } from './modules/admin/admin.guard.js';
@@ -53,6 +61,11 @@ export class AppModule {
         AdminCatalogService,
         AdminMediaService,
         AdminPlatformService,
+        IdempotencyService,
+        ShopService,
+        AuthService,
+        SupportService,
+        AdminOpsService,
       ],
       exports: [API_ENV],
       controllers: [
@@ -66,6 +79,9 @@ export class AppModule {
         AdminMediaController,
         AdminPlatformController,
         MediaController,
+        ShopController,
+        SearchController,
+        AdminOpsController,
       ],
     };
   }

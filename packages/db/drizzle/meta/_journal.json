@@ -22,6 +22,13 @@
       "when": 1795394732869,
       "tag": "0002_catalog_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795397301936,
+      "tag": "0003_commerce",
+      "breakpoints": true
     }
   ]
 }

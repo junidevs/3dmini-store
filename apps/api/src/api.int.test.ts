@@ -49,7 +49,7 @@ describe('api', () => {
     expect((await inject(app, '/v1/health/live')).statusCode).toBe(200);
     const ready = await inject(app, '/v1/health/ready');
     expect(ready.statusCode).toBe(200);
-    expect(ready.json()).toMatchObject({ status: 'ok', migrations: 3 });
+    expect(ready.json()).toMatchObject({ status: 'ok', migrations: 4 });
   });
 
   it('lists products priced in PLN for the default market', async () => {

@@ -15,6 +15,29 @@ export const eventPayloads = {
     })
     .strict(),
   'settings.setting_changed': z.object({ key: z.string(), version: z.number().int() }).strict(),
+  'orders.order_placed': z.object({ orderId: z.uuid() }).strict(),
+  'orders.order_cancelled': z
+    .object({ orderId: z.uuid(), by: z.enum(['customer', 'staff', 'system']) })
+    .strict(),
+  'orders.order_line_status_changed': z
+    .object({ orderId: z.uuid(), lineId: z.uuid(), from: z.string(), to: z.string() })
+    .strict(),
+  'payments.payment_succeeded': z.object({ orderId: z.uuid(), paymentId: z.uuid() }).strict(),
+  'payments.payment_failed': z
+    .object({ orderId: z.uuid(), paymentId: z.uuid(), reason: z.string() })
+    .strict(),
+  'payments.refund_issued': z
+    .object({ orderId: z.uuid(), refundId: z.uuid(), amountMinor: z.number().int() })
+    .strict(),
+  'shipping.shipment_shipped': z.object({ orderId: z.uuid(), shipmentId: z.uuid() }).strict(),
+  'shipping.shipment_delivered': z.object({ orderId: z.uuid(), shipmentId: z.uuid() }).strict(),
+  'returns.withdrawal_submitted': z.object({ orderId: z.uuid(), withdrawalId: z.uuid() }).strict(),
+  'returns.claim_submitted': z.object({ orderId: z.uuid(), claimId: z.uuid() }).strict(),
+  'support.ticket_created': z.object({ ticketId: z.uuid() }).strict(),
+  'support.ticket_replied': z.object({ ticketId: z.uuid() }).strict(),
+  'identity.magic_link_requested': z
+    .object({ email: z.email(), token: z.string(), locale: z.enum(['pl', 'en']) })
+    .strict(),
 } as const;
 
 export type EventType = keyof typeof eventPayloads;
