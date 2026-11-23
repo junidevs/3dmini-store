@@ -64,3 +64,6 @@ desktop.ini
 # Agent local settings (shared settings stay committed)
 .claude/settings.local.json
 worker-alive.tmp
+backend.hcl
+*.auto.tfvars
+*.auto.tfvars.json

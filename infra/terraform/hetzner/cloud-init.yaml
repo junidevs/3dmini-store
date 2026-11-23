@@ -1,0 +1,36 @@
+#cloud-config
+# Base host: Docker Engine + Compose plugin, `deploy` user, unattended security upgrades,
+# SSH hardened (keys only, no root). The app itself is deployed by deploy.yml.
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - unattended-upgrades
+  - fail2ban
+
+users:
+  - name: deploy
+    groups: [docker]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${deploy_ssh_public_key}
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-hardening.conf
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+      AllowUsers deploy root
+
+runcmd:
+  - curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
+  - sh /tmp/get-docker.sh
+  - usermod -aG docker deploy
+  - mkdir -p /opt/3dmini/env
+  - chown -R deploy:deploy /opt/3dmini
+  - chmod 700 /opt/3dmini/env
+  - systemctl enable --now docker unattended-upgrades fail2ban
+  - systemctl restart ssh

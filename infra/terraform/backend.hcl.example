@@ -1,0 +1,14 @@
+# Terraform state in Cloudflare R2 (S3 API). Copy to backend.hcl (git-ignored) and run, per stack:
+#   terraform -chdir=infra/terraform/<stack> init -backend-config=../backend.hcl -backend-config="key=<stack>.tfstate"
+# Credentials: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY = an R2 API token limited to this bucket.
+# The state bucket is created once by hand (it cannot hold its own state).
+bucket                      = "3dmini-terraform-state"
+region                      = "auto"
+endpoints                   = { s3 = "https://[XXXXX].r2.cloudflarestorage.com" }
+skip_credentials_validation = true
+skip_region_validation      = true
+skip_requesting_account_id  = true
+skip_metadata_api_check     = true
+skip_s3_checksum            = true
+use_path_style              = true
+use_lockfile                = true

@@ -1,0 +1,74 @@
+# Production stack on the VPS (ADR-0004). No published ports: traffic enters only through
+# cloudflared (Cloudflare Tunnel). Images come from GHCR, tagged with the commit SHA.
+# Secrets live in /opt/3dmini/env/*.env (created from infra/deploy/env/*.env.example, never
+# committed). Deployed by .github/workflows/deploy.yml via infra/deploy/deploy.sh.
+
+name: 3dmini
+
+x-node: &node
+  restart: unless-stopped
+  env_file: [env/app.env]
+  logging:
+    driver: json-file
+    options: { max-size: '20m', max-file: '5' }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: [env/postgres.env]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    shm_size: 256m
+
+  migrate:
+    image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-migrate:${IMAGE_TAG:?set IMAGE_TAG}
+    env_file: [env/app.env]
+    environment:
+      SEED_DEMO: ${SEED_DEMO:-false}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+    profiles: [migrate]
+
+  api:
+    <<: *node
+    image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-api:${IMAGE_TAG:?set IMAGE_TAG}
+    env_file: [env/app.env, env/api.env]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    <<: *node
+    image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-worker:${IMAGE_TAG:?set IMAGE_TAG}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    <<: *node
+    image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-web:${IMAGE_TAG:?set IMAGE_TAG}
+    env_file: [env/web.env]
+    depends_on:
+      api: { condition: service_healthy }
+
+  admin:
+    <<: *node
+    image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-admin:${IMAGE_TAG:?set IMAGE_TAG}
+    env_file: [env/web.env]
+    depends_on:
+      api: { condition: service_healthy }
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.1
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: [env/cloudflared.env]
+    depends_on: [web, admin]
+
+volumes:
+  pgdata:

@@ -1,0 +1,76 @@
+# Terraform checks for infra/terraform/* (fmt + validate on every change). `plan` runs only when
+# the owner enables it (repository variable TF_PLAN_ENABLED=true) and provides the state
+# backend + provider credentials as secrets - see docs/setup/deploy.md. `apply` stays manual.
+name: Terraform
+
+on:
+  push:
+    branches: [main]
+    paths: ['infra/terraform/**', '.github/workflows/terraform.yml']
+  pull_request:
+    paths: ['infra/terraform/**', '.github/workflows/terraform.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Terraform validate (${{ matrix.stack }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        stack: [github, cloudflare, hetzner]
+    defaults:
+      run:
+        working-directory: infra/terraform/${{ matrix.stack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - run: terraform fmt -check -diff
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate -no-color
+
+  plan:
+    name: Terraform plan (${{ matrix.stack }})
+    if: vars.TF_PLAN_ENABLED == 'true' && github.event_name == 'pull_request'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        stack: [github, cloudflare, hetzner]
+    defaults:
+      run:
+        working-directory: infra/terraform/${{ matrix.stack }}
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.TF_STATE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_STATE_SECRET_ACCESS_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.TF_GITHUB_TOKEN }}
+      TF_STATE_ENDPOINT: ${{ secrets.TF_STATE_ENDPOINT }}
+      TF_VARS: ${{ secrets.TF_VARS_JSON }}
+      STACK: ${{ matrix.stack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - name: Init with R2 backend
+        run: |
+          sed "s#https://\[XXXXX\].r2.cloudflarestorage.com#${TF_STATE_ENDPOINT}#" ../backend.hcl.example > ../backend.hcl
+          terraform init -input=false -backend-config=../backend.hcl -backend-config="key=${STACK}.tfstate"
+      - name: Plan
+        run: |
+          printf '%s' "$TF_VARS" | jq --arg s "$STACK" '.[$s] // {}' > ci.auto.tfvars.json
+          terraform plan -input=false -no-color -lock-timeout=60s
