@@ -6,6 +6,8 @@ const config: NextConfig = {
   outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
   poweredByHeader: false,
   reactStrictMode: true,
+  // CSV imports and pack-out photos go through Server Actions.
+  experimental: { serverActions: { bodySizeLimit: '12mb' } },
   headers: () =>
     Promise.resolve([
       {

@@ -41,9 +41,14 @@ export default async function ProductsPage({
         title="Produkty"
         description={`${data.total} w katalogu. Edytuj treść, warianty, ceny, stany, zdjęcia i modele 3D.`}
         actions={
-          <LinkButton href="/products/new">
-            <Plus size={16} aria-hidden /> Nowy produkt
-          </LinkButton>
+          <>
+            <LinkButton href="/products/import" variant="secondary">
+              Import / eksport CSV
+            </LinkButton>
+            <LinkButton href="/products/new">
+              <Plus size={16} aria-hidden /> Nowy produkt
+            </LinkButton>
+          </>
         }
       />
       {sp.deleted ? <p className="text-success mb-4 text-sm">Usunięto szkic produktu.</p> : null}

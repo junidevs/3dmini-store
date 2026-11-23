@@ -1,6 +1,12 @@
 'use client';
 
 import {
+  BellRing,
+  CalendarClock,
+  ListChecks,
+  PackageOpen,
+  PiggyBank,
+  Scale,
   Banknote,
   Boxes,
   Calculator,
@@ -34,12 +40,14 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: 'Sprzedaż',
     items: [
+      { href: '/tasks', label: 'Zadania', icon: ListChecks },
       { href: '/orders', label: 'Zamówienia', icon: ReceiptText },
       { href: '/production', label: 'Produkcja', icon: Factory },
       { href: '/returns', label: 'Zwroty i reklamacje', icon: Undo2 },
       { href: '/tickets', label: 'Zgłoszenia', icon: LifeBuoy },
       { href: '/customers', label: 'Klienci', icon: Users },
       { href: '/coupons', label: 'Kupony', icon: TicketPercent },
+      { href: '/stock-alerts', label: 'Powiadomienia', icon: BellRing },
     ],
   },
   {
@@ -49,6 +57,8 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { href: '/categories', label: 'Kategorie i motywy', icon: Shapes },
       { href: '/pages', label: 'Strony', icon: FileText },
       { href: '/stock', label: 'Magazyn', icon: Boxes },
+      { href: '/packaging', label: 'Opakowania i EPR', icon: PackageOpen },
+      { href: '/schedules', label: 'Harmonogram', icon: CalendarClock },
     ],
   },
   {
@@ -56,6 +66,8 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { href: '/costs', label: 'Koszty i marże', icon: Calculator },
       { href: '/finance', label: 'Raporty i VAT', icon: Banknote },
+      { href: '/reconciliation', label: 'Uzgadnianie', icon: Scale },
+      { href: '/cost-dashboard', label: 'Koszty usług', icon: PiggyBank },
     ],
   },
   {

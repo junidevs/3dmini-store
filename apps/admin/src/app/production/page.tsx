@@ -5,6 +5,7 @@ import { EmptyState, PageHeader, Pill } from '../../components/ui';
 import { adminGet } from '../../lib/api';
 import { LINE_STATUS_PL, dt, requestTime } from '../../lib/format';
 import { transitionLine } from '../ops-actions';
+import { ProductionTabs } from './tabs';
 
 export const metadata = { title: 'Produkcja' };
 
@@ -44,6 +45,7 @@ export default async function ProductionPage() {
         title="Produkcja"
         description={`${rows.length} pozycji w realizacji. Najstarsze zamówienia u góry; czerwony termin = mniej niż 2 dni do końca okna dostawy.`}
       />
+      <ProductionTabs current="/production" />
       {rows.length === 0 ? (
         <EmptyState title="Kolejka jest pusta">
           Opłacone zamówienia pojawią się tutaj automatycznie.

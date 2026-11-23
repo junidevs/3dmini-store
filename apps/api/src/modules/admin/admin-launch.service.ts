@@ -42,7 +42,7 @@ import {
   variants,
 } from '@3dmini/db';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { ProblemException } from '../../common/problem.js';
 import { DB } from '../../database/database.module.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -1135,28 +1135,42 @@ export class AdminLaunchService {
     return { dryRun: false, rows: raw.length, errors, plan };
   }
 
-  /** Open admin tasks + other attention counters for the dashboard. */
+  /** Dashboard counters: work waiting for people and the last 7 days of sales. */
   async attention() {
-    const [tasks, alertsWaiting, unshipped] = await Promise.all([
-      this.openTasksCount(),
-      this.db
-        .select({ n: sql<number>`count(*)::int` })
-        .from(stockAlerts)
-        .where(isNull(stockAlerts.notifiedAt)),
-      this.db
-        .select({ n: sql<number>`count(*)::int` })
-        .from(orderLines)
-        .where(eq(orderLines.status, 'ready_to_ship')),
-    ]);
-    const shippedLast = await this.db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(shipments)
-      .where(isNotNull(shipments.shippedAt));
+    const r = await this.db.execute<{
+      open_tasks: number;
+      alerts_waiting: number;
+      ready_to_ship: number;
+      to_produce: number;
+      open_tickets: number;
+      orders_today: number;
+      paid_7d: number;
+      revenue_7d: string | null;
+      pending_returns: number;
+      open_claims: number;
+    }>(sql`select
+      (select count(*)::int from admin_tasks where status = 'open') as open_tasks,
+      (select count(*)::int from stock_alerts where notified_at is null) as alerts_waiting,
+      (select count(*)::int from order_lines where status = 'ready_to_ship') as ready_to_ship,
+      (select count(*)::int from order_lines where status in ('paid','awaiting_cod','backordered')) as to_produce,
+      (select count(*)::int from tickets where status = 'open') as open_tickets,
+      (select count(*)::int from orders where created_at >= date_trunc('day', now() at time zone 'Europe/Warsaw') at time zone 'Europe/Warsaw') as orders_today,
+      (select count(*)::int from orders where paid_at > now() - interval '7 days') as paid_7d,
+      (select sum(total_minor)::text from orders where paid_at > now() - interval '7 days' and currency = 'PLN') as revenue_7d,
+      (select count(*)::int from withdrawals where status = 'received') as pending_returns,
+      (select count(*)::int from claims where status = 'submitted') as open_claims`);
+    const row = r.rows[0];
     return {
-      openTasks: tasks,
-      stockAlertsWaiting: alertsWaiting[0]?.n ?? 0,
-      readyToShip: unshipped[0]?.n ?? 0,
-      shipped: shippedLast[0]?.n ?? 0,
+      openTasks: row?.open_tasks ?? 0,
+      stockAlertsWaiting: row?.alerts_waiting ?? 0,
+      readyToShip: row?.ready_to_ship ?? 0,
+      toProduce: row?.to_produce ?? 0,
+      openTickets: row?.open_tickets ?? 0,
+      ordersToday: row?.orders_today ?? 0,
+      paid7d: row?.paid_7d ?? 0,
+      revenue7dMinor: Number(row?.revenue_7d ?? 0),
+      pendingReturns: row?.pending_returns ?? 0,
+      openClaims: row?.open_claims ?? 0,
     };
   }
 }

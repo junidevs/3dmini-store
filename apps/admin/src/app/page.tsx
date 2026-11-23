@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { connection } from 'next/server';
 import { Card, LinkButton, PageHeader, Pill, Stat } from '../components/ui';
 import { type AdminSetting, type AuditItem, type Summary, adminGet } from '../lib/api';
+import { pln } from '../lib/format';
 
 interface StockRow {
   variantId: string;
@@ -13,13 +14,41 @@ interface StockRow {
   reserved: number;
 }
 
+interface Attention {
+  openTasks: number;
+  stockAlertsWaiting: number;
+  readyToShip: number;
+  toProduce: number;
+  openTickets: number;
+  ordersToday: number;
+  paid7d: number;
+  revenue7dMinor: number;
+  pendingReturns: number;
+  openClaims: number;
+}
+
+function Todo({ href, label, count }: { href: string; label: string; count: number }) {
+  return (
+    <a
+      href={href}
+      className="border-line hover:bg-tile flex items-center justify-between gap-3 rounded-sm border px-4 py-3 text-sm transition-colors"
+    >
+      <span>{label}</span>
+      <span className={`tabular font-medium ${count > 0 ? 'text-ink' : 'text-ink-muted'}`}>
+        {count}
+      </span>
+    </a>
+  );
+}
+
 export default async function Dashboard() {
   await connection();
-  const [s, audit, stock, settings] = await Promise.all([
+  const [s, audit, stock, settings, at] = await Promise.all([
     adminGet<Summary>('/summary'),
     adminGet<{ items: AuditItem[] }>('/audit?limit=8'),
     adminGet<StockRow[]>('/stock'),
     adminGet<AdminSetting[]>('/settings'),
+    adminGet<Attention>('/attention'),
   ]);
   const threshold = Number(
     settings.find((x) => x.key === 'inventory.low_stock_threshold')?.value ?? 3,
@@ -41,6 +70,30 @@ export default async function Dashboard() {
         }
       />
       <div className="grid gap-6">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Stat label="Zamówienia dziś" value={at.ordersToday} />
+          <Stat label="Opłacone (7 dni)" value={at.paid7d} />
+          <Stat
+            label="Sprzedaż PLN (7 dni)"
+            value={pln(at.revenue7dMinor)}
+            hint="brutto, wg daty opłacenia"
+          />
+          <Stat label="Otwarte zadania" value={at.openTasks} hint="niezgodności, spory, EPR" />
+        </section>
+        <Card title="Do zrobienia">
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            <Todo href="/production" label="Pozycje do produkcji" count={at.toProduce} />
+            <Todo href="/production/pick" label="Gotowe do wysyłki" count={at.readyToShip} />
+            <Todo href="/tickets" label="Otwarte zgłoszenia" count={at.openTickets} />
+            <Todo href="/returns" label="Zwroty w drodze" count={at.pendingReturns} />
+            <Todo href="/returns" label="Reklamacje do decyzji" count={at.openClaims} />
+            <Todo
+              href="/stock-alerts"
+              label="Klienci czekający na produkt"
+              count={at.stockAlertsWaiting}
+            />
+          </div>
+        </Card>
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Stat label="Produkty" value={s.products} />
           <Stat label="Kategorie" value={s.categories} />

@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { ActionForm } from '../../../components/action-form';
-import { Card, Field, PageHeader, Pill, Select, Textarea } from '../../../components/ui';
+import { ReplyBox } from '../../../components/reply-box';
+import { Card, Field, PageHeader, Pill, Select } from '../../../components/ui';
 import { AdminApiError, adminGet } from '../../../lib/api';
 import { ORDER_STATUS_PL, dt } from '../../../lib/format';
 import { replyTicket } from '../../ops-actions';
@@ -25,6 +26,9 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
   await connection();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const replies = await adminGet<{ id: string; title: string; body: string }[]>(
+    '/canned-replies',
+  ).catch(() => []);
   let t: TicketDetail;
   try {
     t = await adminGet<TicketDetail>(`/tickets/${id}`);
@@ -66,9 +70,10 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
           >
             <ActionForm action={replyTicket} submitLabel="Wyślij odpowiedź" resetOnSuccess>
               <input type="hidden" name="ticketId" value={t.id} />
-              <Field label="Treść">
-                <Textarea name="body" required maxLength={5000} rows={6} />
-              </Field>
+              <div className="grid gap-1.5 text-sm">
+                <span className="text-ink-muted text-xs font-medium">Treść</span>
+                <ReplyBox replies={replies} />
+              </div>
               <Field label="Status po wysłaniu">
                 <Select name="status" defaultValue="pending" className="w-56">
                   <option value="pending">Czeka na klienta</option>

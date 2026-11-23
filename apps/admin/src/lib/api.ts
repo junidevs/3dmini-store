@@ -67,6 +67,29 @@ export async function adminSend<T = unknown>(
   return { ok: true, status: res.status, data: text ? (JSON.parse(text) as T) : null };
 }
 
+/** CSV imports: text/csv body (the api gives that content type its own 2 MB limit). */
+export async function adminSendText<T = unknown>(
+  method: 'POST' | 'PUT',
+  path: string,
+  text: string,
+): Promise<SendResult<T>> {
+  const forward = await forwardHeaders();
+  forward['content-type'] = 'text/csv; charset=utf-8';
+  const res = await fetch(`${API}/v1/admin${path}`, {
+    method,
+    headers: forward,
+    body: text,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) {
+    const problem = (await res.json().catch(() => ({ title: res.statusText }))) as ProblemBody;
+    return { ok: false, status: res.status, problem };
+  }
+  const body = await res.text();
+  return { ok: true, status: res.status, data: body ? (JSON.parse(body) as T) : null };
+}
+
 /** Raw upstream fetch for the media/upload proxy routes. */
 export async function adminUpstream(path: string, init: RequestInit): Promise<Response> {
   const forward = await forwardHeaders();

@@ -12,6 +12,7 @@ import {
   Td,
   Th,
 } from '../../../components/ui';
+import { packOut, uploadPackoutPhoto } from '../../launch-actions';
 import { AdminApiError, adminGet } from '../../../lib/api';
 import {
   LINE_STATUS_PL,
@@ -103,6 +104,9 @@ interface OrderDetail {
     trackingNumber: string | null;
     status: string;
     weightGrams: number;
+    packoutPhotos: string[];
+    insuredValueMinor: number | null;
+    packaging: { materials?: Record<string, number> } | null;
     shippedAt: string | null;
     deliveredAt: string | null;
     createdAt: string;
@@ -118,6 +122,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   let o: OrderDetail;
+  const packagingItems = await adminGet<
+    { id: string; name: string; material: string; weightGrams: number; active: boolean }[]
+  >('/packaging').catch(() => []);
   try {
     o = await adminGet<OrderDetail>(`/orders/${id}`);
   } catch (e) {
@@ -135,6 +142,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         actions={
           <>
             <Pill tone={statusTone(o.status)}>{ORDER_STATUS_PL[o.status] ?? o.status}</Pill>
+            <a
+              href={`/orders/${o.id}/packing-slip`}
+              target="_blank"
+              rel="noreferrer"
+              className="border-line hover:bg-tile rounded-pill inline-flex h-8 items-center border px-3 text-xs"
+            >
+              List pakowy
+            </a>
             {o.can.cancel ? (
               <ActionForm
                 action={cancelOrder}
@@ -222,7 +237,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
           <Card
             title="Wysyłka"
-            description="Lokalnie etykiety generuje symulator Furgonetki (ADR-0009)."
+            description="Wybierz opakowania z katalogu - waga materiałów trafia do raportu EPR. Każda paczka jest ubezpieczona na wartość zamówienia. Lokalnie etykiety generuje symulator Furgonetki."
           >
             {o.shipmentsDetail.length ? (
               <Table>
@@ -241,7 +256,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                       <Td className="uppercase">{s.carrier}</Td>
                       <Td className="font-mono text-xs">{s.trackingNumber ?? '—'}</Td>
                       <Td>{s.status}</Td>
-                      <Td className="text-right">{s.weightGrams} g</Td>
+                      <Td className="text-right">
+                        {s.weightGrams} g
+                        {s.packaging?.materials ? (
+                          <span className="text-ink-muted block text-[11px]">
+                            {Object.entries(s.packaging.materials)
+                              .map(([m, g]) => `${m} ${g} g`)
+                              .join(', ')}
+                          </span>
+                        ) : null}
+                      </Td>
                       <Td>
                         {s.status === 'label_created' ? (
                           <ActionForm action={shipmentStep} inline submitLabel="Nadaj">
@@ -262,24 +286,118 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 </tbody>
               </Table>
             ) : null}
-            {shippable || o.shipmentsDetail.length === 0 ? (
-              <div className="mt-4">
-                <ActionForm action={createShipment} inline submitLabel="Utwórz etykietę">
-                  <input type="hidden" name="orderId" value={o.id} />
-                  <Field label="Waga (g)">
+            {o.shipmentsDetail.map((s) => (
+              <div key={`photos-${s.id}`} className="border-line mt-4 grid gap-2 border-t pt-4">
+                <p className="text-ink-muted text-xs">
+                  Zdjęcia z pakowania {s.trackingNumber ?? ''} ({s.packoutPhotos.length}/6) - dowód
+                  przy reklamacjach.
+                  {s.insuredValueMinor
+                    ? ` Ubezpieczenie: ${pln(s.insuredValueMinor, o.currency)}.`
+                    : ''}
+                </p>
+                {s.packoutPhotos.length ? (
+                  <ul className="flex flex-wrap gap-2">
+                    {s.packoutPhotos.map((key) => (
+                      <li key={key}>
+                        <a href={`/api/files/${key}`} target="_blank" rel="noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- private evidence via proxy */}
+                          <img
+                            src={`/api/files/${key}`}
+                            alt="Zdjęcie paczki"
+                            className="border-line h-20 w-20 rounded-sm border object-cover"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {s.packoutPhotos.length < 6 ? (
+                  <ActionForm
+                    action={uploadPackoutPhoto}
+                    inline
+                    submitLabel="Dodaj zdjęcie"
+                    resetOnSuccess
+                  >
+                    <input type="hidden" name="shipmentId" value={s.id} />
+                    <input type="hidden" name="orderId" value={o.id} />
                     <Input
-                      name="weightGrams"
-                      type="number"
-                      min={1}
-                      max={30000}
-                      defaultValue={250}
-                      className="w-28"
+                      name="photo"
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      required
+                      className="w-64 py-1.5"
                     />
-                  </Field>
-                  <Field label="Opakowanie (EPR) materiał:gramy" className="w-72">
-                    <Input name="packaging" placeholder="paper:120, plastic:8" />
-                  </Field>
-                </ActionForm>
+                  </ActionForm>
+                ) : null}
+              </div>
+            ))}
+            {shippable || o.shipmentsDetail.length === 0 ? (
+              <div className="border-line mt-4 grid gap-3 border-t pt-4">
+                {packagingItems.some((i) => i.active) ? (
+                  <ActionForm action={packOut} submitLabel="Spakuj i utwórz etykietę">
+                    <input type="hidden" name="orderId" value={o.id} />
+                    <fieldset className="grid gap-1.5 text-sm">
+                      <legend className="text-ink-muted mb-1 text-xs font-medium">
+                        Opakowania
+                      </legend>
+                      {packagingItems
+                        .filter((i) => i.active)
+                        .map((i) => (
+                          <div key={i.id} className="flex items-center gap-3">
+                            <label className="flex flex-1 items-center gap-2">
+                              <input
+                                type="checkbox"
+                                name="item"
+                                value={i.id}
+                                className="accent-[var(--color-accent)]"
+                              />
+                              {i.name}
+                              <span className="text-ink-muted text-xs">
+                                {i.material} · {i.weightGrams} g
+                              </span>
+                            </label>
+                            <Input
+                              name={`qty-${i.id}`}
+                              type="number"
+                              min={1}
+                              max={20}
+                              defaultValue={1}
+                              aria-label={`Ilość: ${i.name}`}
+                              className="h-8 w-16"
+                            />
+                          </div>
+                        ))}
+                    </fieldset>
+                    <Field label="Waga paczki (g)" className="w-40">
+                      <Input
+                        name="weightGrams"
+                        type="number"
+                        min={1}
+                        max={30000}
+                        defaultValue={250}
+                        required
+                      />
+                    </Field>
+                  </ActionForm>
+                ) : (
+                  <ActionForm action={createShipment} inline submitLabel="Utwórz etykietę">
+                    <input type="hidden" name="orderId" value={o.id} />
+                    <Field label="Waga (g)">
+                      <Input
+                        name="weightGrams"
+                        type="number"
+                        min={1}
+                        max={30000}
+                        defaultValue={250}
+                        className="w-28"
+                      />
+                    </Field>
+                    <Field label="Opakowanie (EPR) materiał:gramy" className="w-72">
+                      <Input name="packaging" placeholder="paper:120, plastic:8" />
+                    </Field>
+                  </ActionForm>
+                )}
               </div>
             ) : null}
           </Card>

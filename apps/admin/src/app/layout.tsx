@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     >
       <body className="min-h-dvh text-[14px]">
         <div className="grid min-h-dvh md:grid-cols-[240px_1fr]">
-          <aside className="border-line bg-surface flex flex-col gap-6 border-b p-4 md:sticky md:top-0 md:h-dvh md:border-r md:border-b-0">
+          <aside className="border-line bg-surface flex flex-col gap-6 border-b p-4 md:sticky md:top-0 md:h-dvh md:border-r md:border-b-0 print:hidden">
             <div className="flex items-center justify-between gap-2 px-2 pt-1">
               <a href="/" className="text-[15px] font-semibold tracking-tight">
                 3dmini-store
