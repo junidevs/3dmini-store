@@ -42,7 +42,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <div
       data-theme-id={css ? product.category.key : undefined}
-      className="-mx-4 px-4 py-8 md:-mx-8 md:px-8"
+      className="bg-bg text-ink -mx-4 rounded-lg px-4 py-8 md:-mx-8 md:px-8"
     >
       {css ? <style nonce={nonce}>{css}</style> : null}
       <nav aria-label="breadcrumb" className="text-ink-muted mb-6 text-sm">

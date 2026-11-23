@@ -31,7 +31,10 @@ export default async function CategoryPage({ params }: { params: Params }) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const css = category.theme ? themeCss(category.key, category.theme) : null;
   return (
-    <div data-theme-id={css ? category.key : undefined} className="-mx-4 px-4 md:-mx-8 md:px-8">
+    <div
+      data-theme-id={css ? category.key : undefined}
+      className="bg-bg text-ink -mx-4 rounded-lg px-4 md:-mx-8 md:px-8"
+    >
       {css ? <style nonce={nonce}>{css}</style> : null}
       <PageBlocks blocks={page.blocks} locale={locale} />
     </div>
