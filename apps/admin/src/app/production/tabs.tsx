@@ -8,7 +8,10 @@ const TABS = [
 /** Sub-navigation of the production area. */
 export function ProductionTabs({ current }: { current: string }) {
   return (
-    <nav aria-label="Produkcja" className="border-line mb-6 flex gap-1 border-b text-sm">
+    <nav
+      aria-label="Produkcja"
+      className="border-line mb-6 flex [scrollbar-width:none] gap-1 overflow-x-auto overflow-y-hidden border-b text-sm whitespace-nowrap [&::-webkit-scrollbar]:hidden"
+    >
       {TABS.map((t) => (
         <a
           key={t.href}

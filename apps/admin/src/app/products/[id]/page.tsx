@@ -139,7 +139,7 @@ export default async function ProductPage({
       ) : null}
 
       <nav
-        className="border-line mb-8 flex gap-6 overflow-x-auto border-b text-sm"
+        className="border-line mb-8 flex [scrollbar-width:none] gap-6 overflow-x-auto overflow-y-hidden border-b text-sm [&::-webkit-scrollbar]:hidden"
         aria-label="Sekcje produktu"
       >
         {TABS.map(([key, label]) => (
