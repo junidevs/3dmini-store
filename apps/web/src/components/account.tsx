@@ -11,8 +11,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { api } from '../lib/client-api';
+import { type ErrorTranslator, describeError, flashNext } from '../lib/notify';
 import { useClientValue } from '../lib/use-client';
-import { Check, Field, Notice, PageTitle, formText, problemOf, useDate, useMoney } from './fields';
+import { Check, Field, Notice, PageTitle, formText, useDate, useMoney } from './fields';
 
 interface Account {
   customer: { id: string; email: string; name: string | null; marketingConsent: boolean } | null;
@@ -88,7 +89,7 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
 /** Sign in with a passkey (discoverable credential, no e-mail needed). */
 function PasskeySignIn() {
   const t = useTranslations('account');
-  const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const supported = useWebAuthn();
   const signIn = useMutation({
@@ -101,6 +102,7 @@ function PasskeySignIn() {
       return api('/auth/passkey', { method: 'POST', body: { challengeId, response } });
     },
     onSuccess: () => {
+      flashNext(tn('signedIn'));
       window.location.href = hrefFor(locale, 'account');
     },
   });
@@ -121,16 +123,13 @@ function PasskeySignIn() {
       >
         {t('passkeySignIn')}
       </Button>
-      {signIn.isError ? (
-        <Notice tone="error">{problemOf(signIn.error, te('generic')).message}</Notice>
-      ) : null}
     </div>
   );
 }
 
 function Passkeys() {
   const t = useTranslations('account');
-  const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const date = useDate();
   const qc = useQueryClient();
   const supported = useWebAuthn();
@@ -151,11 +150,13 @@ function Passkeys() {
       });
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['passkeys'] }),
+    meta: { success: tn('passkeyAdded') },
   });
   const remove = useMutation({
     mutationFn: (id: string) =>
       api(`/account/passkeys/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['passkeys'] }),
+    meta: { success: tn('passkeyRemoved') },
   });
   return (
     <section aria-labelledby="passkeys-h" className="grid gap-4">
@@ -202,9 +203,6 @@ function Passkeys() {
       ) : (
         <p className="text-ink-muted text-xs">{t('passkeyUnsupported')}</p>
       )}
-      {add.isError ? (
-        <Notice tone="error">{problemOf(add.error, te('generic')).message}</Notice>
-      ) : null}
     </section>
   );
 }
@@ -212,7 +210,8 @@ function Passkeys() {
 function Addresses() {
   const t = useTranslations('account');
   const tc = useTranslations('checkout');
-  const te = useTranslations('errors');
+  const te = useTranslations('errors') as unknown as ErrorTranslator;
+  const tn = useTranslations('notify');
   const qc = useQueryClient();
   const [editing, setEditing] = useState<SavedAddress | 'new' | null>(null);
   const list = useQuery({
@@ -242,13 +241,16 @@ function Addresses() {
       setEditing(null);
       void qc.invalidateQueries({ queryKey: ['addresses'] });
     },
+    meta: { success: tn('addressSaved') },
   });
   const remove = useMutation({
     mutationFn: (id: string) => api(`/account/addresses/${id}`, { method: 'DELETE' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['addresses'] }),
+    meta: { success: tn('addressRemoved') },
   });
   const current = editing && editing !== 'new' ? editing : null;
-  const problem = save.isError ? problemOf(save.error, te('generic')) : null;
+  // The toast carries the headline; field messages stay next to the inputs.
+  const problem = save.isError ? describeError(save.error, te) : null;
   return (
     <section aria-labelledby="addresses-h" className="grid gap-4">
       <SectionTitle id="addresses-h">{t('addresses')}</SectionTitle>
@@ -360,11 +362,6 @@ function Addresses() {
               label={t('makeDefault')}
             />
           </div>
-          {problem ? (
-            <div className="sm:col-span-2">
-              <Notice tone="error">{problem.message}</Notice>
-            </div>
-          ) : null}
           <div className="flex gap-2 sm:col-span-2">
             <Button type="submit" size="sm" disabled={save.isPending}>
               {t('save')}
@@ -400,6 +397,7 @@ function Addresses() {
 
 function Wishlist() {
   const t = useTranslations('account');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const qc = useQueryClient();
   const list = useQuery({
@@ -412,6 +410,7 @@ function Wishlist() {
       void qc.invalidateQueries({ queryKey: ['wishlist'] });
       void qc.invalidateQueries({ queryKey: ['wishlist-ids'] });
     },
+    meta: { success: tn('wishlistRemoved') },
   });
   return (
     <section aria-labelledby="wishlist-h" className="grid gap-4">
@@ -447,11 +446,10 @@ function Wishlist() {
 
 function Privacy({ customer }: { customer: NonNullable<Account['customer']> }) {
   const t = useTranslations('account');
-  const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const qc = useQueryClient();
   const [confirming, setConfirming] = useState(false);
-  const [saved, setSaved] = useState(false);
   const profile = useMutation({
     mutationFn: (f: FormData) =>
       api('/account/profile', {
@@ -459,13 +457,14 @@ function Privacy({ customer }: { customer: NonNullable<Account['customer']> }) {
         body: { name: formText(f, 'name') || null, marketingConsent: f.get('marketing') === 'on' },
       }),
     onSuccess: () => {
-      setSaved(true);
       void qc.invalidateQueries({ queryKey: ['account'] });
     },
+    meta: { success: tn('profileSaved') },
   });
   const del = useMutation({
     mutationFn: () => api('/account/delete', { method: 'POST', body: { confirm: 'DELETE' } }),
     onSuccess: () => {
+      flashNext(tn('accountDeleted'));
       window.location.href = hrefFor(locale, 'home');
     },
   });
@@ -476,7 +475,6 @@ function Privacy({ customer }: { customer: NonNullable<Account['customer']> }) {
         className="grid max-w-md gap-3"
         onSubmit={(e) => {
           e.preventDefault();
-          setSaved(false);
           profile.mutate(new FormData(e.currentTarget));
         }}
       >
@@ -487,7 +485,6 @@ function Privacy({ customer }: { customer: NonNullable<Account['customer']> }) {
           autoComplete="name"
         />
         <Check name="marketing" defaultChecked={customer.marketingConsent} label={t('marketing')} />
-        {saved ? <Notice tone="success">{t('saved')}</Notice> : null}
         <div>
           <Button type="submit" size="sm" disabled={profile.isPending}>
             {t('save')}
@@ -540,9 +537,6 @@ function Privacy({ customer }: { customer: NonNullable<Account['customer']> }) {
           )}
         </div>
         {confirming ? <p className="text-danger text-xs">{t('deleteWarning')}</p> : null}
-        {del.isError ? (
-          <Notice tone="error">{problemOf(del.error, te('generic')).message}</Notice>
-        ) : null}
       </div>
     </section>
   );
@@ -552,7 +546,7 @@ function Privacy({ customer }: { customer: NonNullable<Account['customer']> }) {
 export function AccountView() {
   const t = useTranslations('account');
   const to = useTranslations('order');
-  const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const money = useMoney();
   const date = useDate();
@@ -565,14 +559,17 @@ export function AccountView() {
     onSuccess: () => {
       setSent(true);
     },
+    meta: { success: tn('linkSent') },
   });
   const logout = useMutation({
     mutationFn: () => api('/auth/logout', { method: 'POST' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['account'] }),
+    meta: { success: tn('loggedOut') },
   });
   const revoke = useMutation({
     mutationFn: (id: string) => api(`/account/sessions/${id}`, { method: 'DELETE' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['account'] }),
+    meta: { success: tn('sessionRevoked') },
   });
 
   if (account.isLoading)
@@ -605,9 +602,6 @@ export function AccountView() {
               required
               autoComplete="email webauthn"
             />
-            {request.isError ? (
-              <Notice tone="error">{problemOf(request.error, te('generic')).message}</Notice>
-            ) : null}
             <Button type="submit" disabled={request.isPending}>
               {t('send')}
             </Button>
@@ -703,12 +697,15 @@ export function AccountView() {
  */
 export function SignInConfirm({ token }: { token: string | null }) {
   const t = useTranslations('account');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const verify = useMutation({
     mutationFn: () => api('/auth/magic-link/verify', { method: 'POST', body: { token } }),
     onSuccess: () => {
+      flashNext(tn('signedIn'));
       window.location.href = hrefFor(locale, 'account');
     },
+    meta: { errorToast: false },
   });
   return (
     <div className="mx-auto grid w-full max-w-md gap-6 py-16 text-center">

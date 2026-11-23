@@ -7,12 +7,13 @@ import { useEffect, useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { api } from '../lib/client-api';
 import { useClientValue, useNow } from '../lib/use-client';
-import { Notice, problemOf } from './fields';
+import { Notice } from './fields';
 import { track } from './analytics';
 
 /** Heart toggle; guests are sent to sign in (wishlist lives in the account). */
 export function WishlistButton({ productId }: { productId: string }) {
   const t = useTranslations('product');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const qc = useQueryClient();
   const ids = useQuery({
@@ -24,6 +25,7 @@ export function WishlistButton({ productId }: { productId: string }) {
   const toggle = useMutation({
     mutationFn: () => api(`/account/wishlist/${productId}`, { method: saved ? 'DELETE' : 'PUT' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['wishlist-ids'] }),
+    meta: { success: saved ? tn('wishlistRemoved') : tn('wishlistAdded') },
   });
   return (
     <button
@@ -65,7 +67,7 @@ export function StockAlertForm({
   kind: 'back_in_stock' | 'drop';
 }) {
   const t = useTranslations('product');
-  const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const [position, setPosition] = useState<number | null>(null);
   const subscribe = useMutation({
@@ -77,6 +79,7 @@ export function StockAlertForm({
     onSuccess: (r) => {
       setPosition(r.position);
     },
+    meta: { success: tn('alertJoined') },
   });
   if (position !== null)
     return (
@@ -114,9 +117,6 @@ export function StockAlertForm({
           {kind === 'drop' ? t('waitlistJoin') : t('alertJoin')}
         </Button>
       </div>
-      {subscribe.isError ? (
-        <Notice tone="error">{problemOf(subscribe.error, te('generic')).message}</Notice>
-      ) : null}
     </form>
   );
 }

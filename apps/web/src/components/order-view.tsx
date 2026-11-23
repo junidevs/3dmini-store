@@ -1,11 +1,12 @@
 'use client';
 
-import { Badge, Button } from '@3dmini/ui';
+import { Badge, Button, toast } from '@3dmini/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { type SubmitEvent, useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { ApiError, api } from '../lib/client-api';
+import { flashNext } from '../lib/notify';
 import { paymentHref } from './checkout-form';
 import { OrderHelp } from './order-help';
 import {
@@ -16,7 +17,6 @@ import {
   Select,
   TextArea,
   formText,
-  problemOf,
   useDate,
   useMoney,
 } from './fields';
@@ -134,6 +134,7 @@ export function OrderView({
 }) {
   const t = useTranslations('order');
   const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const money = useMoney();
   const date = useDate();
@@ -150,6 +151,8 @@ export function OrderView({
     queryKey: ['order', number, auth],
     queryFn: () => api<OrderDto>(`/orders/${encodeURIComponent(number)}${q}`),
     retry: false,
+    // The page renders its own "not found / try again" state.
+    meta: { errorToast: false },
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ['order', number] });
 
@@ -157,12 +160,14 @@ export function OrderView({
     mutationFn: () =>
       api<{ id: string; url: string }>(`/orders/${number}/pay${q}`, { method: 'POST' }),
     onSuccess: (p) => {
+      toast.info(tn('paymentRedirect'));
       window.location.href = paymentHref(p.url, locale, number, token);
     },
   });
   const cancel = useMutation({
     mutationFn: () => api(`/orders/${number}/cancel${q}`, { method: 'POST' }),
     onSuccess: () => void refresh(),
+    meta: { success: tn('orderCancelled') },
   });
   const reorder = useMutation({
     mutationFn: () =>
@@ -170,8 +175,11 @@ export function OrderView({
         `/orders/${number}/reorder${token ? `?t=${encodeURIComponent(token)}` : ''}`,
         { method: 'POST' },
       ),
-    onSuccess: () => {
+    onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: ['cart'] });
+      toast.success(t('reordered', { count: r.added }), {
+        description: r.skipped.length ? t('reorderSkipped') : undefined,
+      });
     },
   });
 
@@ -242,15 +250,6 @@ export function OrderView({
           ) : null}
         </div>
       </div>
-      {reorder.data ? (
-        <Notice tone="success">
-          {t('reordered', { count: reorder.data.added })}
-          {reorder.data.skipped.length ? ` ${t('reorderSkipped')}` : ''}
-        </Notice>
-      ) : null}
-      {pay.isError || cancel.isError ? (
-        <Notice tone="error">{problemOf(pay.error ?? cancel.error, te('generic')).message}</Notice>
-      ) : null}
 
       <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
         <section aria-labelledby="items-h" className="grid content-start gap-4">
@@ -435,7 +434,7 @@ export function OrderView({
 /** Two steps by law: "Withdraw from the contract here" opens this, then "Confirm withdrawal". */
 function WithdrawPanel({ order, q, onDone }: { order: OrderDto; q: string; onDone: () => void }) {
   const t = useTranslations('order');
-  const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const date = useDate();
   const [key] = useState(() => crypto.randomUUID());
   const [done, setDone] = useState(false);
@@ -446,6 +445,7 @@ function WithdrawPanel({ order, q, onDone }: { order: OrderDto; q: string; onDon
       setDone(true);
       onDone();
     },
+    meta: { success: tn('withdrawalSent') },
   });
   if (done) return <Notice tone="success">{t('withdrawDone')}</Notice>;
   const onSubmit = (e: SubmitEvent<HTMLFormElement>) => {
@@ -488,7 +488,6 @@ function WithdrawPanel({ order, q, onDone }: { order: OrderDto; q: string; onDon
         <Field label="E-mail" name="email" type="email" required defaultValue={order.email} />
       </div>
       <TextArea label={t('reason')} name="reason" maxLength={1000} />
-      {m.isError ? <Notice tone="error">{problemOf(m.error, te('generic')).message}</Notice> : null}
       <Button type="submit" disabled={m.isPending} className="justify-self-start">
         {t('withdrawConfirm')}
       </Button>
@@ -498,7 +497,7 @@ function WithdrawPanel({ order, q, onDone }: { order: OrderDto; q: string; onDon
 
 function ClaimPanel({ order, q, onDone }: { order: OrderDto; q: string; onDone: () => void }) {
   const t = useTranslations('order');
-  const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const lines = order.lines.filter((l) => l.canClaim);
   const [lineId, setLineId] = useState(lines[0]?.id ?? '');
   const [key] = useState(() => crypto.randomUUID());
@@ -523,17 +522,17 @@ function ClaimPanel({ order, q, onDone }: { order: OrderDto; q: string; onDone: 
           body: fd,
           credentials: 'same-origin',
         });
-        if (!res.ok)
-          throw new ApiError(
-            res.status,
-            ((await res.json().catch(() => ({}))) as { detail?: string }).detail,
-          );
+        if (!res.ok) {
+          const p = (await res.json().catch(() => ({}))) as { detail?: string; code?: string };
+          throw new ApiError(res.status, p.detail, [], p.code);
+        }
       }
     },
     onSuccess: () => {
       setDone(true);
       onDone();
     },
+    meta: { success: tn('claimSent') },
   });
   if (done) return <Notice tone="success">{t('claimDone')}</Notice>;
   const onSubmit = (e: SubmitEvent<HTMLFormElement>) => {
@@ -601,7 +600,6 @@ function ClaimPanel({ order, q, onDone }: { order: OrderDto; q: string; onDone: 
           className="pt-2"
         />
       </div>
-      {m.isError ? <Notice tone="error">{problemOf(m.error, te('generic')).message}</Notice> : null}
       <Button type="submit" disabled={m.isPending} className="justify-self-start">
         {t('claimSend')}
       </Button>
@@ -612,13 +610,14 @@ function ClaimPanel({ order, q, onDone }: { order: OrderDto; q: string; onDone: 
 /** Guest lookup by order number + e-mail (same answer for both mistakes: no enumeration). */
 export function OrderLookup() {
   const t = useTranslations('order');
-  const te = useTranslations('errors');
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const m = useMutation({
     mutationFn: (body: { number: string; email: string }) =>
       api<OrderDto>('/orders/lookup', { method: 'POST', body }).then(() => body),
     onSuccess: ({ number, email }) => {
       rememberLookupEmail(number, email);
+      flashNext(tn('orderFound'));
       window.location.href = hrefFor(locale, 'order', number);
     },
   });
@@ -639,11 +638,6 @@ export function OrderLookup() {
         autoComplete="off"
       />
       <Field label="E-mail" name="email" type="email" required autoComplete="email" />
-      {m.isError ? (
-        <Notice tone="error">
-          {m.error instanceof ApiError && m.error.status === 404 ? t('notFound') : te('generic')}
-        </Notice>
-      ) : null}
       <Button type="submit" disabled={m.isPending} className="justify-self-start">
         {t('find')}
       </Button>

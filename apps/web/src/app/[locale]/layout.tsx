@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { parseColorMode, MODE_COOKIE } from '@3dmini/ui';
+import { parseColorMode, MODE_COOKIE, Toaster } from '@3dmini/ui';
 import localFont from 'next/font/local';
 import { cookies, headers } from 'next/headers';
 import { hasLocale } from 'next-intl';
@@ -84,8 +84,9 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const [t, cookieStore, allMessages, nonce] = await Promise.all([
+  const [t, te, cookieStore, allMessages, nonce] = await Promise.all([
     getTranslations('nav'),
+    getTranslations('errors'),
     cookies(),
     getMessages(),
     headers().then((h) => h.get('x-nonce') ?? undefined),
@@ -108,6 +109,7 @@ export default async function LocaleLayout({
       'help',
       'consent',
       'errors',
+      'notify',
       'pay',
       'product',
       'viewer',
@@ -136,12 +138,14 @@ export default async function LocaleLayout({
         >
           {t('skip')}
         </a>
-        <Providers locale={locale} messages={clientMessages}>
+        <Providers locale={locale} messages={clientMessages} nonce={nonce}>
           <SiteHeader locale={locale} mode={mode} />
           <main id="main" className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
             {children}
           </main>
           <SiteFooter locale={locale} />
+          {/* Top centre: the cart drawer (right) and consent banner (bottom) stay uncovered. */}
+          <Toaster label={te('notifications')} position="top-center" />
           <ConsentBanner initial={consent === 'all' || consent === 'necessary' ? consent : null} />
           <Analytics
             gtmId={process.env.GTM_CONTAINER_ID}

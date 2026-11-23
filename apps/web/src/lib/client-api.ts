@@ -6,8 +6,20 @@ export class ApiError extends Error {
     public readonly status: number,
     public readonly detail: string | undefined,
     public readonly errors: { path: string; message: string }[] = [],
+    /** Stable problem code (packages/contracts PROBLEM_CODES); translated in the UI. */
+    public readonly code?: string,
+    public readonly retryAfter?: number,
   ) {
     super(detail ?? `HTTP ${status}`);
+    this.name = 'ApiError';
+  }
+}
+
+/** The request never reached the API (offline, DNS, aborted). */
+export class NetworkError extends Error {
+  constructor() {
+    super('Network error');
+    this.name = 'NetworkError';
   }
 }
 
@@ -22,19 +34,33 @@ export async function api<T>(
   const headers: Record<string, string> = { accept: 'application/json' };
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   if (init.idempotencyKey) headers['idempotency-key'] = init.idempotencyKey;
-  const res = await fetch(`/api${path}`, {
-    method: init.method ?? 'GET',
-    headers,
-    body: init.body === undefined ? null : JSON.stringify(init.body),
-    credentials: 'same-origin',
-  });
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method: init.method ?? 'GET',
+      headers,
+      body: init.body === undefined ? null : JSON.stringify(init.body),
+      credentials: 'same-origin',
+    });
+  } catch {
+    throw new NetworkError();
+  }
   if (!res.ok) {
     const p = (await res.json().catch(() => ({}))) as {
       detail?: string;
       title?: string;
+      code?: string;
+      retryAfter?: number;
       errors?: { path: string; message: string }[];
     };
-    throw new ApiError(res.status, p.detail ?? p.title, p.errors);
+    const retryHeader = Number(res.headers.get('retry-after'));
+    throw new ApiError(
+      res.status,
+      p.detail ?? p.title,
+      p.errors,
+      p.code,
+      p.retryAfter ?? (Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader : undefined),
+    );
   }
   const text = await res.text();
   return (text ? JSON.parse(text) : null) as T;

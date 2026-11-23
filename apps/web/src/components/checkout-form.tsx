@@ -1,12 +1,13 @@
 'use client';
 
 import { nipSchema } from '@3dmini/contracts';
-import { Button } from '@3dmini/ui';
+import { Button, toast } from '@3dmini/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { type SubmitEvent, useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { type Cart, api } from '../lib/client-api';
+import { type ErrorTranslator, describeError, flashNext } from '../lib/notify';
 import { readAttribution, track } from './analytics';
 import { useCart } from './cart';
 import {
@@ -17,7 +18,6 @@ import {
   PageTitle,
   Section,
   Select,
-  problemOf,
   useDate,
   useMoney,
 } from './fields';
@@ -76,7 +76,8 @@ export function paymentHref(
 export function CheckoutForm() {
   const t = useTranslations('checkout');
   const tc = useTranslations('cart');
-  const te = useTranslations('errors');
+  const te = useTranslations('errors') as unknown as ErrorTranslator;
+  const tn = useTranslations('notify');
   const locale = useLocale() as AppLocale;
   const money = useMoney();
   const date = useDate();
@@ -110,12 +111,14 @@ export function CheckoutForm() {
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: ['cart'] });
       track('purchase', { method: payment, value: summary.data?.pricing.totalMinor ?? 0 });
+      if (r.payment) toast.info(tn('paymentRedirect'));
+      else flashNext(tn('orderPlaced'));
       window.location.href = r.payment
         ? paymentHref(r.payment.url, locale, r.number, r.lookupToken)
         : `${hrefFor(locale, 'order', r.number)}?t=${encodeURIComponent(r.lookupToken)}&placed=1`;
     },
     onError: (e) => {
-      setFieldErrors(problemOf(e, te('generic')).fields);
+      setFieldErrors(describeError(e, te).fields);
     },
   });
 
@@ -149,7 +152,11 @@ export function CheckoutForm() {
     if (wantInvoice && !nipSchema.safeParse(nip).success) errors['invoice.nip'] = t('nipInvalid');
     if (method?.pickupPoint && !pickup) errors.pickupPointId = t('choosePickup');
     setFieldErrors(errors);
-    if (Object.keys(errors).length) return;
+    const count = Object.keys(errors).length;
+    if (count) {
+      toast.error(te('codes.validation'), { description: te('fields', { count }) });
+      return;
+    }
     submit.mutate({
       email: s('email'),
       phone: s('phone'),
@@ -424,9 +431,6 @@ export function CheckoutForm() {
               {t('vatIncluded', { amount: money(view.pricing.vatMinor, currency) })}
             </dt>
           </dl>
-          {submit.isError ? (
-            <Notice tone="error">{problemOf(submit.error, te('generic')).message}</Notice>
-          ) : null}
           <Button
             type="submit"
             size="lg"

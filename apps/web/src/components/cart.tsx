@@ -1,12 +1,13 @@
 'use client';
 
 import { formatMoney } from '@3dmini/contracts';
+import { toast } from '@3dmini/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { Dialog } from 'radix-ui';
 import { type ReactNode, createContext, useContext, useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
-import { ApiError, type Cart, api } from '../lib/client-api';
+import { type Cart, api } from '../lib/client-api';
 
 const CartUi = createContext<{ open: boolean; setOpen: (v: boolean) => void }>({
   open: false,
@@ -36,6 +37,7 @@ function useMoney() {
 /** Optimistic quantity updates; the server response (authoritative prices) replaces the guess. */
 function useSetQuantity() {
   const qc = useQueryClient();
+  const tn = useTranslations('notify');
   return useMutation({
     mutationFn: ({ variantId, quantity }: { variantId: string; quantity: number }) =>
       quantity === 0
@@ -57,8 +59,10 @@ function useSetQuantity() {
     onError: (_e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(['cart'], ctx.prev);
     },
-    onSuccess: (cart) => {
+    onSuccess: (cart, { quantity }) => {
       qc.setQueryData(['cart'], cart);
+      // One replaceable toast, so fast +/- clicks do not stack notifications.
+      toast.success(quantity === 0 ? tn('cartRemoved') : tn('cartUpdated'), { id: 'cart-qty' });
     },
   });
 }
@@ -92,20 +96,17 @@ function CartDrawer() {
   const t = useTranslations('cart');
   const locale = useLocale() as AppLocale;
   const money = useMoney();
+  const tn = useTranslations('notify');
   const [code, setCode] = useState('');
-  const [couponError, setCouponError] = useState<string | null>(null);
   const coupon = useMutation({
     mutationFn: (c: string | null) =>
       c
         ? api<Cart>('/cart/coupon', { method: 'POST', body: { code: c } })
         : api<Cart>('/cart/coupon', { method: 'DELETE' }),
-    onSuccess: (data) => {
+    onSuccess: (data, c) => {
       qc.setQueryData(['cart'], data);
-      setCouponError(null);
       setCode('');
-    },
-    onError: (e) => {
-      setCouponError(e instanceof ApiError ? (e.detail ?? e.message) : t('remove'));
+      toast.success(c ? tn('couponApplied') : tn('couponRemoved'));
     },
   });
   const p = cart?.pricing;
@@ -223,7 +224,6 @@ function CartDrawer() {
                   {t('apply')}
                 </button>
               </form>
-              {couponError ? <p className="text-danger text-xs">{couponError}</p> : null}
               <dl className="tabular grid grid-cols-2 gap-y-1">
                 <dt className="text-ink-muted">{t('subtotal')}</dt>
                 <dd className="text-right">{money(p.subtotalMinor, cart.currency)}</dd>
@@ -294,6 +294,7 @@ export function AddToCart({
   labels: { painted: string; unpainted: string; add: string };
 }) {
   const t = useTranslations('cart');
+  const tn = useTranslations('notify');
   const money = useMoney();
   const qc = useQueryClient();
   const { setOpen } = useContext(CartUi);
@@ -311,6 +312,7 @@ export function AddToCart({
       qc.setQueryData(['cart'], cart);
       setOpen(true);
     },
+    meta: { success: tn('cartAdded') },
   });
   const chip = (active: boolean) =>
     `rounded-pill border px-3.5 py-1.5 text-sm ${active ? 'border-ink bg-ink text-bg' : 'border-line hover:border-ink'}`;
@@ -378,11 +380,6 @@ export function AddToCart({
         {!stocked ? `${t('madeToOrder')} · ` : ''}
         {limitedCap ? t('limited', { n: limitedCap }) : t('vatIncl')}
       </p>
-      {add.error ? (
-        <p className="text-danger text-sm">
-          {add.error instanceof ApiError ? add.error.detail : add.error.message}
-        </p>
-      ) : null}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { Dialog } from 'radix-ui';
 import { useEffect, useRef, useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { api } from '../lib/client-api';
+import { type ErrorTranslator, toastError } from '../lib/notify';
 
 interface Doc {
   id: string;
@@ -41,6 +42,7 @@ const SYNONYMS: Record<string, string[]> = {
  */
 export function SearchDialog() {
   const t = useTranslations('nav');
+  const te = useTranslations('errors') as unknown as ErrorTranslator;
   const locale = useLocale() as AppLocale;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -97,7 +99,10 @@ export function SearchDialog() {
       open={open}
       onOpenChange={(v) => {
         setOpen(v);
-        if (v) void load();
+        if (v)
+          load().catch((error: unknown) => {
+            toastError(error, te, 'search-index');
+          });
       }}
     >
       <Dialog.Trigger

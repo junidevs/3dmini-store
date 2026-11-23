@@ -3,7 +3,6 @@
 import { formatMoney } from '@3dmini/contracts';
 import { useLocale } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
-import { ApiError } from '../lib/client-api';
 
 const inputClass =
   'border-line bg-bg text-ink placeholder:text-ink-muted/70 focus-visible:border-ink h-11 w-full rounded-md border px-3.5 text-[15px] outline-none transition-colors aria-[invalid=true]:border-red-600';
@@ -39,9 +38,10 @@ export function Field({
 
 export function TextArea({
   label,
+  error,
   className,
   ...props
-}: ComponentProps<'textarea'> & { label: string }) {
+}: ComponentProps<'textarea'> & { label: string; error?: string | undefined }) {
   const id = props.id ?? props.name;
   return (
     <label className={`grid gap-1.5 text-sm ${className ?? ''}`} htmlFor={id}>
@@ -49,8 +49,15 @@ export function TextArea({
       <textarea
         id={id}
         className={`${inputClass} h-auto min-h-28 py-2.5 leading-relaxed`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         {...props}
       />
+      {error ? (
+        <span id={`${id}-error`} className="text-xs text-red-600">
+          {error}
+        </span>
+      ) : null}
     </label>
   );
 }
@@ -177,19 +184,6 @@ export function Notice({
 export function formText(f: FormData, key: string): string {
   const v = f.get(key);
   return typeof v === 'string' ? v.trim() : '';
-}
-
-/** Maps a problem+json error to a flat path -> message record and a top message. */
-export function problemOf(
-  error: unknown,
-  fallback: string,
-): { message: string; fields: Record<string, string> } {
-  if (error instanceof ApiError) {
-    const fields: Record<string, string> = {};
-    for (const e of error.errors) fields[e.path] = e.message;
-    return { message: error.detail ?? fallback, fields };
-  }
-  return { message: fallback, fields: {} };
 }
 
 export function useMoney() {
