@@ -9,6 +9,7 @@ import {
   productCsvRowSchema,
   reconcile,
   resolveHelp,
+  supplierLinkSchema,
   toCsv,
 } from './launch.js';
 
@@ -137,5 +138,16 @@ describe('resolveHelp', () => {
     expect(
       resolveHelp('where_is_order', { ...order, shipments: [{ trackingNumber: 'T1' }] }),
     ).toEqual({ kind: 'tracking', trackingNumbers: ['T1'] });
+  });
+});
+
+describe('supplierLinkSchema', () => {
+  it('accepts empty and https links only', () => {
+    expect(supplierLinkSchema.parse('')).toBe('');
+    expect(supplierLinkSchema.parse(' https://shop.example/resin?id=1 ')).toBe(
+      'https://shop.example/resin?id=1',
+    );
+    for (const bad of ['http://shop.example', 'javascript:alert(1)', 'data:text/html,x', 'shop.pl'])
+      expect(supplierLinkSchema.safeParse(bad).success).toBe(false);
   });
 });

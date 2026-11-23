@@ -119,6 +119,8 @@ export const printers = pgTable('printers', {
   model: text().notNull(),
   technology: text().notNull().default('msla'),
   resolutionUm: integer().notNull().default(50),
+  /** Manual / spare parts shop for the printer (owner-entered link). */
+  url: text().notNull().default(''),
   active: boolean().notNull().default(true),
   createdAt: createdAt(),
 });
@@ -134,6 +136,9 @@ export const resins = pgTable(
     pricePerLiterMinor: money().notNull().default(0),
     stockMl: integer().notNull().default(0),
     lowStockMl: integer().notNull().default(500),
+    supplier: text().notNull().default(''),
+    /** Where to reorder this resin (owner-entered link, shown next to low-stock alerts). */
+    buyUrl: text().notNull().default(''),
     active: boolean().notNull().default(true),
     createdAt: createdAt(),
   },
@@ -184,6 +189,7 @@ export const packagingItems = pgTable(
     weightGrams: integer().notNull(),
     supplier: text().notNull().default(''),
     docRef: text().notNull().default(''),
+    buyUrl: text().notNull().default(''),
     active: boolean().notNull().default(true),
     createdAt: createdAt(),
   },

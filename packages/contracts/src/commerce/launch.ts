@@ -41,12 +41,21 @@ export const profileInputSchema = z
 export const accountDeleteSchema = z.object({ confirm: z.literal('DELETE') }).strict();
 
 // ---------------------------------------------------------------------- production
+/** Owner-entered supplier/manual link: empty or an https URL (never javascript:/data:). */
+export const supplierLinkSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === '' || /^https:\/\/[^\s<>"']+$/.test(v), 'Link must start with https://')
+  .default('');
+
 export const printerInputSchema = z
   .object({
     name: z.string().trim().min(1).max(80),
     model: z.string().trim().min(1).max(80),
     technology: z.enum(['msla', 'dlp', 'sla', 'fdm']),
     resolutionUm: z.number().int().min(5).max(500),
+    url: supplierLinkSchema,
     active: z.boolean(),
   })
   .strict();
@@ -60,6 +69,8 @@ export const resinInputSchema = z
     pricePerLiterMinor: z.number().int().min(0).max(10_000_000),
     stockMl: z.number().int().min(0).max(1_000_000),
     lowStockMl: z.number().int().min(0).max(1_000_000),
+    supplier: z.string().trim().max(120).default(''),
+    buyUrl: supplierLinkSchema,
     active: z.boolean(),
   })
   .strict();
@@ -111,6 +122,7 @@ export const packagingItemSchema = z
     weightGrams: z.number().int().min(1).max(10_000),
     supplier: z.string().trim().max(120).default(''),
     docRef: z.string().trim().max(120).default(''),
+    buyUrl: supplierLinkSchema,
     active: z.boolean(),
   })
   .strict();

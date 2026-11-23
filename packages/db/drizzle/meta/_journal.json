@@ -36,6 +36,13 @@
       "when": 1795415363821,
       "tag": "0004_launch_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795425857592,
+      "tag": "0005_trends_supplier_links",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import {
   type AnyPgColumn,
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -161,4 +162,20 @@ export const productMedia = pgTable(
     position: integer().notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.productId, t.mediaId] })],
+);
+
+/**
+ * Anonymous product page views per day (no cookies, no identifiers - only a counter), used by
+ * the admin "Trends" view. Written by the catalog module only.
+ */
+export const productViewsDaily = pgTable(
+  'product_views_daily',
+  {
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    day: date().notNull(),
+    views: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.day] }), index('product_views_day_idx').on(t.day)],
 );
