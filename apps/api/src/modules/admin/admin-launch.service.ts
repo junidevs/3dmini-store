@@ -376,7 +376,7 @@ export class AdminLaunchService {
             'low_resin',
             `low_resin:${r.id}:${new Date().toISOString().slice(0, 10)}`,
             `Mało żywicy: ${r.brand} ${r.name} (${r.stockMl} ml)`,
-            { resinId: r.id, stockMl: r.stockMl },
+            { resinId: r.id, stockMl: r.stockMl, buyUrl: r.buyUrl },
           );
       }
       await this.audit.record(tx, {
@@ -1133,6 +1133,120 @@ export class AdminLaunchService {
       }
     }
     return { dryRun: false, rows: raw.length, errors, plan };
+  }
+
+  /**
+   * Trending products: the last `days` days against the `days` before. Signals are anonymous
+   * page views, paid units, wishlist adds and stock alerts; score = views + 10 x units +
+   * 3 x (wishlist + alerts). Revenue is PLN only (other currencies are listed per order).
+   */
+  async trends(days: number) {
+    const r = await this.db.execute<{
+      id: string;
+      key: string;
+      name: string | null;
+      slug: string | null;
+      status: string;
+      views: number;
+      views_prev: number;
+      units: number;
+      units_prev: number;
+      revenue: string | null;
+      wishlist: number;
+      wishlist_prev: number;
+      alerts: number;
+      alerts_prev: number;
+    }>(sql`
+      with w as (
+        select (now() at time zone 'Europe/Warsaw')::date - ${days - 1}::int as cur_from,
+               (now() at time zone 'Europe/Warsaw')::date - ${2 * days - 1}::int as prev_from
+      ),
+      v as (
+        select product_id,
+          sum(views) filter (where day >= w.cur_from)::int as cur,
+          sum(views) filter (where day < w.cur_from)::int as prev
+        from product_views_daily, w where day >= w.prev_from group by product_id
+      ),
+      s as (
+        select l.product_id,
+          sum(l.quantity) filter (where o.paid_at >= w.cur_from::timestamp at time zone 'Europe/Warsaw')::int as cur,
+          sum(l.quantity) filter (where o.paid_at < w.cur_from::timestamp at time zone 'Europe/Warsaw')::int as prev,
+          sum(l.total_minor) filter (where o.paid_at >= w.cur_from::timestamp at time zone 'Europe/Warsaw' and o.currency = 'PLN')::text as revenue
+        from order_lines l join orders o on o.id = l.order_id, w
+        where o.paid_at >= w.prev_from::timestamp at time zone 'Europe/Warsaw'
+        group by l.product_id
+      ),
+      wl as (
+        select product_id,
+          count(*) filter (where created_at >= w.cur_from::timestamp at time zone 'Europe/Warsaw')::int as cur,
+          count(*) filter (where created_at < w.cur_from::timestamp at time zone 'Europe/Warsaw')::int as prev
+        from wishlist_items, w where created_at >= w.prev_from::timestamp at time zone 'Europe/Warsaw' group by product_id
+      ),
+      al as (
+        select product_id,
+          count(*) filter (where created_at >= w.cur_from::timestamp at time zone 'Europe/Warsaw')::int as cur,
+          count(*) filter (where created_at < w.cur_from::timestamp at time zone 'Europe/Warsaw')::int as prev
+        from stock_alerts, w where created_at >= w.prev_from::timestamp at time zone 'Europe/Warsaw' group by product_id
+      )
+      select p.id, p.slug as key, t.name, t.slug, p.status,
+        coalesce(v.cur, 0) as views, coalesce(v.prev, 0) as views_prev,
+        coalesce(s.cur, 0) as units, coalesce(s.prev, 0) as units_prev, s.revenue,
+        coalesce(wl.cur, 0) as wishlist, coalesce(wl.prev, 0) as wishlist_prev,
+        coalesce(al.cur, 0) as alerts, coalesce(al.prev, 0) as alerts_prev
+      from products p
+      left join product_translations t on t.product_id = p.id and t.locale = 'pl'
+      left join v on v.product_id = p.id
+      left join s on s.product_id = p.id
+      left join wl on wl.product_id = p.id
+      left join al on al.product_id = p.id
+      where p.status <> 'archived'
+        and (v.product_id is not null or s.product_id is not null
+          or wl.product_id is not null or al.product_id is not null)`);
+    const score = (views: number, units: number, interest: number) =>
+      views + 10 * units + 3 * interest;
+    const items = r.rows
+      .map((x) => {
+        const cur = score(x.views, x.units, x.wishlist + x.alerts);
+        const prev = score(x.views_prev, x.units_prev, x.wishlist_prev + x.alerts_prev);
+        return {
+          productId: x.id,
+          key: x.key,
+          name: x.name ?? x.key,
+          slug: x.slug,
+          status: x.status,
+          views: x.views,
+          viewsPrev: x.views_prev,
+          units: x.units,
+          unitsPrev: x.units_prev,
+          revenueMinor: Number(x.revenue ?? 0),
+          wishlist: x.wishlist,
+          alerts: x.alerts,
+          score: cur,
+          scorePrev: prev,
+          /** Percentage change of the score; null when there was nothing before ("new"). */
+          changePct: prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null,
+        };
+      })
+      .filter((x) => x.score > 0 || x.scorePrev > 0)
+      .sort((a, b) => b.score - a.score || b.units - a.units);
+    return { days, items: items.slice(0, 100) };
+  }
+
+  /** Active resins at or below their alarm level, with the reorder link for the dashboard. */
+  lowResins() {
+    return this.db
+      .select({
+        id: resins.id,
+        brand: resins.brand,
+        name: resins.name,
+        stockMl: resins.stockMl,
+        lowStockMl: resins.lowStockMl,
+        supplier: resins.supplier,
+        buyUrl: resins.buyUrl,
+      })
+      .from(resins)
+      .where(and(eq(resins.active, true), sql`${resins.stockMl} <= ${resins.lowStockMl}`))
+      .orderBy(asc(resins.stockMl));
   }
 
   /** Dashboard counters: work waiting for people and the last 7 days of sales. */

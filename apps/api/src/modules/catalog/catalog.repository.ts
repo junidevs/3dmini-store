@@ -18,6 +18,7 @@ import {
   priceHistory,
   productMedia,
   productTranslations,
+  productViewsDaily,
   products,
   variantPrices,
   variants,
@@ -43,6 +44,19 @@ export class CatalogRepository {
 
   private get db() {
     return this.handle.db;
+  }
+
+  /** +1 view for today (Warsaw date) on a product found by its key or any localised slug. */
+  async countView(slug: string): Promise<void> {
+    await this.db.execute(sql`
+      insert into ${productViewsDaily} (product_id, day, views)
+      select p.id, (now() at time zone 'Europe/Warsaw')::date, 1
+      from ${products} p
+      where p.status = 'active'
+        and (p.slug = ${slug}
+          or exists (select 1 from ${productTranslations} t where t.product_id = p.id and t.slug = ${slug}))
+      limit 1
+      on conflict (product_id, day) do update set views = ${productViewsDaily}.views + 1`);
   }
 
   private categorySelect() {

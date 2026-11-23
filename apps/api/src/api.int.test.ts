@@ -49,7 +49,7 @@ describe('api', () => {
     expect((await inject(app, '/v1/health/live')).statusCode).toBe(200);
     const ready = await inject(app, '/v1/health/ready');
     expect(ready.statusCode).toBe(200);
-    expect(ready.json()).toMatchObject({ status: 'ok', migrations: 5 });
+    expect(ready.json()).toMatchObject({ status: 'ok', migrations: 6 });
   });
 
   it('lists products priced in PLN for the default market', async () => {
@@ -97,6 +97,56 @@ describe('api', () => {
     const onSale = product.variants.find((v) => v.price.compareAt)!;
     expect(onSale.price.lowest30d!.amountMinor).toBe(onSale.price.compareAt!.amountMinor);
     expect(onSale.price.current.amountMinor).toBeLessThan(onSale.price.compareAt!.amountMinor);
+  });
+
+  it('counts anonymous product views (bots ignored) and ranks them in admin trends', async () => {
+    const fastify = app.getHttpAdapter().getInstance();
+    const view = (ua: string) =>
+      fastify.inject({
+        method: 'POST',
+        url: '/v1/products/lucznik-z-dlugim-lukiem/view',
+        headers: { 'user-agent': ua },
+      });
+    for (let i = 0; i < 3; i++) expect((await view('Mozilla/5.0 (iPhone)')).statusCode).toBe(204);
+    expect((await view('Googlebot/2.1')).statusCode).toBe(204);
+    const unknown = await fastify.inject({
+      method: 'POST',
+      url: '/v1/products/does-not-exist/view',
+      headers: { 'user-agent': 'Mozilla/5.0' },
+    });
+    expect(unknown.statusCode).toBe(204);
+    const trends = (await inject(app, '/v1/admin/trends?days=7')).json<{
+      items: { key: string; views: number; changePct: number | null }[];
+    }>();
+    const top = trends.items[0]!;
+    expect(top).toMatchObject({ views: 3, changePct: null });
+    expect((await inject(app, '/v1/admin/trends?days=365')).statusCode).toBe(400);
+  });
+
+  it('rejects non-https supplier links on resins', async () => {
+    const put = (buyUrl: string) =>
+      app
+        .getHttpAdapter()
+        .getInstance()
+        .inject({
+          method: 'PUT',
+          url: '/v1/admin/resins/new',
+          headers: { 'content-type': 'application/json' },
+          payload: {
+            brand: 'T',
+            name: 'Test',
+            kind: 'standard',
+            pricePerLiterMinor: 10000,
+            stockMl: 100,
+            lowStockMl: 500,
+            buyUrl,
+            active: true,
+          },
+        });
+    expect((await put('javascript:alert(1)')).statusCode).toBe(400);
+    expect((await put('https://shop.example/resin')).statusCode).toBeLessThan(300);
+    const low = (await inject(app, '/v1/admin/low-resins')).json<{ buyUrl: string }[]>();
+    expect(low.some((r) => r.buyUrl === 'https://shop.example/resin')).toBe(true);
   });
 
   it('serves localized slugs per locale', async () => {

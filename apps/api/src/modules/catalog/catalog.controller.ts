@@ -6,14 +6,26 @@ import {
   productListQuerySchema,
   slugParamSchema,
 } from '@3dmini/contracts';
-import { Controller, Get, Inject, Param, Query, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
 import type { z } from 'zod';
+import { RateLimit, RateLimitGuard } from '../../common/http.js';
 import { ProblemException } from '../../common/problem.js';
 import { MarketsService } from '../markets/markets.service.js';
 import { CatalogRepository } from './catalog.repository.js';
 
 @Controller()
+@UseGuards(RateLimitGuard)
 export class CatalogController {
   constructor(
     @Inject(CatalogRepository) private readonly repo: CatalogRepository,
@@ -70,4 +82,23 @@ export class CatalogController {
     if (!product) throw ProblemException.notFound(`Product ${slug} not found`);
     return product;
   }
+
+  /**
+   * Anonymous page view counter for the admin "Trends" view: no cookies, no identifiers, only
+   * +1 on a per-day row. Bots are ignored; a per-IP rate limit caps inflation.
+   */
+  @Post('products/:slug/view')
+  @HttpCode(204)
+  @RateLimit('product-view', 30)
+  async view(
+    @Req() request: FastifyRequest,
+    @Param('slug', { schema: slugParamSchema }) slug: string,
+  ): Promise<void> {
+    const ua = request.headers['user-agent'] ?? '';
+    if (!ua || BOT_UA.test(ua)) return;
+    await this.repo.countView(slug);
+  }
 }
+
+const BOT_UA =
+  /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|monitor|curl|wget|python|k6/i;

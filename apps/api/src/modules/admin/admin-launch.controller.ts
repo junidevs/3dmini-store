@@ -75,6 +75,25 @@ export class AdminLaunchController {
     return this.svc.attention();
   }
 
+  @Get('trends')
+  @Roles(['ops', 'content', 'production'])
+  @Header('cache-control', 'no-store')
+  trends(
+    @Query({ schema: z.object({ days: z.coerce.number().int().min(1).max(90).default(7) }) })
+    q: {
+      days: number;
+    },
+  ) {
+    return this.svc.trends(q.days);
+  }
+
+  @Get('low-resins')
+  @Roles(['ops', 'production'])
+  @Header('cache-control', 'no-store')
+  lowResins() {
+    return this.svc.lowResins();
+  }
+
   @Post('tasks/:id/resolve')
   @Roles(['ops', 'support', 'production'])
   @HttpCode(204)
@@ -109,7 +128,7 @@ export class AdminLaunchController {
 
   // production catalogs
   @Get('printers')
-  @Roles(['production', 'ops'])
+  @Roles(['production', 'ops', 'content'])
   printers() {
     return this.svc.printers();
   }
@@ -126,7 +145,7 @@ export class AdminLaunchController {
   }
 
   @Get('resins')
-  @Roles(['production', 'ops'])
+  @Roles(['production', 'ops', 'content'])
   resins() {
     return this.svc.resins();
   }
