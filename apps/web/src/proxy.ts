@@ -26,7 +26,7 @@ export function proxy(request: NextRequest): NextResponse {
     "style-src-attr 'unsafe-inline'",
     `img-src 'self' blob: data:${ga4}`,
     "font-src 'self'",
-    `connect-src 'self' https://api.stripe.com${ga4}${posthog}`,
+    `connect-src 'self' blob: https://api.stripe.com${ga4}${posthog}`,
     'frame-src https://js.stripe.com https://hooks.stripe.com',
     "worker-src 'self' blob:",
     "object-src 'none'",

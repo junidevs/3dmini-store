@@ -125,9 +125,10 @@ function Model({
   preset: 'raw' | 'painted';
   rotation: number;
 }) {
-  // Draco / meshopt decoders are not loaded from a CDN (CSP); pipeline output uses plain GLB
-  // until self-hosted decoders arrive with the asset pipeline.
-  const gltf = useGLTF(src, false, false) as unknown as { scene: Object3D };
+  // Meshopt (EXT_meshopt_compression, the recommended `gltf-transform optimize` output) is
+  // decoded by the bundled three-stdlib decoder (WASM, needs 'wasm-unsafe-eval'). Draco stays off:
+  // drei would fetch its decoder from a CDN, which the CSP forbids.
+  const gltf = useGLTF(src, false, true) as unknown as { scene: Object3D };
   const matcap = useMemo(() => createMatcap(), []);
   const scene = useMemo(() => {
     const clone = gltf.scene.clone(true);
