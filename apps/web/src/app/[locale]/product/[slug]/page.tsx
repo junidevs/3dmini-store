@@ -13,7 +13,7 @@ import {
   StockAlertForm,
   WishlistButton,
 } from '../../../../components/product-extras';
-import { TrackView } from '../../../../components/track-view';
+import { TrackView, ViewPing } from '../../../../components/track-view';
 
 type Params = Promise<{ locale: AppLocale; slug: string }>;
 
@@ -149,6 +149,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         }}
       />
       <TrackView event="product_view" props={{ product: product.slug }} />
+      <ViewPing slug={product.slug} />
       <nav aria-label="breadcrumb" className="text-ink-muted mb-6 text-sm">
         <a href={hrefFor(locale, 'category', product.category.slug)} className="hover:underline">
           {product.category.name}

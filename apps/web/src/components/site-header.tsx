@@ -81,14 +81,31 @@ export async function SiteHeader({ locale, mode }: { locale: AppLocale; mode: Co
           />
           <a
             href={hrefFor(locale, 'account')}
-            className="text-ink-muted hover:text-ink hidden px-2 sm:inline"
+            className="text-ink-muted hover:text-ink inline-flex h-10 min-w-10 items-center justify-center px-2"
           >
-            {t('account')}
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              className="sm:hidden"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21a8 8 0 0 1 16 0" />
+            </svg>
+            <span className="max-sm:sr-only">{t('account')}</span>
           </a>
           <CartButton />
         </div>
-        <nav aria-label={t('categories')} className="w-full overflow-x-auto lg:hidden">
-          <ul className="text-ink-muted flex gap-5 text-sm">
+        <nav
+          aria-label={t('categories')}
+          className="-mx-4 w-[calc(100%+2rem)] [scrollbar-width:none] overflow-x-auto px-4 lg:hidden"
+        >
+          <ul className="text-ink-muted flex gap-5 py-1 text-sm">
             {categories.map((c) => (
               <li key={c.id}>
                 <a href={hrefFor(locale, 'category', c.slug)} className="whitespace-nowrap">

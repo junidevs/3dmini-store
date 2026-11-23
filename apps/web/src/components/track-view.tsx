@@ -18,3 +18,17 @@ export function TrackView({
   }, [event, key]);
   return null;
 }
+
+/**
+ * Anonymous view counter for the admin "Trends" view: one POST per page view, no cookies,
+ * no storage, no identifiers - so it needs no consent. The api ignores bots and rate-limits.
+ */
+export function ViewPing({ slug }: { slug: string }) {
+  useEffect(() => {
+    void fetch(`/api/products/${encodeURIComponent(slug)}/view`, {
+      method: 'POST',
+      keepalive: true,
+    }).catch(() => undefined);
+  }, [slug]);
+  return null;
+}

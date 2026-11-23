@@ -8,15 +8,16 @@ const handleI18nRouting = createMiddleware(routing);
  * Per-request CSP nonce (MASTER_PROMPT <security>, Next.js 16 proxy.ts) + next-intl routing.
  * The nonce and CSP are set on the request headers before next-intl runs; next-intl copies
  * request headers into its rewrite, so Next.js can apply the nonce while rendering.
- * Stripe origins are allowed for the hosted Checkout redirect; GA4 / PostHog only when set.
+ * Stripe origins are allowed for the hosted Checkout redirect; GTM / GA4 / PostHog only when set.
  */
 export function proxy(request: NextRequest): NextResponse {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const isDev = process.env.NODE_ENV === 'development';
   // Analytics origins are allowed only when configured (scripts still load only after consent).
-  const ga4 = process.env.GA4_MEASUREMENT_ID
-    ? ' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com'
-    : '';
+  const ga4 =
+    process.env.GA4_MEASUREMENT_ID || process.env.GTM_CONTAINER_ID
+      ? ' https://www.googletagmanager.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com'
+      : '';
   const posthog = process.env.POSTHOG_HOST ? ` ${new URL(process.env.POSTHOG_HOST).origin}` : '';
   const csp = [
     "default-src 'self'",

@@ -59,6 +59,19 @@ export async function generateMetadata({
         ? { index: true, follow: true }
         : { index: false, follow: false },
     alternates: { languages: { pl: '/', en: '/en' } },
+    // Search Console / Bing ownership tokens (public values, set at launch).
+    ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+      ? {
+          verification: {
+            ...(process.env.GOOGLE_SITE_VERIFICATION
+              ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+              : {}),
+            ...(process.env.BING_SITE_VERIFICATION
+              ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }
+              : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -131,6 +144,7 @@ export default async function LocaleLayout({
           <SiteFooter locale={locale} />
           <ConsentBanner initial={consent === 'all' || consent === 'necessary' ? consent : null} />
           <Analytics
+            gtmId={process.env.GTM_CONTAINER_ID}
             ga4Id={process.env.GA4_MEASUREMENT_ID}
             posthogKey={process.env.POSTHOG_KEY}
             posthogHost={process.env.POSTHOG_HOST}
