@@ -37,7 +37,7 @@ export class PagesController {
       )
       .orderBy(desc(pageVersions.version))
       .limit(1);
-    if (!row) throw ProblemException.notFound(`Page ${key} not found`);
+    if (!row) throw ProblemException.notFound(`Page ${key} not found`).withCode('page_not_found');
     const { blocks, rejected } = parseBlocksLenient(row.blocks);
     if (rejected > 0)
       this.logger.warn(`page ${key}/${query.locale}: ${rejected} invalid block(s) skipped`);

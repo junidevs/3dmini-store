@@ -99,12 +99,8 @@ export class RateLimitGuard implements CanActivate {
     if (!rule) return true;
     const req = context.switchToHttp().getRequest<FastifyRequest>();
     if (!takeToken(`${rule.bucket}:${clientIp(req)}`, rule.perMinute)) {
-      throw new ProblemException({
-        type: 'https://errors.3dmini.invalid/rate-limited',
-        title: 'Too Many Requests',
-        status: 429,
-        detail: 'Too many requests - try again in a minute.',
-      });
+      // One token refills every 60/perMinute seconds.
+      throw ProblemException.rateLimited(60 / rule.perMinute);
     }
     return true;
   }

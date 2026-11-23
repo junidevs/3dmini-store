@@ -311,7 +311,10 @@ export class ShopService {
       .leftJoin(inventoryLevels, eq(inventoryLevels.variantId, variants.id))
       .where(and(eq(variants.id, variantId), ACTIVE_PRODUCT))
       .limit(1);
-    if (!v) throw ProblemException.notFound('Product variant is not available');
+    if (!v)
+      throw ProblemException.notFound('Product variant is not available').withCode(
+        'variant_unavailable',
+      );
     const [current] = await this.db
       .select({ q: cartLines.quantity })
       .from(cartLines)
@@ -327,11 +330,13 @@ export class ShopService {
     if (v.productType === 'limited') {
       const cap = this.settings.get('drops.max_units_per_customer');
       if (next > cap)
-        throw ProblemException.unprocessable(`Limited edition: max ${cap} per customer`);
+        throw ProblemException.unprocessable(`Limited edition: max ${cap} per customer`).withCode(
+          'edition_cap',
+        );
     }
     if (v.availability === 'in_stock') {
       const available = Math.max(0, (v.onHand ?? 0) - (v.reserved ?? 0));
-      if (available === 0) throw ProblemException.conflict('Out of stock');
+      if (available === 0) throw ProblemException.conflict('Out of stock').withCode('out_of_stock');
       next = Math.min(next, available);
     }
     next = Math.min(next, 20);
@@ -425,14 +430,18 @@ export class ShopService {
     customerId: string | null,
   ) {
     if (!(await this.flag('checkout.enabled')))
-      throw ProblemException.unprocessable('Checkout is temporarily disabled');
+      throw ProblemException.unprocessable('Checkout is temporarily disabled').withCode(
+        'checkout_disabled',
+      );
     if (await this.flag('maintenance.mode'))
-      throw ProblemException.unprocessable('The shop is in maintenance mode');
+      throw ProblemException.unprocessable('The shop is in maintenance mode').withCode(
+        'maintenance',
+      );
     if (input.address.countryCode !== cart.countryCode) {
       throw ProblemException.unprocessable(
         'Delivery country differs from the selected market - confirm the country in the header first',
         [{ path: 'address.countryCode', message: 'market mismatch' }],
-      );
+      ).withCode('market_mismatch');
     }
     const currency = cart.currency as Currency;
     const settings = this.settings.all();
@@ -456,14 +465,18 @@ export class ShopService {
       throw ProblemException.unprocessable(
         'Cart is empty or contains unavailable items',
         view.problems.map((p) => ({ path: 'cart', message: p })),
-      );
+      ).withCode('cart_invalid');
     if (cod) {
       const options = await this.checkoutOptions(cart);
       if (!method.codAllowed || !options.payment.cod)
-        throw ProblemException.unprocessable('Cash on delivery is not available for this order');
+        throw ProblemException.unprocessable(
+          'Cash on delivery is not available for this order',
+        ).withCode('cod_unavailable');
     }
     if ((input.paymentMethod === 'blik' || input.paymentMethod === 'p24') && currency !== 'PLN') {
-      throw ProblemException.unprocessable('BLIK and Przelewy24 are available only in PLN');
+      throw ProblemException.unprocessable(
+        'BLIK and Przelewy24 are available only in PLN',
+      ).withCode('payment_method_unavailable');
     }
     const lead = settings['fulfillment.lead_time_days'];
     const leadDays = Math.max(
@@ -499,7 +512,9 @@ export class ShopService {
           )
           .returning({ v: inventoryLevels.variantId });
         if (ok.length === 0)
-          throw ProblemException.conflict(`Not enough stock for ${l.sku} - update the cart`);
+          throw ProblemException.conflict(
+            `Not enough stock for ${l.sku} - update the cart`,
+          ).withCode('insufficient_stock');
       }
       if (view.pricing.couponApplied) {
         const used = await tx
@@ -512,7 +527,10 @@ export class ShopService {
             ),
           )
           .returning({ code: coupons.code });
-        if (used.length === 0) throw ProblemException.conflict('Coupon is no longer available');
+        if (used.length === 0)
+          throw ProblemException.conflict('Coupon is no longer available').withCode(
+            'coupon_unavailable',
+          );
       }
       const [seq] = (
         await tx.execute<{ n: string }>(sql`select nextval('order_number_seq')::text as n`)
@@ -658,7 +676,7 @@ export class ShopService {
 
   async paymentForSimulator(paymentId: string, signature: string) {
     if (!safeEqual(signature, this.paymentSignature(paymentId)))
-      throw ProblemException.notFound('Payment not found');
+      throw ProblemException.notFound('Payment not found').withCode('payment_not_found');
     const [row] = await this.db
       .select({
         id: payments.id,
@@ -674,7 +692,7 @@ export class ShopService {
       .innerJoin(orders, eq(orders.id, payments.orderId))
       .where(eq(payments.id, paymentId))
       .limit(1);
-    if (!row) throw ProblemException.notFound('Payment not found');
+    if (!row) throw ProblemException.notFound('Payment not found').withCode('payment_not_found');
     return row;
   }
 
@@ -807,7 +825,9 @@ export class ShopService {
     return this.db.transaction(async (tx) => {
       const [order] = await tx.select().from(orders).where(eq(orders.id, orderId)).limit(1);
       if (order?.status !== 'pending_payment')
-        throw ProblemException.conflict('This order does not need a payment');
+        throw ProblemException.conflict('This order does not need a payment').withCode(
+          'payment_not_needed',
+        );
       await tx
         .update(payments)
         .set({ status: 'cancelled' })
@@ -840,13 +860,13 @@ export class ShopService {
     },
   ) {
     const [order] = await this.db.select().from(orders).where(eq(orders.number, number)).limit(1);
-    if (!order) throw ProblemException.notFound('Order not found');
+    if (!order) throw ProblemException.notFound('Order not found').withCode('order_not_found');
     const ok =
       (auth.token && safeEqual(sha256(auth.token), order.lookupTokenHash)) ||
       (auth.email && auth.email.toLowerCase() === order.email) ||
       (auth.customerId && auth.customerId === order.customerId);
     // Same answer for "wrong email" and "no such order": no enumeration (threat model T8).
-    if (!ok) throw ProblemException.notFound('Order not found');
+    if (!ok) throw ProblemException.notFound('Order not found').withCode('order_not_found');
     return order;
   }
 
@@ -978,7 +998,7 @@ export class ShopService {
       if (!customerCanCancel(lines.map((l) => l.status as LineStatus)))
         throw ProblemException.conflict(
           'Order is already in production or packing - it can no longer be cancelled',
-        );
+        ).withCode('order_not_cancellable');
       await this.cancelOrderTx(tx, order.id, 'customer');
     });
   }
@@ -1060,7 +1080,7 @@ export class ShopService {
     if (input.lineIds.some((id) => !eligible.has(id)))
       throw ProblemException.unprocessable(
         'Selected items cannot be withdrawn (not delivered or the 14-day period has passed)',
-      );
+      ).withCode('withdrawal_not_allowed');
     return this.db.transaction(async (tx) => {
       const [w] = await tx
         .insert(withdrawals)
@@ -1111,7 +1131,9 @@ export class ShopService {
       .where(and(eq(orderLines.id, input.lineId), eq(orderLines.orderId, order.id)))
       .limit(1);
     if (!line || !['shipped', 'delivered'].includes(line.status))
-      throw ProblemException.unprocessable('This item cannot be claimed yet');
+      throw ProblemException.unprocessable('This item cannot be claimed yet').withCode(
+        'claim_not_allowed',
+      );
     const yesterday = new Date(Date.now() - 86_400_000);
     if (
       input.verificationCode !== this.claimCode(order.id, line.id) &&
@@ -1120,7 +1142,7 @@ export class ShopService {
       throw ProblemException.unprocessable(
         'Verification code does not match - generate a new code and retake the photos',
         [{ path: 'verificationCode', message: 'invalid' }],
-      );
+      ).withCode('claim_code_mismatch');
     }
     const [{ n } = { n: 0 }] = await this.db
       .select({ n: sql<number>`count(*)::int` })

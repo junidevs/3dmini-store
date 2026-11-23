@@ -64,7 +64,8 @@ export class AccountController {
 
   private async me(req: FastifyRequest) {
     const customer = await this.auth.customerFromSession(readCookie(this.env, req, 'sid'));
-    if (!customer) throw ProblemException.unauthorized('Sign in first');
+    if (!customer)
+      throw ProblemException.unauthorized('Sign in first').withCode('sign_in_required');
     return customer;
   }
 
@@ -249,7 +250,7 @@ export class AccountController {
     body: z.infer<typeof stockAlertInputSchema> & { turnstileToken?: string },
   ) {
     if (!(await verifyTurnstile(this.env, body.turnstileToken, clientIp(req))))
-      throw ProblemException.forbidden('Bot check failed');
+      throw ProblemException.forbidden('Bot check failed').withCode('bot_check_failed');
     const customer = await this.auth.customerFromSession(readCookie(this.env, req, 'sid'));
     return this.account.subscribeStock({ ...body, customerId: customer?.id ?? null });
   }

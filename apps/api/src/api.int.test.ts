@@ -75,7 +75,34 @@ describe('api', () => {
     const res = await inject(app, '/v1/products?locale=pl&price=1');
     expect(res.statusCode).toBe(400);
     expect(res.headers['content-type']).toContain('application/problem+json');
-    expect(res.json()).toMatchObject({ status: 400, title: 'Invalid request' });
+    expect(res.json()).toMatchObject({ status: 400, title: 'Invalid request', code: 'validation' });
+  });
+
+  it('answers transport errors, unknown routes and domain errors with coded problems', async () => {
+    const fastify = app.getHttpAdapter().getInstance();
+    const send = (contentType: string, payload: string) =>
+      fastify.inject({
+        method: 'POST',
+        url: '/v1/cart/lines',
+        headers: { 'content-type': contentType },
+        payload,
+      });
+    const broken = await send('application/json', '{bad');
+    expect(broken.statusCode).toBe(400);
+    expect(broken.headers['content-type']).toContain('application/problem+json');
+    expect(broken.json()).toMatchObject({ code: 'bad_request', title: 'Bad Request' });
+    expect((await send('application/xml', '<a/>')).json()).toMatchObject({
+      status: 415,
+      code: 'unsupported_media_type',
+    });
+    expect(
+      (await send('application/json', JSON.stringify({ x: 'a'.repeat(70_000) }))).json(),
+    ).toMatchObject({ status: 413, code: 'payload_too_large' });
+    const missing = await inject(app, '/v1/definitely-not-a-route');
+    expect(missing.json()).toMatchObject({ status: 404, code: 'not_found', title: 'Not Found' });
+    const product = await inject(app, '/v1/products/nope-nope?locale=pl');
+    expect(product.json()).toMatchObject({ status: 404, code: 'product_not_found' });
+    expect(product.headers['cache-control']).toBe('no-store');
   });
 
   it('caps page size', async () => {

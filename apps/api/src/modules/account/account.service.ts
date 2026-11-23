@@ -77,12 +77,13 @@ export class AccountService {
       .from(products)
       .where(eq(products.id, productId))
       .limit(1);
-    if (!p) throw ProblemException.notFound('Product not found');
+    if (!p) throw ProblemException.notFound('Product not found').withCode('product_not_found');
     const [{ n } = { n: 0 }] = await this.db
       .select({ n: sql<number>`count(*)::int` })
       .from(wishlistItems)
       .where(eq(wishlistItems.customerId, customerId));
-    if (n >= MAX_WISHLIST) throw ProblemException.unprocessable('Wishlist is full');
+    if (n >= MAX_WISHLIST)
+      throw ProblemException.unprocessable('Wishlist is full').withCode('wishlist_full');
     await this.db.insert(wishlistItems).values({ customerId, productId }).onConflictDoNothing();
   }
 
@@ -118,7 +119,9 @@ export class AccountService {
           .from(customerAddresses)
           .where(eq(customerAddresses.customerId, customerId));
         if (n >= MAX_ADDRESSES)
-          throw ProblemException.unprocessable(`At most ${MAX_ADDRESSES} addresses`);
+          throw ProblemException.unprocessable(`At most ${MAX_ADDRESSES} addresses`).withCode(
+            'address_limit',
+          );
       }
       if (input.isDefault)
         await tx
@@ -131,7 +134,8 @@ export class AccountService {
           .set(input)
           .where(and(eq(customerAddresses.id, id), eq(customerAddresses.customerId, customerId)))
           .returning();
-        if (updated.length === 0) throw ProblemException.notFound('Address not found');
+        if (updated.length === 0)
+          throw ProblemException.notFound('Address not found').withCode('address_not_found');
         return updated[0];
       }
       const [row] = await tx
@@ -163,7 +167,8 @@ export class AccountService {
       .from(customers)
       .where(eq(customers.id, customerId))
       .limit(1);
-    if (!customer) throw ProblemException.notFound('Account not found');
+    if (!customer)
+      throw ProblemException.notFound('Account not found').withCode('account_not_found');
     const orderRows = await this.db
       .select()
       .from(orders)
@@ -262,14 +267,14 @@ export class AccountService {
       .from(products)
       .where(and(eq(products.id, input.productId), eq(products.status, 'active')))
       .limit(1);
-    if (!p) throw ProblemException.notFound('Product not found');
+    if (!p) throw ProblemException.notFound('Product not found').withCode('product_not_found');
     if (input.variantId) {
       const [v] = await this.db
         .select({ id: variants.id })
         .from(variants)
         .where(and(eq(variants.id, input.variantId), eq(variants.productId, p.id)))
         .limit(1);
-      if (!v) throw ProblemException.notFound('Variant not found');
+      if (!v) throw ProblemException.notFound('Variant not found').withCode('variant_unavailable');
     }
     await this.db
       .insert(stockAlerts)

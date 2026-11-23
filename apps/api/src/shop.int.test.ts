@@ -117,7 +117,7 @@ describe('commerce flow (S4-S9)', () => {
     const v = await variantBySku('ORDER-KNIGHT-32-U');
     const before = await stock(v.id);
     const add = await call('POST', '/v1/cart/lines', { body: { variantId: v.id, quantity: 2 } });
-    expect(add.statusCode).toBe(201);
+    expect(add.statusCode).toBe(200);
     const cart = cookieOf(add);
     expect(cart).toMatch(/^cart=/);
     const view = add.json<{ pricing: { subtotalMinor: number; totalMinor: number } }>();
@@ -378,11 +378,12 @@ describe('commerce flow (S4-S9)', () => {
       documents: { name: string }[];
     }>();
     expect(idx.documents.length).toBe(10);
-    const codes = [];
+    const responses = [];
     for (let i = 0; i < 12; i++)
-      codes.push(
-        (await call('POST', '/v1/cart/coupon', { body: { code: `NOPE${i}X` } })).statusCode,
-      );
-    expect(codes).toContain(429);
+      responses.push(await call('POST', '/v1/cart/coupon', { body: { code: `NOPE${i}X` } }));
+    expect(responses[0]!.json()).toMatchObject({ status: 422, code: 'coupon_invalid' });
+    const limited = responses.find((r) => r.statusCode === 429);
+    expect(limited?.json()).toMatchObject({ code: 'rate_limited' });
+    expect(Number(limited?.headers['retry-after'])).toBeGreaterThan(0);
   });
 });

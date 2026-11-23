@@ -70,7 +70,8 @@ export class PaymentsService {
       .innerJoin(orders, eq(orders.id, payments.orderId))
       .where(eq(payments.id, paymentId))
       .limit(1);
-    if (row?.status !== 'pending') throw ProblemException.conflict('Payment is not pending');
+    if (row?.status !== 'pending')
+      throw ProblemException.conflict('Payment is not pending').withCode('payment_not_pending');
     const base = this.env.APP_URL.replace(/\/$/, '');
     const back = `${base}${this.orderPath(row.locale, row.number)}${lookupToken ? `?t=${lookupToken}` : ''}`;
     const minutes = Math.max(30, this.shop.settingNumber('checkout.stripe_session_expiry_minutes'));

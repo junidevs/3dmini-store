@@ -69,14 +69,19 @@ export class PasskeysService {
         ),
       )
       .returning();
-    if (!row) throw ProblemException.unprocessable('Passkey request expired - try again');
+    if (!row)
+      throw ProblemException.unprocessable('Passkey request expired - try again').withCode(
+        'passkey_expired',
+      );
     return row;
   }
 
   async registrationOptions(customer: { id: string; email: string; name: string | null }) {
     const existing = await this.list(customer.id);
     if (existing.length >= MAX_PASSKEYS)
-      throw ProblemException.unprocessable(`At most ${MAX_PASSKEYS} passkeys per account`);
+      throw ProblemException.unprocessable(`At most ${MAX_PASSKEYS} passkeys per account`).withCode(
+        'passkey_limit',
+      );
     const options = await generateRegistrationOptions({
       rpName: 'Sklep',
       rpID: this.rpId,
@@ -109,9 +114,12 @@ export class PasskeysService {
         requireUserVerification: false,
       });
     } catch {
-      throw ProblemException.unprocessable('Passkey could not be verified');
+      throw ProblemException.unprocessable('Passkey could not be verified').withCode(
+        'passkey_failed',
+      );
     }
-    if (!verification.verified) throw ProblemException.unprocessable('Passkey not verified');
+    if (!verification.verified)
+      throw ProblemException.unprocessable('Passkey not verified').withCode('passkey_failed');
     const info = verification.registrationInfo;
     await this.handle.db
       .insert(passkeys)
@@ -148,7 +156,8 @@ export class PasskeysService {
       .from(passkeys)
       .where(eq(passkeys.id, response.id))
       .limit(1);
-    if (!credential) throw ProblemException.unprocessable('Unknown passkey');
+    if (!credential)
+      throw ProblemException.unprocessable('Unknown passkey').withCode('passkey_unknown');
     let verification;
     try {
       verification = await verifyAuthenticationResponse({
@@ -165,9 +174,12 @@ export class PasskeysService {
         },
       });
     } catch {
-      throw ProblemException.unprocessable('Passkey could not be verified');
+      throw ProblemException.unprocessable('Passkey could not be verified').withCode(
+        'passkey_failed',
+      );
     }
-    if (!verification.verified) throw ProblemException.unprocessable('Passkey not verified');
+    if (!verification.verified)
+      throw ProblemException.unprocessable('Passkey not verified').withCode('passkey_failed');
     return this.handle.db.transaction(async (tx) => {
       await tx
         .update(passkeys)
@@ -178,7 +190,10 @@ export class PasskeysService {
         .from(customers)
         .where(eq(customers.id, credential.customerId))
         .limit(1);
-      if (!c) throw ProblemException.unprocessable('Account no longer exists');
+      if (!c)
+        throw ProblemException.unprocessable('Account no longer exists').withCode(
+          'account_not_found',
+        );
       return this.auth.openSession(tx, c.id, meta, 'passkey');
     });
   }

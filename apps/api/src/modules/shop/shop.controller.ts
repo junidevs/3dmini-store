@@ -135,6 +135,7 @@ export class ShopController {
   }
 
   @Post('cart/lines')
+  @HttpCode(200)
   @RateLimit('cart', 120)
   async addLine(
     @Req() req: FastifyRequest,
@@ -175,6 +176,7 @@ export class ShopController {
 
   /** Coupon brute force protection: low rate limit + uniform answer (threat model T2). */
   @Post('cart/coupon')
+  @HttpCode(200)
   @RateLimit('coupon', 10)
   async coupon(
     @Req() req: FastifyRequest,
@@ -184,7 +186,10 @@ export class ShopController {
     const cart = await this.cart(req, reply, true);
     if (!cart) throw new Error('cart');
     const ok = await this.shop.setCoupon(cart.id, body.code);
-    if (!ok) throw ProblemException.unprocessable('This code is invalid or no longer active');
+    if (!ok)
+      throw ProblemException.unprocessable('This code is invalid or no longer active').withCode(
+        'coupon_invalid',
+      );
     return this.shop.cartView({ ...cart, couponCode: body.code });
   }
 
@@ -235,7 +240,7 @@ export class ShopController {
     body: z.infer<typeof checkoutInputSchema> & { turnstileToken?: string },
   ) {
     if (!(await verifyTurnstile(this.env, body.turnstileToken, clientIp(req))))
-      throw ProblemException.forbidden('Bot check failed');
+      throw ProblemException.forbidden('Bot check failed').withCode('bot_check_failed');
     const key = this.idempotency.keyFrom(req);
     const cart = await this.cart(req, reply, true);
     if (!cart) throw new Error('cart');
@@ -318,6 +323,7 @@ export class ShopController {
   }
 
   @Post('orders/:number/pay')
+  @HttpCode(200)
   @RateLimit('payment', 10)
   async pay(
     @Req() req: FastifyRequest,
@@ -404,21 +410,24 @@ export class ShopController {
       .from(claims)
       .where(and(eq(claims.id, claimId), eq(claims.orderId, order.id)))
       .limit(1);
-    if (!claim) throw ProblemException.notFound('Claim not found');
+    if (!claim) throw ProblemException.notFound('Claim not found').withCode('claim_not_found');
     if (claim.photos.length >= 6)
-      throw ProblemException.unprocessable('Maximum 6 photos per claim');
-    if (!req.isMultipart()) throw ProblemException.unprocessable('Expected multipart/form-data');
+      throw ProblemException.unprocessable('Maximum 6 photos per claim').withCode(
+        'claim_photo_limit',
+      );
+    if (!req.isMultipart())
+      throw ProblemException.unprocessable('Expected multipart/form-data').withCode('invalid_file');
     const file = await req.file();
-    if (!file) throw ProblemException.unprocessable('Missing file');
+    if (!file) throw ProblemException.unprocessable('Missing file').withCode('invalid_file');
     const data = await file.toBuffer();
     let meta: Metadata;
     try {
       meta = await sharp(data, { limitInputPixels: 60_000_000 }).metadata();
     } catch {
-      throw ProblemException.unprocessable('Not an image');
+      throw ProblemException.unprocessable('Not an image').withCode('invalid_image');
     }
     if (!['jpeg', 'png', 'webp', 'heif', 'avif'].includes(meta.format))
-      throw ProblemException.unprocessable('Unsupported image');
+      throw ProblemException.unprocessable('Unsupported image').withCode('invalid_image');
     const out = await sharp(data)
       .rotate()
       .resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true })
@@ -450,7 +459,10 @@ export class ShopController {
       .from(invoices)
       .where(eq(invoices.orderId, order.id))
       .limit(1);
-    if (!inv) throw ProblemException.notFound('The invoice is issued after payment');
+    if (!inv)
+      throw ProblemException.notFound('The invoice is issued after payment').withCode(
+        'invoice_not_ready',
+      );
     const lines = await this.handle.db
       .select()
       .from(orderLines)
@@ -515,7 +527,7 @@ export class ShopController {
     body: z.infer<typeof magicLinkRequestSchema> & { turnstileToken?: string },
   ): Promise<void> {
     if (!(await verifyTurnstile(this.env, body.turnstileToken, clientIp(req))))
-      throw ProblemException.forbidden('Bot check failed');
+      throw ProblemException.forbidden('Bot check failed').withCode('bot_check_failed');
     // Same response whether the email exists or not (no account enumeration).
     await this.auth.requestLink(body.email, body.locale);
   }
@@ -566,7 +578,7 @@ export class ShopController {
     @Param('id', { schema: id }) sessionId: string,
   ): Promise<void> {
     const customer = await this.auth.customerFromSession(readCookie(this.env, req, 'sid'));
-    if (!customer) throw ProblemException.notFound('Not signed in');
+    if (!customer) throw ProblemException.notFound('Not signed in').withCode('sign_in_required');
     await this.auth.revokeSession(customer.id, sessionId);
   }
 
@@ -581,7 +593,7 @@ export class ShopController {
     body: z.infer<typeof ticketInputSchema> & { turnstileToken?: string },
   ) {
     if (!(await verifyTurnstile(this.env, body.turnstileToken, clientIp(req))))
-      throw ProblemException.forbidden('Bot check failed');
+      throw ProblemException.forbidden('Bot check failed').withCode('bot_check_failed');
     const { turnstileToken: _t, ...input } = body;
     return this.support.create(input);
   }

@@ -40,11 +40,7 @@ export class AdminMediaController {
     try {
       data = await file.toBuffer();
     } catch {
-      throw new ProblemException({
-        type: 'https://errors.3dmini.invalid/too-large',
-        title: 'Payload Too Large',
-        status: 413,
-      });
+      throw ProblemException.tooLarge('The file exceeds the upload limit');
     }
     return this.media.upload(productId, kind.data, data, staffOf(req).email);
   }

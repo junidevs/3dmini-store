@@ -72,7 +72,7 @@ export class AuthService {
       if (!link)
         throw ProblemException.unprocessable(
           'This sign-in link is invalid or has expired - request a new one',
-        );
+        ).withCode('magic_link_invalid');
       const [customer] = await tx
         .insert(customers)
         .values({ email: link.email, lastLoginAt: new Date() })

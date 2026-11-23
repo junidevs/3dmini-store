@@ -45,7 +45,8 @@ export class CatalogController {
     @Query({ schema: catalogQuerySchema }) query: z.infer<typeof catalogQuerySchema>,
   ): Promise<CategoryDto> {
     const category = await this.repo.findCategory(query.locale, { slug });
-    if (!category) throw ProblemException.notFound(`Category ${slug} not found`);
+    if (!category)
+      throw ProblemException.notFound(`Category ${slug} not found`).withCode('category_not_found');
     return category;
   }
 
@@ -80,7 +81,8 @@ export class CatalogController {
   ): Promise<ProductDetailDto> {
     const market = await this.marketsService.forRequest(request, query.country);
     const product = await this.repo.getProduct(query.locale, slug, market.currency);
-    if (!product) throw ProblemException.notFound(`Product ${slug} not found`);
+    if (!product)
+      throw ProblemException.notFound(`Product ${slug} not found`).withCode('product_not_found');
     return product;
   }
 
