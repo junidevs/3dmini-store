@@ -8,6 +8,8 @@ packages:
   - curl
   - unattended-upgrades
   - fail2ban
+  - age
+  - rclone
 
 users:
   - name: deploy
@@ -24,6 +26,11 @@ write_files:
       KbdInteractiveAuthentication no
       PermitRootLogin prohibit-password
       AllowUsers deploy root
+  # Nightly encrypted backup (ADR-0017, infra/deploy/backup.sh copied by deploy.sh).
+  - path: /etc/cron.d/3dmini-backup
+    content: |
+      CRON_TZ=Europe/Warsaw
+      30 2 * * * deploy /bin/bash /opt/3dmini/backup.sh >> /var/log/3dmini-backup.log 2>&1
 
 runcmd:
   - curl -fsSL https://get.docker.com -o /tmp/get-docker.sh

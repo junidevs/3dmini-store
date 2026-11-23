@@ -66,11 +66,11 @@ jobs:
             IdentitiesOnly yes
             ProxyCommand cloudflared access ssh --hostname %h --service-token-id \$CF_ACCESS_CLIENT_ID --service-token-secret \$CF_ACCESS_CLIENT_SECRET
           EOF
-      - name: Upload compose file
+      - name: Upload compose file and backup script
         env:
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-        run: scp infra/deploy/compose.prod.yaml vps:/opt/3dmini/
+        run: scp infra/deploy/compose.prod.yaml infra/deploy/backup.sh vps:/opt/3dmini/
       - name: Deploy (migrate, start, health check, rollback on failure)
         env:
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}

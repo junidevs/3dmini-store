@@ -53,6 +53,7 @@ services:
   worker:
     <<: *node
     image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-worker:${IMAGE_TAG:?set IMAGE_TAG}
+    env_file: [env/app.env, env/worker.env]
     depends_on:
       postgres: { condition: service_healthy }
 

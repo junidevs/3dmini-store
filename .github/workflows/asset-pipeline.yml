@@ -1,0 +1,64 @@
+# 3D asset pipeline (ADR-0012, ADR-0026): private source sculpt in R2 -> clean -> high + low LOD
+# (meshopt) -> watermark (asset id) -> budget check -> upload to the media bucket.
+# Run from GitHub (Actions -> Asset pipeline -> Run workflow). Disabled until the owner sets
+# ASSETS_ENABLED=true and the R2 secrets (docs/setup/deploy.md). Source sculpts never leave
+# the private bucket; only the optimised LODs are published.
+name: Asset pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_key:
+        description: Object key of the source GLB in the private bucket (e.g. sources/knight.glb)
+        required: true
+      asset_id:
+        description: Asset id used as watermark and output folder (e.g. product slug)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: vars.ASSETS_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    env:
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ASSETS_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_ASSETS_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      SOURCE_KEY: ${{ inputs.source_key }}
+      ASSET_ID: ${{ inputs.asset_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from packageManager)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate inputs
+        run: |
+          [[ "$SOURCE_KEY" =~ ^[A-Za-z0-9/_.-]{3,200}\.glb$ ]] || { echo "invalid source_key"; exit 1; }
+          [[ "$ASSET_ID" =~ ^[a-z0-9-]{2,80}$ ]] || { echo "invalid asset_id"; exit 1; }
+      - name: Install rclone
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+      - name: Download the source (private bucket)
+        run: rclone copyto "r2:${{ secrets.R2_BUCKET_PRIVATE }}/${SOURCE_KEY}" source.glb
+      - name: Optimise, watermark, check budgets
+        run: node scripts/asset-pipeline.mjs source.glb out --asset-id "$ASSET_ID"
+      - name: Publish LODs to the media bucket
+        run: |
+          rclone copyto out/high.glb "r2:${{ secrets.R2_BUCKET_MEDIA }}/models/${ASSET_ID}/high.glb"
+          rclone copyto out/low.glb "r2:${{ secrets.R2_BUCKET_MEDIA }}/models/${ASSET_ID}/low.glb"
+          rclone copyto out/report.json "r2:${{ secrets.R2_BUCKET_MEDIA }}/models/${ASSET_ID}/report.json"
+      - name: Summary
+        run: cat out/report.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the source copy
+        if: always()
+        run: rm -f source.glb
