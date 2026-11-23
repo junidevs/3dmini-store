@@ -2,17 +2,17 @@
 
 ## 1. First push (CI starts automatically)
 
-1. Create the GitHub organization (Team plan) and an **empty private** repository `3dmini`
+1. Create the GitHub organization `3dmini-store` (Team plan) and an **empty private** repository `3dmini-store`
    (no README, no licence - the history already exists locally).
 2. Push:
    ```bash
-   git remote add origin git@github.com:<org>/3dmini.git
+   git remote add origin git@github.com:3dmini-store/3dmini-store.git
    git push -u origin main
    ```
 3. These workflows run on the push with no secrets at all:
    - **CI** - Verify (format, lint, typecheck, unit + integration tests, build, OpenAPI
      freshness), Docker stack smoke test (`docker compose up --build` + `scripts/smoke.sh`),
-     Publish images to `ghcr.io/<org>/3dmini-{migrate,api,worker,web,admin}` (main only).
+     Publish images to `ghcr.io/3dmini-store/3dmini-{migrate,api,worker,web,admin}` (main only).
    - **Security** - gitleaks, osv-scanner, Semgrep (also weekly on Monday).
    - **Release** - release-please opens a release PR with the next version and CHANGELOG.md.
    - **Terraform** - fmt + validate of all three stacks (when `infra/terraform` changes).
@@ -38,7 +38,7 @@ terraform init -backend-config=../backend.hcl -backend-config="key=<stack>.tfsta
 terraform plan && terraform apply
 ```
 
-Order: `github` (import the repo first: `terraform import github_repository.repo 3dmini`),
+Order: `github` (import the repo first: `terraform import github_repository.repo 3dmini-store`),
 `hetzner` (verify server type price/stock first, ADR-0004), `cloudflare` (set the registrar
 name servers to output `zone_name_servers`). Variables per stack are in `variables.tf`; keep
 them in a git-ignored `terraform.auto.tfvars`.

@@ -4,6 +4,10 @@ Panel działa pod adresem `admin.<domena>` (lokalnie: http://localhost:3001). Do
 Cloudflare Access - logujesz się adresem e-mail z listy pracowników. Na etapie Fazy 2 panel
 **tylko wyświetla dane**; dodawanie i edycja pojawią się w kolejnych etapach (S1, S10).
 
+Na razie pracujemy lokalnie na danych testowych: panel działa bez logowania jako konto
+`seed@admin` (widoczne na dole menu bocznego). Ikona obok nazwy panelu przełącza motyw:
+systemowy -> jasny -> ciemny (wybór jest zapamiętany w przeglądarce).
+
 ## Pulpit
 
 - **Produkty, Kategorie** - liczba pozycji w katalogu.

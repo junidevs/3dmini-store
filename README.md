@@ -1,4 +1,4 @@
-# 3dmini
+# 3dmini-store
 
 Shop platform for 3D-printed resin miniatures: Next.js storefront and admin, NestJS API and
 worker, PostgreSQL, all in one Docker Compose stack.

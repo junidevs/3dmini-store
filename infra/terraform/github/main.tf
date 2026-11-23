@@ -1,6 +1,6 @@
 # GitHub repository settings as code (MASTER_PROMPT <infrastructure_and_cost>, ADR-0001 #7).
 # The repository is created by the owner first (to push the code); import it before the first
-# apply:  terraform import github_repository.repo 3dmini   (see docs/setup/deploy.md)
+# apply:  terraform import github_repository.repo 3dmini-store   (see docs/setup/deploy.md)
 
 terraform {
   required_version = ">= 1.15.0"

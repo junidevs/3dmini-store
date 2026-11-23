@@ -1,12 +1,13 @@
 variable "github_owner" {
-  description = "GitHub organization that owns the repository ([TBD] - ADR-0001 #7)."
+  description = "GitHub organization that owns the repository (3dmini-store - ADR-0024)."
+  default     = "3dmini-store"
   type        = string
 }
 
 variable "repository_name" {
   description = "Repository name (codename)."
   type        = string
-  default     = "3dmini"
+  default     = "3dmini-store"
 }
 
 variable "required_approvals" {
