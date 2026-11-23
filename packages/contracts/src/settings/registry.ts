@@ -151,6 +151,13 @@ export const settingsRegistry = {
     ownerRole: 'ops',
     public: false,
   }),
+  'finance.accountant_email': define({
+    schema: z.union([z.email(), z.literal('')]),
+    default: '',
+    description: 'Monthly accountant pack recipient (sent on the 1st). Empty = not sent.',
+    ownerRole: 'owner',
+    public: false,
+  }),
   'maintenance.message': define({
     schema: localized,
     default: { pl: '', en: '' },

@@ -6,6 +6,7 @@ import { BossService } from './boss.service.js';
 import { ConsumersService } from './consumers.service.js';
 import { DB, LOGGER, WORKER_ENV, type WorkerEnv } from './env.js';
 import { OutboxRelayService } from './outbox-relay.service.js';
+import { NotificationsService } from './notifications.service.js';
 import { SchedulesService } from './schedules.service.js';
 
 @Module({})
@@ -36,6 +37,7 @@ export class WorkerModule implements OnApplicationShutdown {
         OutboxRelayService,
         ConsumersService,
         SchedulesService,
+        NotificationsService,
       ],
     };
   }

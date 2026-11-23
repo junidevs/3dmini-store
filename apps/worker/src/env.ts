@@ -11,6 +11,10 @@ const schema = z.object({
   OUTBOX_BATCH_SIZE: z.coerce.number().int().min(1).max(500).default(100),
   OUTBOX_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(50).default(10),
   HEARTBEAT_FILE: z.string().default('/tmp/worker-alive'),
+  /** EmailPort SMTP (Mailpit locally: smtp://mailpit:1025; production: Brevo SMTP relay). */
+  SMTP_URL: z.string().default('smtp://localhost:51025'),
+  MAIL_FROM: z.string().default('3dmini-store <sklep@3dmini.local>'),
+  APP_URL: z.string().default('http://localhost:3000'),
 });
 
 export type WorkerEnv = z.infer<typeof schema>;

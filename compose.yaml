@@ -62,6 +62,8 @@ services:
     image: 3dmini/worker:local
     environment:
       <<: *node-env
+      SMTP_URL: smtp://mailpit:1025
+      APP_URL: http://localhost:${WEB_PORT:-3000}
     depends_on:
       migrate: { condition: service_completed_successfully }
     restart: unless-stopped

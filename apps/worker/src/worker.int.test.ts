@@ -1,4 +1,18 @@
-import { createDb, inboxEvents, outboxEvents, runMigrations, type DbHandle } from '@3dmini/db';
+import {
+  createDb,
+  inboxEvents,
+  inventoryLevels,
+  orderLines,
+  orders,
+  outboxEvents,
+  payments,
+  runMigrations,
+  seedDemo,
+  stockReservations,
+  variants,
+  type DbHandle,
+} from '@3dmini/db';
+import { SchedulesService } from './schedules.service.js';
 import type { INestApplicationContext } from '@nestjs/common';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { eq } from 'drizzle-orm';
@@ -67,5 +81,71 @@ describe('outbox relay + consumers', () => {
     await worker.get(OutboxRelayService).relayOnce();
     const [row] = await handle.db.select().from(outboxEvents).where(eq(outboxEvents.id, event!.id));
     expect(row!.status).toBe('dead');
+  });
+});
+
+describe('reservation sweeper (ADR-0010 safety net)', () => {
+  it('releases expired reservations and cancels the unpaid order', async () => {
+    await seedDemo(handle.db);
+    const [v] = await handle.db.select().from(variants).limit(1);
+    await handle.db
+      .update(inventoryLevels)
+      .set({ onHand: 5, reserved: 2 })
+      .where(eq(inventoryLevels.variantId, v!.id));
+    const [o] = await handle.db
+      .insert(orders)
+      .values({
+        number: '3DM-TEST-1',
+        email: 'a@b.pl',
+        countryCode: 'PL',
+        currency: 'PLN',
+        taxRegime: 'vat_active',
+        subtotalMinor: 100,
+        totalMinor: 100,
+        shippingMethod: 'inpost_locker',
+        shippingAddress: {},
+        paymentMethod: 'card',
+        lookupTokenHash: 'x',
+        consents: {},
+      })
+      .returning();
+    await handle.db.insert(orderLines).values({
+      orderId: o!.id,
+      variantId: v!.id,
+      productId: v!.productId,
+      sku: v!.sku,
+      name: 'x',
+      scaleMm: 32,
+      finish: 'unpainted',
+      availability: 'in_stock',
+      quantity: 2,
+      unitPriceMinor: 50,
+      totalMinor: 100,
+      vatRateBp: 2300,
+      vatMinor: 19,
+      status: 'pending_payment',
+    });
+    await handle.db.insert(payments).values({
+      orderId: o!.id,
+      provider: 'simulator',
+      method: 'card',
+      amountMinor: 100,
+      currency: 'PLN',
+    });
+    await handle.db.insert(stockReservations).values({
+      orderId: o!.id,
+      variantId: v!.id,
+      quantity: 2,
+      expiresAt: new Date(Date.now() - 60_000),
+    });
+    expect(await worker.get(SchedulesService).sweepReservations()).toBe(1);
+    const [lvl] = await handle.db
+      .select()
+      .from(inventoryLevels)
+      .where(eq(inventoryLevels.variantId, v!.id));
+    const [after] = await handle.db.select().from(orders).where(eq(orders.id, o!.id));
+    expect(lvl).toMatchObject({ onHand: 5, reserved: 0 });
+    expect(after!.status).toBe('cancelled');
+    expect(await worker.get(SchedulesService).sweepReservations()).toBe(0);
   });
 });
