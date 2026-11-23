@@ -60,3 +60,40 @@ automatic rollback to the previous tag on failure (`infra/deploy/deploy.sh`).
 
 Production refuses to boot while required env values are missing or `[XXXXX]`, and the admin
 API refuses `ADMIN_AUTH_MODE=dev` when `APP_ENV=production`.
+
+## 5. Payments, invoices, analytics (switch on with credentials)
+
+- Stripe: `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` in `env/api.env`, the secret key also in
+  `env/worker.env` (refunds). Webhook endpoint `https://<apex>/api/webhooks/stripe` with the
+  events listed in `docs/runbooks/webhook-replay.md`. Enable card, BLIK, Przelewy24, Apple Pay,
+  Google Pay, Link and PayPal in the Stripe Dashboard (payment method settings) and verify the
+  Apple Pay domain. Test first with `sk_test_` keys and `stripe listen` locally.
+- Fakturownia: `FAKTUROWNIA_DOMAIN` + `FAKTUROWNIA_API_TOKEN` in `env/worker.env`; enable the
+  KSeF integration in Fakturownia. Check one test invoice before going live (ADR-0026).
+- Analytics: `GA4_MEASUREMENT_ID`, `POSTHOG_KEY`, `POSTHOG_HOST` in `env/web.env` (loaded only
+  after cookie consent). `SITE_INDEXABLE=true` only when demo content is gone.
+- IndexNow: the same random `INDEXNOW_KEY` in `env/web.env` and `env/worker.env`.
+
+## 6. Backups and restore drill
+
+1. Create an age key pair on your laptop: `age-keygen -o backup-key.txt`. Store the private key
+   in the password manager and as the GitHub secret `AGE_SECRET_KEY`; put the public key
+   (`age1...`) into `/opt/3dmini/env/backup.env` (`AGE_RECIPIENT`).
+2. On the VPS as `deploy`: `rclone config` with write-only R2 (and B2) credentials, names as in
+   `infra/deploy/env/backup.env.example`. Cron from cloud-init runs `backup.sh` at 02:30.
+3. Run once by hand: `bash /opt/3dmini/backup.sh`, then the workflow "Restore drill" (secrets
+   `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` - read-only token, `R2_ENDPOINT`, `R2_BUCKET`;
+   variable `BACKUPS_ENABLED=true`). It must be green before the first real order.
+
+## 7. 3D asset pipeline
+
+Workflow "Asset pipeline" (manual): upload the source GLB to the private bucket, run the workflow
+with `source_key` and `asset_id`; it publishes `models/<asset_id>/high.glb` and `low.glb` to the
+media bucket after the budget check. Secrets `R2_ASSETS_ACCESS_KEY_ID`,
+`R2_ASSETS_SECRET_ACCESS_KEY`, `R2_BUCKET_PRIVATE`, `R2_BUCKET_MEDIA`; variable
+`ASSETS_ENABLED=true`.
+
+## 8. Before launch
+
+Work through `docs/security/pentest-checklist.md`, `docs/security/cost-attack-drill.md` and
+`docs/compliance.md` on staging; run `k6 run load/k6-drop.js` against staging.

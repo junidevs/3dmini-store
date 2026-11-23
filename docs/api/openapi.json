@@ -1313,6 +1313,12 @@
               "isPlaceholder"
             ],
             "additionalProperties": false
+          },
+          "dropAt": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1332,7 +1338,8 @@
           "craftSpecs",
           "media",
           "variants",
-          "category"
+          "category",
+          "dropAt"
         ],
         "additionalProperties": false
       },

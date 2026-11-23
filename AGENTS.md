@@ -37,6 +37,9 @@ If any of these files is missing, stop and tell the owner instead of guessing.
 | Whole stack in Docker (db, migrations + seed, api, worker, web, admin, mailpit) | `docker compose up --build` |
 | Smoke test of the running stack | `bash scripts/smoke.sh` |
 | End-to-end purchase flow (running stack) | `node scripts/e2e-flow.mjs` |
+| Browser E2E + axe (running stack) | `pnpm test:e2e --project=chromium` |
+| Cost-attack drill / restore drill | `node scripts/cost-drill.mjs` / `bash scripts/restore-drill.sh` |
+| Drop load test (staging) | `k6 run load/k6-drop.js` |
 | Install | `corepack enable && pnpm install` |
 | Lint + typecheck + unit tests | `pnpm verify:quick` |
 | Integration tests (needs Docker) | `pnpm test:integration` |
@@ -69,8 +72,11 @@ Request path: browser -> Cloudflare -> Tunnel -> Next.js -> `/api/*` -> api (pri
 
 ## Pointers
 
-- Decisions: `docs/adr/` (0001-0025). Data model: `docs/architecture/erd.md`.
-- Threat model: `docs/security/threat-model.md`. Events: `docs/events/catalog.md`.
+- Decisions: `docs/adr/` (0001-0026). Data model: `docs/architecture/erd.md`.
+- Threat model: `docs/security/threat-model.md`; pentest checklist, cost drill: `docs/security/`.
+- Compliance register: `docs/compliance.md`. Runbooks: `docs/runbooks/`.
+- Agent skills: `.agents/skills/` (linked to `.claude/skills`, `.cursor/skills`); subagents and
+  commands in `.claude/`. Events: `docs/events/catalog.md`.
 - Local setup: `docs/setup/local-dev.md`. Accounts: `docs/setup/accounts.md`.
 - Deploy and first push: `docs/setup/deploy.md`.
 - Nested guides: `apps/*/AGENTS.md`, `packages/db/AGENTS.md`.

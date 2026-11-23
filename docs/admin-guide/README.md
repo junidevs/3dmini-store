@@ -11,8 +11,16 @@ Każda zmiana zapisana w panelu trafia do **Dziennika audytu** (kto, co, kiedy, 
 
 ## Pulpit
 
-Liczby katalogu i magazynu oraz lista startowa: ile treści demonstracyjnych (placeholderów)
-jest jeszcze w sklepie. Sklep produkcyjny nie opublikuje treści oznaczonych jako demo.
+Zamówienia dziś, opłacone i sprzedaż z ostatnich 7 dni, liczba otwartych zadań oraz lista „Do
+zrobienia” (pozycje do produkcji, gotowe do wysyłki, zgłoszenia, zwroty, reklamacje, klienci
+czekający na produkt). Niżej katalog, niski stan i lista startowa (ile treści demonstracyjnych
+zostało). Sklep produkcyjny nie opublikuje treści oznaczonych jako demo.
+
+## Zadania
+
+Sprawy, które wymagają decyzji człowieka. Powstają same: niezgodność w raporcie wypłat, spór
+płatności (chargeback - z terminem na dowody), brak rejestracji EPR dla kraju wysyłki, kończąca
+się żywica, korekta faktury do wystawienia w Fakturowni. Po załatwieniu kliknij „Załatwione”.
 
 ## Sprzedaż
 
@@ -23,18 +31,27 @@ Lista z wyszukiwaniem po numerze lub e-mailu i filtrem statusu. Po kliknięciu n
 - **Pozycje** - każda pozycja ma własny status. Lista „Zmień status” pokazuje tylko dozwolone
   przejścia (np. Opłacone -> W druku -> Kontrola jakości -> Pakowanie -> Gotowe do wysyłki).
   Historia zmian jest pod każdą pozycją.
-- **Wysyłka** - „Utwórz etykietę” (lokalnie symulator Furgonetki). Podaj wagę i materiały
-  opakowania w formacie `paper:120, plastic:8` - z tego powstaje raport BDO/EPR. Potem
-  „Nadaj” i „Doręczono”. Klient dostaje e-mail przy nadaniu i doręczeniu.
+- **Wysyłka** - zaznacz użyte opakowania z katalogu i ilości, wpisz wagę paczki, „Spakuj i
+  utwórz etykietę” (lokalnie symulator Furgonetki). Waga materiałów trafia do raportu BDO/EPR,
+  a paczka jest ubezpieczona na wartość zamówienia. Dodaj zdjęcia z pakowania (do 6, aparat
+  telefonu) - to dowód przy reklamacjach. Potem „Nadaj” i „Doręczono”. Klient dostaje e-mail
+  przy nadaniu i doręczeniu.
 - **Płatności i zwroty** - historia płatności; „Zwróć środki” (tylko właściciel) z kwotą
   i powodem. Nie można zwrócić więcej niż zapłacono.
 - **Anuluj zamówienie** - zwalnia rezerwacje; opłacone kwoty trzeba zwrócić osobno.
 
 ### Produkcja
 
-Tablica pozycji w realizacji: Do druku, W druku, QC i malowanie, Pakowanie. Najstarsze
-zamówienia są na górze. Przyciski przesuwają pozycję do następnego etapu. Czerwony termin
-oznacza, że do końca okna dostawy zostały mniej niż 2 dni.
+- **Pozycje zamówień** - tablica: Do druku, W druku, QC i malowanie, Pakowanie. Najstarsze
+  zamówienia na górze; czerwony termin = mniej niż 2 dni do końca okna dostawy.
+- **Kolejka druku** - zaznacz pozycje na jedną płytę, wybierz drukarkę, żywicę i zużycie (ml),
+  „Utwórz zlecenie”. Potem: Start druku -> Umyte -> Utwardzone -> Kontrola OK. Start przenosi
+  opłacone pozycje do „W druku”. Nieudany wydruk wymaga przyczyny i wraca do kolejki. Żywica
+  ubywa automatycznie; gdy spadnie poniżej progu, powstaje zadanie.
+- **Lista kompletacji** - wszystko w pakowaniu, zsumowane po SKU, do wydruku.
+- **Drukarki i żywice** - katalog sprzętu i materiałów (cena za litr, stan, próg alarmu).
+
+Przy zamówieniu: **List pakowy** (bez cen, z numerami egzemplarzy) do włożenia do paczki.
 
 ### Zwroty i reklamacje
 
@@ -49,13 +66,22 @@ oznacza, że do końca okna dostawy zostały mniej niż 2 dni.
 ### Zgłoszenia
 
 Wiadomości z formularza kontaktowego, posortowane wg terminu SLA (1 dzień roboczy). W
-zgłoszeniu widać historię zamówień klienta. Odpowiedź wysyłana jest e-mailem; po wysłaniu
-wybierz status (Czeka na klienta / Otwarte / Zamknięte).
+zgłoszeniu widać historię zamówień klienta. Nad polem odpowiedzi są **gotowe odpowiedzi** -
+kliknięcie wstawia szablon, który możesz poprawić (zarządzanie: Zgłoszenia -> Gotowe odpowiedzi).
+Odpowiedź wysyłana jest e-mailem; po wysłaniu wybierz status (Czeka na klienta / Otwarte /
+Zamknięte). Klient najpierw przechodzi przez kreator pomocy na stronie zamówienia (śledzenie,
+anulowanie, zwrot, reklamacja, faktura), więc zgłoszeń jest mniej.
 
 ### Klienci
 
 Kupujący zgrupowani po e-mailu (goście i konta), liczba i wartość zamówień, zgoda
 marketingowa. Kliknięcie e-maila pokazuje zamówienia tej osoby.
+
+### Powiadomienia
+
+Klienci zapisani na powrót produktu lub na listę oczekujących dropu. E-maile wychodzą
+automatycznie co 5 minut, gdy produkt jest dostępny. Przy dropie możesz kliknąć „Wyślij teraz”
+w chwili startu sprzedaży.
 
 ### Kupony
 
@@ -66,10 +92,20 @@ Rabat zawsze liczy serwer.
 ## Katalog
 
 - **Produkty** - pełna edycja: treści PL/EN, warianty (skala, wykończenie, SKU), ceny,
-  stany, media (zdjęcia, model 3D GLB z podglądem), harmonogram publikacji.
+  stany, media (zdjęcia, model 3D GLB z podglądem), harmonogram publikacji. Drop to produkt
+  „limitowany” z datą publikacji w przyszłości: sklep pokazuje odliczanie i listę oczekujących
+  do 30 dni wcześniej.
+- **Import / eksport CSV** (Produkty -> Import / eksport CSV) - pobierz katalog, popraw w
+  arkuszu, wyślij plik w trybie „Tylko sprawdź” (raport błędów per wiersz), potem „Zapisz
+  zmiany”. Ceny zapisują historię (Omnibus), zmiany stanu - ruch magazynowy „korekta”.
 - **Kategorie i motywy** - nazwy, kolejność i motyw kolorystyczny z kontrolą kontrastu.
 - **Strony** - kreator stron z bloków (strona główna, kategorie, FAQ, strony prawne).
 - **Magazyn** - stany wszystkich wariantów, zmiany z kodem przyczyny, filtr niskiego stanu.
+- **Opakowania i EPR** - katalog opakowań (materiał, waga, dostawca, nr deklaracji zgodności)
+  i rejestracje EPR per kraj (BDO w Polsce, LUCID w Niemczech). Czerwony pasek = wysyłki do
+  kraju bez ważnej rejestracji.
+- **Harmonogram** - co zmieni się samo: publikacje i dropy, okna kategorii i kuponów, zadania w
+  tle z czasem ostatniego uruchomienia.
 
 ## Finanse
 
@@ -80,6 +116,15 @@ Rabat zawsze liczy serwer.
   VAT wg stawki, sprzedaż wg kraju, zwroty, opakowania (BDO/EPR). Przyciski pobierają pliki
   CSV dla księgowej. Paczka jest też wysyłana automatycznie 1. dnia miesiąca na adres z
   ustawienia `finance.accountant_email`.
+
+- **Uzgadnianie** (tylko właściciel) - import raportu wypłaty (Stripe lub pobrania od
+  przewoźnika; kolumny `order_number,type,gross,fee`). Każdy wiersz jest porównany z
+  zamówieniem, różnice trafiają do Zadań.
+- **Koszty usług** (tylko właściciel) - miesięczne koszty serwera, Cloudflare, poczty itd.
+  względem limitu z ustawienia `finance.monthly_budget_cap` (alarm 50/80/100%) oraz wewnętrzna
+  wycena magazynu (ilość × koszt jednostkowy). Raport kosztów co poniedziałek e-mailem.
+- Do każdego zwrotu środków worker wystawia **korektę faktury** (lokalnie numeracja KOR/...;
+  z Fakturownią - zadanie do wystawienia korekty w Fakturowni).
 
 ## Platforma
 
@@ -98,4 +143,13 @@ Rabat zawsze liczy serwer.
    symulatorze płatności.
 2. Panel: zamówienie pojawi się w **Zamówieniach** i **Produkcji**.
 3. E-maile do klientów: Mailpit http://localhost:58025.
-4. Automatyczny test całego procesu: `node scripts/e2e-flow.mjs`.
+4. Automatyczny test całego procesu: `node scripts/e2e-flow.mjs` (67 kroków: zakup, produkcja,
+   wysyłka, odstąpienie, zwrot, konto, lista życzeń, adresy, RODO, druk, uzgadnianie, CSV).
+5. Test w przeglądarce z kontrolą dostępności: `pnpm test:e2e --project=chromium`.
+
+## Konto klienta (co widzi kupujący)
+
+Logowanie linkiem z e-maila albo kluczem dostępu (odcisk palca / Face ID). W koncie: zamówienia,
+lista życzeń, adresy i dane do faktury, klucze dostępu, zalogowane urządzenia, zgoda
+marketingowa, pobranie danych (RODO) i usunięcie konta. Przy logowaniu z nowego urządzenia
+klient dostaje e-mail z ostrzeżeniem.

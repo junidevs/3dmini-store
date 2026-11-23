@@ -23,7 +23,10 @@ The `migrate` service applies migrations and seeds a demo store (4 categories, 1
 placeholder images, PL/EN lorem ipsum) before the apps start. No external accounts or keys are
 needed locally. Ports can be changed in a `.env` file (see `.env.example`).
 
-Check everything works: `bash scripts/smoke.sh`, then a full purchase: `node scripts/e2e-flow.mjs`. Reset the database: `docker compose down -v`.
+Check everything works: `bash scripts/smoke.sh`, then a full purchase: `node scripts/e2e-flow.mjs`
+(67 steps), browser tests with accessibility checks: `pnpm test:e2e --project=chromium` (first
+`pnpm exec playwright install chromium`), rate-limit drill: `node scripts/cost-drill.mjs`,
+backup restore drill: `bash scripts/restore-drill.sh`. Reset the database: `docker compose down -v`.
 
 ## Development
 
