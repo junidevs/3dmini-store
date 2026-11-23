@@ -52,10 +52,11 @@ export const api = {
     get(`/categories/${encodeURIComponent(slug)}?locale=${locale}`, categoryDtoSchema),
   products: (
     locale: string,
-    opts: { category?: string; limit?: number } = {},
+    opts: { category?: string; limit?: number; sort?: 'position' | 'newest' } = {},
   ): Promise<{ items: ProductListItemDto[]; total: number; currency: string }> => {
     const q = new URLSearchParams({ locale, limit: String(opts.limit ?? 24) });
     if (opts.category) q.set('category', opts.category);
+    if (opts.sort) q.set('sort', opts.sort);
     return get(`/products?${q.toString()}`, productList);
   },
   product: (locale: string, slug: string): Promise<ProductDetailDto> =>

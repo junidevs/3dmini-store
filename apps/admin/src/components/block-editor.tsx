@@ -225,6 +225,18 @@ export function BlockEditor({
                   }}
                 />
               </F>
+              <F label="Kolejność">
+                <select
+                  className={input}
+                  value={(b.query as { sort?: string }).sort ?? 'position'}
+                  onChange={(e) => {
+                    update(i, { query: { ...(b.query as object), sort: e.target.value } });
+                  }}
+                >
+                  <option value="position">Ręczna (pozycja)</option>
+                  <option value="newest">Najnowsze najpierw</option>
+                </select>
+              </F>
             </div>
           ) : null}
 

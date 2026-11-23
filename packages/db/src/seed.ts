@@ -604,7 +604,7 @@ async function seedPages(tx: Tx): Promise<void> {
         body: LOREM_PL,
         cta: { label: 'Zobacz kolekcję', href: '/kategoria/sredniowiecze' },
       },
-      { type: 'product-grid', title: 'Nowości', query: { limit: 8, sort: 'position' } },
+      { type: 'product-grid', title: 'Nowości', query: { limit: 8, sort: 'newest' } },
       {
         type: 'countdown',
         title: 'Kapitan Otchłani - limitowany drop kończy się za',
@@ -631,7 +631,7 @@ async function seedPages(tx: Tx): Promise<void> {
         body: LOREM_EN,
         cta: { label: 'Browse the collection', href: '/en/category/medieval' },
       },
-      { type: 'product-grid', title: 'New arrivals', query: { limit: 8, sort: 'position' } },
+      { type: 'product-grid', title: 'New arrivals', query: { limit: 8, sort: 'newest' } },
       { type: 'countdown', title: 'Captain of the Abyss - limited drop ends in', endsAt: dropEnds },
       { type: 'story', title: 'How our miniatures are made', paragraphs: [LOREM_EN, LOREM_EN] },
       {

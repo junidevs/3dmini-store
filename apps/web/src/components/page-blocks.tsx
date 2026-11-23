@@ -45,6 +45,7 @@ export async function PageBlocks({ blocks, locale }: { blocks: Block[]; locale: 
           const { items } = await api.products(locale, {
             category: block.query.categorySlug,
             limit: block.query.limit,
+            sort: block.query.sort,
           });
           return <ProductGrid products={items} locale={locale} />;
         },

@@ -24,7 +24,7 @@ import {
   variants,
 } from '@3dmini/db';
 import { Inject, Injectable } from '@nestjs/common';
-import { type SQL, and, asc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { type SQL, and, asc, desc, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { DB } from '../../database/database.module.js';
 
@@ -134,6 +134,7 @@ export class CatalogRepository {
     categoryKey?: string | undefined;
     limit: number;
     offset: number;
+    sort?: 'position' | 'newest';
   }): Promise<{ items: ProductListItemDto[]; total: number }> {
     const where = and(
       isPublished(products),
@@ -163,7 +164,11 @@ export class CatalogRepository {
       .where(where);
     const [rows, totalRows] = await Promise.all([
       base
-        .orderBy(asc(categories.position), asc(products.position))
+        .orderBy(
+          ...(opts.sort === 'newest'
+            ? [desc(products.createdAt), asc(products.id)]
+            : [asc(categories.position), asc(products.position)]),
+        )
         .limit(opts.limit)
         .offset(opts.offset),
       this.db

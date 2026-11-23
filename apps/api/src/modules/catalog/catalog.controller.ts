@@ -67,6 +67,7 @@ export class CatalogController {
       categoryKey: query.category,
       limit: query.limit,
       offset: query.offset,
+      sort: query.sort,
     });
     return { ...result, limit: query.limit, offset: query.offset, currency: market.currency };
   }
