@@ -1,7 +1,15 @@
 'use client';
 
 import {
+  Banknote,
   Boxes,
+  Calculator,
+  Factory,
+  LifeBuoy,
+  ReceiptText,
+  TicketPercent,
+  Undo2,
+  Users,
   ClipboardList,
   FileText,
   Flag,
@@ -24,12 +32,30 @@ interface NavItem {
 export const NAV: { group: string; items: NavItem[] }[] = [
   { group: '', items: [{ href: '/', label: 'Pulpit', icon: LayoutDashboard }] },
   {
+    group: 'Sprzedaż',
+    items: [
+      { href: '/orders', label: 'Zamówienia', icon: ReceiptText },
+      { href: '/production', label: 'Produkcja', icon: Factory },
+      { href: '/returns', label: 'Zwroty i reklamacje', icon: Undo2 },
+      { href: '/tickets', label: 'Zgłoszenia', icon: LifeBuoy },
+      { href: '/customers', label: 'Klienci', icon: Users },
+      { href: '/coupons', label: 'Kupony', icon: TicketPercent },
+    ],
+  },
+  {
     group: 'Katalog',
     items: [
       { href: '/products', label: 'Produkty', icon: Package },
       { href: '/categories', label: 'Kategorie i motywy', icon: Shapes },
       { href: '/pages', label: 'Strony', icon: FileText },
       { href: '/stock', label: 'Magazyn', icon: Boxes },
+    ],
+  },
+  {
+    group: 'Finanse',
+    items: [
+      { href: '/costs', label: 'Koszty i marże', icon: Calculator },
+      { href: '/finance', label: 'Raporty i VAT', icon: Banknote },
     ],
   },
   {
