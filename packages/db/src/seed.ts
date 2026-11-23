@@ -54,8 +54,12 @@ const EU_EUR_COUNTRIES = [
 ] as const;
 
 const FLAGS: { key: string; enabled: boolean; description: string }[] = [
-  { key: 'checkout.enabled', enabled: false, description: 'Kill switch: checkout (built in S6).' },
-  { key: 'payments.cod.enabled', enabled: false, description: 'Kill switch: cash on delivery.' },
+  {
+    key: 'checkout.enabled',
+    enabled: true,
+    description: 'Kill switch: checkout (all new orders).',
+  },
+  { key: 'payments.cod.enabled', enabled: true, description: 'Kill switch: cash on delivery.' },
   { key: 'viewer3d.enabled', enabled: true, description: 'Kill switch: 3D viewer (S2).' },
   {
     key: 'maintenance.mode',
@@ -554,6 +558,79 @@ async function seedPages(tx: Tx): Promise<void> {
       },
     ],
     en: [{ type: 'story', title: 'Terms - DRAFT, not legal text', paragraphs: [LOREM_EN] }],
+  });
+  const legal: [string, string, string][] = [
+    ['privacy', 'Polityka prywatności - DRAFT', 'Privacy policy - DRAFT'],
+    ['withdrawal', 'Prawo odstąpienia od umowy - DRAFT', 'Right of withdrawal - DRAFT'],
+    ['shipping', 'Dostawa i płatności - DRAFT', 'Shipping and payments - DRAFT'],
+    ['imprint', 'Dane sprzedawcy - [XXXXX]', 'Seller details - [XXXXX]'],
+  ];
+  for (const [slug, pl, en] of legal) {
+    await createPage(tx, `legal:${slug}`, {
+      pl: [{ type: 'story', title: pl, paragraphs: [LOREM_PL, LOREM_PL] }],
+      en: [{ type: 'story', title: en, paragraphs: [LOREM_EN, LOREM_EN] }],
+    });
+  }
+  await createPage(tx, 'help:faq', {
+    pl: [
+      {
+        type: 'faq',
+        title: 'Najczęstsze pytania',
+        items: [
+          {
+            q: 'Ile trwa realizacja?',
+            a:
+              'Produkty z magazynu wysyłamy w 1-2 dni robocze, malowane i drukowane na zamówienie zgodnie z terminem podanym w kasie. ' +
+              LOREM_PL,
+          },
+          {
+            q: 'Jak odstąpić od umowy?',
+            a:
+              'Otwórz zamówienie i kliknij "Odstąp od umowy tutaj". Masz 14 dni od dostawy. ' +
+              LOREM_PL,
+          },
+          {
+            q: 'Figurka przyszła uszkodzona - co robić?',
+            a:
+              'W zamówieniu wybierz "Zgłoś uszkodzenie", wygeneruj kod i dołącz zdjęcia. ' +
+              LOREM_PL,
+          },
+          {
+            q: 'Czy figurki są zabawkami?',
+            a: 'Nie. To modele kolekcjonerskie dla osób 14+, zawierają małe elementy. ' + LOREM_PL,
+          },
+        ],
+      },
+    ],
+    en: [
+      {
+        type: 'faq',
+        title: 'Frequently asked questions',
+        items: [
+          {
+            q: 'How long does fulfilment take?',
+            a:
+              'In-stock items ship in 1-2 business days; painted and made-to-order items follow the date shown at checkout. ' +
+              LOREM_EN,
+          },
+          {
+            q: 'How do I withdraw from the contract?',
+            a:
+              'Open the order and click "Withdraw from the contract here". You have 14 days from delivery. ' +
+              LOREM_EN,
+          },
+          {
+            q: 'My miniature arrived damaged - what now?',
+            a:
+              'In the order choose "Report damage", generate a code and attach photos. ' + LOREM_EN,
+          },
+          {
+            q: 'Are the miniatures toys?',
+            a: 'No. They are collector models for ages 14+, with small parts. ' + LOREM_EN,
+          },
+        ],
+      },
+    ],
   });
 }
 
