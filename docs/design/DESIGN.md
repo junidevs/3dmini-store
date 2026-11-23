@@ -42,7 +42,7 @@ UI); category themes are validated the same way in admin.
 ## Typography (free OFL fonts, self-hosted, latin-ext for Polish)
 | Role | Font | Notes |
 | --- | --- | --- |
-| Display (headlines, hero) | **Fraunces** (variable, OFL) | Editorial serif with optical sizes; `opsz` high for hero. In Direction B: **Big Shoulders Display** (OFL), uppercase condensed, echoing the Ecstasy/Gamehaven headlines |
+| Display (headlines, hero) | **Fraunces** (variable, OFL) | Editorial serif with optical sizes; `opsz` high for hero. In Direction B: **Big Shoulders** (OFL; formerly "Big Shoulders Display"), uppercase condensed, echoing the Ecstasy/Gamehaven headlines |
 | UI + prices | **Manrope** (variable, OFL) | Geometric sans, clear numerals |
 | Data (dimensions, scale, SKU) | **JetBrains Mono** (OFL) | `font-variant-numeric: tabular-nums` |
 

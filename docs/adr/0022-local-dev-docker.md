@@ -11,13 +11,13 @@ The owner requires one command that starts the whole stack with seed data.
 
 | Service | Purpose | Host port |
 | --- | --- | --- |
-| `postgres` | PostgreSQL 17 | 5432 |
+| `postgres` | PostgreSQL 17 | 55432 |
 | `migrate` | one-shot: Drizzle migrations + idempotent demo seed | - |
 | `api` | NestJS API `/v1` | 4000 |
 | `worker` | pg-boss consumers, outbox relay, schedules | - |
 | `web` | storefront, Next.js (rewrites `/api/*` to the api) | 3000 |
 | `admin` | admin, Next.js | 3001 |
-| `mailpit` | local SMTP inbox for the EmailPort fake | 8025 (UI), 1025 (SMTP) |
+| `mailpit` | local SMTP inbox for the EmailPort fake | 58025 (UI), 51025 (SMTP) |
 
 `api`, `worker`, `web` and `admin` start only after `migrate` finished successfully
 (`depends_on: condition: service_completed_successfully`). The same multi-stage Dockerfile

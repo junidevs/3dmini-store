@@ -82,7 +82,6 @@ erDiagram
     int position }
   pages { uuid id PK "[F]"
     text key UK "home|category:<slug>|legal:<slug>"
-    uuid published_version_id FK
     timestamptz publish_at }
   page_versions { uuid id PK "[F]"
     uuid page_id FK

@@ -1,6 +1,6 @@
 # ADR-0003: Monorepo and tooling
 
-- Status: Accepted
+- Status: Accepted; package build model refined by [ADR-0023](0023-phase-2-implementation-notes.md)
 - Date: 2026-11-23
 
 ## Context
