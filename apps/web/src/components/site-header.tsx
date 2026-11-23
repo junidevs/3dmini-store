@@ -2,16 +2,17 @@ import { type ColorMode, ModeToggle } from '@3dmini/ui';
 import { getTranslations } from 'next-intl/server';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { api } from '../lib/api';
+import { CartButton } from './cart';
+import { SearchDialog } from './search';
 
 const COUNTRY_NAMES: Record<string, Record<string, string>> = {
-  pl: { PL: 'Polska' },
-  en: { PL: 'Poland' },
+  pl: { PL: 'Polska', DE: 'Niemcy', CZ: 'Czechy' },
+  en: { PL: 'Poland', DE: 'Germany', CZ: 'Czechia' },
 };
 
 /**
- * Header with categories, language switch and the delivery-country selector (ADR-0002).
- * With one enabled market the selector is a static label; it becomes a Radix menu once a
- * second country is enabled in admin.
+ * ElevenLabs-style header: brand, categories, search, delivery country (drives the currency,
+ * ADR-0002), language, mode, account and cart. With one enabled market the country is a label.
  */
 export async function SiteHeader({ locale, mode }: { locale: AppLocale; mode: ColorMode }) {
   const [t, categories, settings, markets] = await Promise.all([
@@ -20,40 +21,43 @@ export async function SiteHeader({ locale, mode }: { locale: AppLocale; mode: Co
     api.publicSettings(),
     api.markets(),
   ]);
-  const brand = typeof settings['brand.name'] === 'string' ? settings['brand.name'] : '3dmini';
+  const brand =
+    typeof settings['brand.name'] === 'string' ? settings['brand.name'] : '3dmini-store';
   const market = markets[0];
+  const maintenance = settings['maintenance.message'] as { pl?: string; en?: string } | undefined;
+  const banner = maintenance?.[locale];
   return (
-    <header className="border-line border-b">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-8">
-        <a
-          href={hrefFor(locale, 'home')}
-          className="font-display text-xl font-semibold tracking-tight"
-        >
-          {brand}
-        </a>
-        <nav
-          aria-label={t('categories')}
-          className="order-3 w-full overflow-x-auto md:order-none md:w-auto"
-        >
-          <ul className="flex gap-6 text-sm font-semibold tracking-[0.08em] uppercase">
-            {categories.map((c) => (
-              <li key={c.id}>
-                <a
-                  href={hrefFor(locale, 'category', c.slug)}
-                  className="hover:text-highlight whitespace-nowrap"
-                >
-                  {c.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="flex items-center gap-4 text-sm">
+    <header className="bg-bg/80 border-line sticky top-0 z-20 border-b backdrop-blur-md">
+      {banner ? (
+        <p className="bg-accent text-accent-ink px-4 py-2 text-center text-xs">{banner}</p>
+      ) : null}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 md:px-8">
+        <div className="flex items-center gap-8">
+          <a href={hrefFor(locale, 'home')} className="text-[17px] font-semibold tracking-tight">
+            {brand}
+          </a>
+          <nav aria-label={t('categories')} className="hidden lg:block">
+            <ul className="text-ink-muted flex gap-6 text-sm">
+              {categories.map((c) => (
+                <li key={c.id}>
+                  <a
+                    href={hrefFor(locale, 'category', c.slug)}
+                    className="hover:text-ink whitespace-nowrap transition-colors"
+                  >
+                    {c.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <SearchDialog />
           {market ? (
             <span
               aria-label={t('country')}
               title={t('country')}
-              className="tabular rounded-pill border-line border px-3 py-1"
+              className="tabular text-ink-muted hidden px-2 sm:inline"
             >
               {COUNTRY_NAMES[locale]?.[market.countryCode] ?? market.countryCode} ·{' '}
               {market.currency}
@@ -62,9 +66,9 @@ export async function SiteHeader({ locale, mode }: { locale: AppLocale; mode: Co
           <a
             href={t('languageHref')}
             hrefLang={locale === 'pl' ? 'en' : 'pl'}
-            className="underline-offset-4 hover:underline"
+            className="text-ink-muted hover:text-ink px-2"
           >
-            {t('language')}
+            {locale === 'pl' ? 'EN' : 'PL'}
           </a>
           <ModeToggle
             initial={mode}
@@ -75,7 +79,25 @@ export async function SiteHeader({ locale, mode }: { locale: AppLocale; mode: Co
               dark: t('modeDark'),
             }}
           />
+          <a
+            href={hrefFor(locale, 'account')}
+            className="text-ink-muted hover:text-ink hidden px-2 sm:inline"
+          >
+            {t('account')}
+          </a>
+          <CartButton />
         </div>
+        <nav aria-label={t('categories')} className="w-full overflow-x-auto lg:hidden">
+          <ul className="text-ink-muted flex gap-5 text-sm">
+            {categories.map((c) => (
+              <li key={c.id}>
+                <a href={hrefFor(locale, 'category', c.slug)} className="whitespace-nowrap">
+                  {c.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </header>
   );

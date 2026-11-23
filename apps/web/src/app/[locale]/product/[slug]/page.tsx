@@ -1,4 +1,4 @@
-import { Badge, Button, PriceTag, themeCss } from '@3dmini/ui';
+import { Badge, PriceTag, themeCss } from '@3dmini/ui';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -6,8 +6,41 @@ import { getTranslations } from 'next-intl/server';
 import { type AppLocale, hrefFor } from '../../../../i18n/routing';
 import { ApiNotFound, api } from '../../../../lib/api';
 import { ProductViewer } from '../../../../components/product-viewer';
+import { AddToCart } from '../../../../components/cart';
 
 type Params = Promise<{ locale: AppLocale; slug: string }>;
+
+const SITE = process.env.APP_URL ?? 'http://localhost:3000';
+
+/** schema.org Product + Offer per variant (MASTER_PROMPT <seo_and_analytics>). */
+function productJsonLd(product: Awaited<ReturnType<typeof api.product>>, locale: AppLocale) {
+  const url = `${SITE}${hrefFor(locale, 'product', product.slug)}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description.slice(0, 500),
+    sku: product.variants[0]?.sku,
+    image: product.media.filter((m) => m.kind !== 'glb').map((m) => `${SITE}${m.url}`),
+    category: product.category.name,
+    offers: product.variants
+      .filter((v) => v.price)
+      .map((v) => ({
+        '@type': 'Offer',
+        sku: v.sku,
+        url,
+        priceCurrency: v.price?.current.currency,
+        price: ((v.price?.current.amountMinor ?? 0) / 100).toFixed(2),
+        availability:
+          product.availability === 'preorder'
+            ? 'https://schema.org/PreOrder'
+            : v.available > 0 || product.availability === 'made_to_order'
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+        itemCondition: 'https://schema.org/NewCondition',
+      })),
+  };
+}
 
 async function load(locale: AppLocale, slug: string) {
   try {
@@ -65,6 +98,14 @@ export default async function ProductPage({ params }: { params: Params }) {
       className="bg-bg text-ink -mx-4 rounded-lg px-4 py-8 md:-mx-8 md:px-8"
     >
       {css ? <style nonce={nonce}>{css}</style> : null}
+      <script
+        type="application/ld+json"
+        nonce={nonce}
+        // JSON-LD from our own data; '<' escaped so the payload cannot close the script tag.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productJsonLd(product, locale)).replace(/</g, '\\u003c'),
+        }}
+      />
       <nav aria-label="breadcrumb" className="text-ink-muted mb-6 text-sm">
         <a href={hrefFor(locale, 'category', product.category.slug)} className="hover:underline">
           {product.category.name}
@@ -133,67 +174,22 @@ export default async function ProductPage({ params }: { params: Params }) {
           ) : null}
           <p className="text-ink-muted">{product.description}</p>
 
-          <section aria-labelledby="variants-heading" className="grid gap-3">
-            <h2
-              id="variants-heading"
-              className="text-ink-muted text-xs font-semibold tracking-[0.12em] uppercase"
-            >
-              {t('variants')}
-            </h2>
-            <table className="tabular w-full text-sm">
-              <thead className="text-ink-muted text-left">
-                <tr>
-                  <th scope="col" className="py-2 font-medium">
-                    {t('scale')}
-                  </th>
-                  <th scope="col" className="py-2 font-medium">
-                    {t('finish')}
-                  </th>
-                  <th scope="col" className="py-2 font-medium">
-                    {t('price')}
-                  </th>
-                  <th scope="col" className="py-2 text-right font-medium">
-                    {t('availability')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-line border-line divide-y border-t">
-                {product.variants.map((v) => (
-                  <tr key={v.id}>
-                    <td className="py-2 font-mono">{v.scaleMm} mm</td>
-                    <td className="py-2">
-                      {v.finish === 'painted' ? t('painted') : t('unpainted')}
-                    </td>
-                    <td className="py-2">
-                      {v.price ? (
-                        <PriceTag
-                          locale={intlLocale}
-                          current={v.price.current}
-                          compareAt={v.price.compareAt}
-                          lowest30d={v.price.lowest30d}
-                          labels={priceLabels}
-                        />
-                      ) : (
-                        '-'
-                      )}
-                    </td>
-                    <td className="py-2 text-right">
-                      {v.available > 0 ? t('inStock', { count: v.available }) : t('outOfStock')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-
-          <div className="grid gap-2">
-            <Button size="lg" disabled aria-describedby="cart-soon">
-              {t('addToCart')}
-            </Button>
-            <p id="cart-soon" className="text-ink-muted text-xs">
-              {t('cartSoon')}
-            </p>
-          </div>
+          <AddToCart
+            variants={product.variants.map((v) => ({
+              id: v.id,
+              scaleMm: v.scaleMm,
+              finish: v.finish,
+              priceMinor: v.price?.current.amountMinor ?? null,
+              compareAtMinor: v.price?.compareAt?.amountMinor ?? null,
+              available: v.available,
+            }))}
+            currency={product.priceFrom?.current.currency ?? 'PLN'}
+            availability={product.availability}
+            limitedCap={
+              product.isLimited ? Number(settings['drops.max_units_per_customer'] ?? 2) : null
+            }
+            labels={{ painted: t('painted'), unpainted: t('unpainted'), add: t('addToCart') }}
+          />
 
           <dl className="tabular border-line grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-4 text-sm">
             <dt className="text-ink-muted">{t('parts')}</dt>

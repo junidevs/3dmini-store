@@ -7,6 +7,10 @@ import { type NextRequest, NextResponse } from 'next/server';
  */
 const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 const MAX_BODY_BYTES = 64 * 1024;
+/** Claim photos are the only public upload (re-encoded by the api, max 10 MB each). */
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const isUpload = (path: string[]) =>
+  path[0] === 'orders' && path[2] === 'claims' && path[4] === 'photos';
 const FORWARD_REQUEST_HEADERS = [
   'accept',
   'content-type',
@@ -32,8 +36,9 @@ async function handle(
   if (path[0] === 'admin' || path.some((p) => p === '..' || p.includes('\\'))) {
     return NextResponse.json({ title: 'Not Found', status: 404 }, { status: 404 });
   }
+  const limit = isUpload(path) ? MAX_UPLOAD_BYTES : MAX_BODY_BYTES;
   const length = Number(request.headers.get('content-length') ?? '0');
-  if (length > MAX_BODY_BYTES)
+  if (length > limit)
     return NextResponse.json({ title: 'Payload Too Large', status: 413 }, { status: 413 });
 
   const headers = new Headers();
@@ -46,7 +51,7 @@ async function handle(
 
   const body =
     request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
-  if (body && body.byteLength > MAX_BODY_BYTES)
+  if (body && body.byteLength > limit)
     return NextResponse.json({ title: 'Payload Too Large', status: 413 }, { status: 413 });
 
   const target = `${API}/v1/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`;
@@ -59,9 +64,12 @@ async function handle(
   });
   const out = new Headers();
   for (const name of FORWARD_RESPONSE_HEADERS) {
+    if (name === 'set-cookie') continue;
     const value = upstream.headers.get(name);
     if (value) out.set(name, value);
   }
+  // Several cookies (cart + sid) must stay separate headers.
+  for (const cookie of upstream.headers.getSetCookie()) out.append('set-cookie', cookie);
   return new Response(upstream.body, { status: upstream.status, headers: out });
 }
 

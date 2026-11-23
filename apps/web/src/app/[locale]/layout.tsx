@@ -3,7 +3,10 @@ import { parseColorMode, MODE_COOKIE } from '@3dmini/ui';
 import { Big_Shoulders, Geist, Geist_Mono } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { hasLocale } from 'next-intl';
-import { getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
+import type { AbstractIntlMessages } from 'next-intl';
+import { ConsentBanner } from '../../components/consent';
+import { Providers } from '../../components/providers';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '../../components/site-footer';
@@ -52,7 +55,19 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const [t, cookieStore] = await Promise.all([getTranslations('nav'), cookies()]);
+  const [t, cookieStore, allMessages] = await Promise.all([
+    getTranslations('nav'),
+    cookies(),
+    getMessages(),
+  ]);
+  // Only the namespaces used by client islands are shipped to the browser.
+  const clientMessages: AbstractIntlMessages = Object.fromEntries(
+    ['nav', 'cart', 'checkout', 'order', 'account', 'help', 'consent', 'errors', 'pay'].map((k) => [
+      k,
+      allMessages[k],
+    ]),
+  );
+  const consent = cookieStore.get('consent')?.value ?? null;
   // Explicit light/dark choice is rendered on the server (no flash); 'system' follows the OS.
   const mode = parseColorMode(cookieStore.get(MODE_COOKIE)?.value);
   return (
@@ -68,11 +83,14 @@ export default async function LocaleLayout({
         >
           {t('skip')}
         </a>
-        <SiteHeader locale={locale} mode={mode} />
-        <main id="main" className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
-          {children}
-        </main>
-        <SiteFooter locale={locale} />
+        <Providers locale={locale} messages={clientMessages}>
+          <SiteHeader locale={locale} mode={mode} />
+          <main id="main" className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
+            {children}
+          </main>
+          <SiteFooter locale={locale} />
+          <ConsentBanner initial={consent === 'all' || consent === 'necessary' ? consent : null} />
+        </Providers>
       </body>
     </html>
   );
