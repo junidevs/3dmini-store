@@ -6,6 +6,7 @@ import { BossService } from './boss.service.js';
 import { ConsumersService } from './consumers.service.js';
 import { LOGGER, type WorkerEnv } from './env.js';
 import { OutboxRelayService } from './outbox-relay.service.js';
+import { LaunchService } from './launch.service.js';
 import { SchedulesService } from './schedules.service.js';
 import { WorkerModule } from './worker.module.js';
 
@@ -21,6 +22,7 @@ export async function startWorker(
   await app.get(ConsumersService).start();
   const schedules = app.get(SchedulesService);
   await schedules.start();
+  await app.get(LaunchService).start();
   if (options.relayLoop !== false) {
     app.get(OutboxRelayService).start(() => void schedules.touch());
   }

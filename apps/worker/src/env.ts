@@ -15,6 +15,19 @@ const schema = z.object({
   SMTP_URL: z.string().default('smtp://localhost:51025'),
   MAIL_FROM: z.string().default('3dmini-store <sklep@3dmini.local>'),
   APP_URL: z.string().default('http://localhost:3000'),
+  ADMIN_URL: z.string().default('http://localhost:3001'),
+  /** Stripe refunds (PaymentPort). Empty = simulator, refunds are recorded only. */
+  STRIPE_SECRET_KEY: z.string().optional(),
+  /** InvoicingPort: Fakturownia account subdomain + API token. Empty = FakeInvoicingAdapter. */
+  FAKTUROWNIA_DOMAIN: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
+  FAKTUROWNIA_API_TOKEN: z.string().optional(),
+  /** IndexNow key; pings only when APP_ENV=production. */
+  INDEXNOW_KEY: z.string().optional(),
+  /** Max stock-alert e-mails per 5-minute run (email quota guard, ADR-0018). */
+  STOCK_ALERT_BATCH: z.coerce.number().int().min(1).max(1000).default(100),
 });
 
 export type WorkerEnv = z.infer<typeof schema>;

@@ -257,4 +257,63 @@ export const emails = {
       { label: pl ? 'Zaloguj się' : 'Sign in', url },
     );
   },
+  backInStock(
+    brand: string,
+    locale: Locale,
+    product: string,
+    url: string,
+    kind: 'back_in_stock' | 'drop',
+  ): Email {
+    const pl = locale === 'pl';
+    const drop = kind === 'drop';
+    return layout(
+      brand,
+      drop
+        ? pl
+          ? `Drop otwarty: ${product}`
+          : `Drop is live: ${product}`
+        : pl
+          ? `${product} znowu dostępny`
+          : `${product} is back in stock`,
+      [
+        drop
+          ? pl
+            ? 'Zapisałeś się na listę oczekujących. Sprzedaż właśnie ruszyła - liczba sztuk jest ograniczona.'
+            : 'You joined the waitlist. Sales just opened - quantities are limited.'
+          : pl
+            ? 'Produkt, na który czekałeś, jest znowu na stanie. Rezerwujemy sztuki dopiero przy zamówieniu.'
+            : 'The item you were waiting for is back. Units are reserved only when you order.',
+        pl
+          ? 'To jednorazowe powiadomienie - nie zapisujemy Cię do newslettera.'
+          : 'This is a one-off notification - you are not subscribed to a newsletter.',
+      ],
+      { label: pl ? 'Zobacz produkt' : 'View product', url },
+    );
+  },
+  loginAlert(
+    brand: string,
+    locale: Locale,
+    device: string,
+    method: string,
+    accountUrl: string,
+  ): Email {
+    const pl = locale === 'pl';
+    return layout(
+      brand,
+      pl ? 'Nowe logowanie do konta' : 'New sign-in to your account',
+      [
+        pl
+          ? `Zalogowano się na nowym urządzeniu (${method === 'passkey' ? 'klucz dostępu' : 'link e-mail'}).`
+          : `Someone signed in on a new device (${method === 'passkey' ? 'passkey' : 'email link'}).`,
+        `${pl ? 'Urządzenie' : 'Device'}: ${esc(device.slice(0, 160))}`,
+        pl
+          ? 'Jeśli to nie Ty, wyloguj to urządzenie na stronie konta.'
+          : 'If this was not you, sign that device out on the account page.',
+      ],
+      { label: pl ? 'Zarządzaj urządzeniami' : 'Manage devices', url: accountUrl },
+    );
+  },
+  staffReport(brand: string, title: string, lines: string[], url: string): Email {
+    return layout(brand, title, lines.map(esc), { label: 'Otwórz panel', url });
+  },
 };

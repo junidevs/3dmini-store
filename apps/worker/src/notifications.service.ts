@@ -21,6 +21,7 @@ import type { Logger } from 'pino';
 import { ConsumersService } from './consumers.service.js';
 import { type Email, type Locale, type OrderEmailData, emails } from './emails.js';
 import { LOGGER, WORKER_ENV, type WorkerEnv } from './env.js';
+import { invoicingFor } from './invoicing.js';
 
 type Tx = Parameters<Parameters<DbHandle['db']['transaction']>[0]>[0];
 
@@ -117,6 +118,65 @@ export class NotificationsService implements OnModuleInit {
     if (exists) return;
     const [o] = await tx.select().from(orders).where(eq(orders.id, orderId)).limit(1);
     if (!o) return;
+    const invoicing = invoicingFor(this.env);
+    if (invoicing.provider !== 'fake') {
+      const address = o.shippingAddress as {
+        name: string;
+        line1: string;
+        postalCode: string;
+        city: string;
+        countryCode: string;
+      };
+      const billing = o.billing as { company?: string; nip?: string } | null;
+      const lines = await tx.select().from(orderLines).where(eq(orderLines.orderId, orderId));
+      const positions = lines
+        .filter((l) => l.status !== 'cancelled')
+        .map((l) => ({
+          name: `${l.name} ${l.scaleMm} mm (${l.sku})`,
+          quantity: l.quantity,
+          totalGrossMinor: l.totalMinor,
+          vatRateBp: l.vatRateBp,
+        }));
+      const extra = o.shippingMinor + o.codFeeMinor;
+      if (extra > 0)
+        positions.push({
+          name: o.locale === 'en' ? 'Shipping' : 'Dostawa',
+          quantity: 1,
+          totalGrossMinor: extra,
+          vatRateBp: lines[0]?.vatRateBp ?? 2300,
+        });
+      // A provider failure throws: the consumer transaction rolls back and pg-boss retries.
+      const issued = await invoicing.issue({
+        orderNumber: o.number,
+        issueDate: new Date().toISOString().slice(0, 10),
+        currency: o.currency,
+        locale: o.locale === 'en' ? 'en' : 'pl',
+        exempt: o.taxRegime === 'exempt',
+        buyer: {
+          name: address.name,
+          email: o.email,
+          street: address.line1,
+          postCode: address.postalCode,
+          city: address.city,
+          country: address.countryCode,
+          company: billing?.company,
+          nip: billing?.nip,
+        },
+        positions,
+      });
+      if (issued) {
+        await tx.insert(invoices).values({
+          orderId,
+          number: issued.number,
+          provider: invoicing.provider,
+          totalMinor: o.totalMinor,
+          vatMinor: o.vatMinor,
+          currency: o.currency,
+          documentKey: `fakturownia:${issued.externalId}`,
+        });
+        return;
+      }
+    }
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('invoice_numbering'))`);
     const now = new Date();
     const prefix = `FV/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/`;
