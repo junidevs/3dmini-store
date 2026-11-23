@@ -4,5 +4,7 @@ export * from './components/badge.js';
 export * from './components/price-tag.js';
 export * from './components/product-card.js';
 export * from './components/accordion.js';
+export * from './components/mode-toggle.js';
+export * from './color-mode.js';
 export * from './placeholder.js';
 export * from './theme-css.js';

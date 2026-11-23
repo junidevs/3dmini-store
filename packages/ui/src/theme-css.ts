@@ -11,5 +11,5 @@ export function themeCss(themeId: string, tokens: unknown): string | null {
   if (!parsed.success) return null;
   const t: ThemeTokens = parsed.data;
   const vars = THEME_TOKENS.map((key) => `--color-${key}:${t[key]};`).join('');
-  return `[data-theme-id="${themeId}"]{${vars}--color-tile:${t.surface};--color-highlight:${t.accent};--color-focus:${t.accent};}`;
+  return `[data-theme-id="${themeId}"]{${vars}--color-tile:${t.surface};--color-highlight:${t.accent};--color-highlight-ink:${t['accent-ink']};--color-focus:${t.accent};}`;
 }

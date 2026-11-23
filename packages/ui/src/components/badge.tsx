@@ -8,7 +8,7 @@ const badgeVariants = cva(
     variants: {
       tone: {
         neutral: 'bg-surface text-ink',
-        highlight: 'bg-highlight text-white',
+        highlight: 'bg-highlight text-highlight-ink',
         accent: 'bg-accent text-accent-ink',
         outline: 'border border-line text-ink-muted',
       },

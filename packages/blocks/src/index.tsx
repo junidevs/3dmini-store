@@ -15,7 +15,7 @@ export interface BlockContext {
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">{children}</h2>
+    <h2 className="font-display text-3xl font-medium tracking-tight md:text-4xl">{children}</h2>
   );
 }
 
@@ -38,9 +38,7 @@ export async function renderBlock(
               {block.eyebrow}
             </p>
           ) : null}
-          <h1 className="font-display text-display max-w-4xl font-semibold tracking-tight">
-            {block.title}
-          </h1>
+          <h1 className="font-display text-display max-w-4xl font-normal">{block.title}</h1>
           {block.body ? <p className="text-ink-muted max-w-2xl text-lg">{block.body}</p> : null}
           {block.cta ? (
             <div>

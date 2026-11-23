@@ -1,6 +1,7 @@
 /**
  * Neutral placeholder image (MASTER_PROMPT <placeholder_content>): tile colour, slot label and
- * size. Returned as SVG text by the apps' /media/placeholder route. The label is escaped and
+ * size, with a transparent background so the themed tile colour (light/dark) shows through.
+ * Returned as SVG text by the apps' /media/placeholder route. The label is escaped and
  * truncated, so a crafted URL cannot inject markup.
  */
 export const PLACEHOLDER_MAX_SIDE = 4000;
@@ -17,11 +18,10 @@ export function placeholderSvg(width: number, height: number, label: string): st
   const text = escapeXml(label.slice(0, 80));
   const fontSize = Math.round(Math.min(w, h) / 18);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${text}">
-<rect width="100%" height="100%" fill="#E4E2DD"/>
-<g fill="none" stroke="#D6D3CD" stroke-width="${Math.max(1, Math.round(w / 400))}"><path d="M0 0L${w} ${h}M${w} 0L0 ${h}"/></g>
-<ellipse cx="${w / 2}" cy="${h * 0.86}" rx="${w * 0.22}" ry="${h * 0.025}" fill="#D6D3CD"/>
-<text x="50%" y="46%" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${fontSize}" font-weight="600" fill="#5C5A55">${text}</text>
-<text x="50%" y="${46 + 100 / 18 + 2}%" text-anchor="middle" font-family="ui-monospace,monospace" font-size="${Math.round(fontSize * 0.7)}" fill="#5C5A55">PLACEHOLDER ${w}x${h}</text>
+<g fill="none" stroke="#7A7975" stroke-opacity="0.25" stroke-width="${Math.max(1, Math.round(w / 400))}"><path d="M0 0L${w} ${h}M${w} 0L0 ${h}"/></g>
+<ellipse cx="${w / 2}" cy="${h * 0.86}" rx="${w * 0.22}" ry="${h * 0.025}" fill="#7A7975" fill-opacity="0.18"/>
+<text x="50%" y="46%" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${fontSize}" font-weight="600" fill="#7A7975">${text}</text>
+<text x="50%" y="${46 + 100 / 18 + 2}%" text-anchor="middle" font-family="ui-monospace,monospace" font-size="${Math.round(fontSize * 0.7)}" fill="#7A7975">PLACEHOLDER ${w}x${h}</text>
 </svg>`;
 }
 

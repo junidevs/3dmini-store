@@ -1,42 +1,84 @@
 /*
- * 3dmini design tokens (docs/design/DESIGN.md). Tailwind v4 @theme: every token becomes a CSS
- * variable and a utility (bg-bg, text-ink, border-line, ...). Category themes override the
- * whitelisted colour tokens on a [data-theme] element (ADR-0014).
+ * 3dmini-store design tokens (docs/design/DESIGN.md). Tailwind v4 @theme: every token becomes a
+ * CSS variable and a utility (bg-bg, text-ink, border-line, ...).
+ *
+ * Direction A "Atelier" in the ElevenLabs spirit (ADR-0024): near-white light mode and a true
+ * black dark mode, black/white pill CTAs, quiet sans typography (Geist), thin borders.
+ * Mode: follows prefers-color-scheme unless <html data-mode="light|dark"> (cookie `mode`).
+ * Category themes override the colour tokens on their own element (ADR-0014).
  * Import in an app stylesheet after `@import "tailwindcss";`.
  */
 @theme {
-  /* Direction A "Atelier" (default) */
-  --color-bg: #eeedea;
-  --color-surface: #f7f6f3;
-  --color-tile: #e4e2dd;
-  --color-ink: #141414;
-  --color-ink-muted: #5c5a55;
-  --color-line: #d6d3cd;
-  --color-accent: #141414;
+  /* Light mode (default) */
+  --color-bg: #fafaf9;
+  --color-surface: #ffffff;
+  --color-tile: #f1f0ee;
+  --color-ink: #0a0a0a;
+  --color-ink-muted: #5f5e5a;
+  --color-line: #e7e5e4;
+  --color-accent: #0a0a0a;
   --color-accent-ink: #ffffff;
   --color-highlight: #a9360a;
+  --color-highlight-ink: #ffffff;
   --color-focus: #a9360a;
   --color-danger: #b42318;
   --color-success: #1f6f3f;
 
-  --font-display: var(--font-fraunces), 'Iowan Old Style', Georgia, serif;
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, 'SFMono-Regular', monospace;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
 
-  --text-display: clamp(2.75rem, 6vw, 5.5rem);
-  --text-display--line-height: 1.02;
+  --text-display: clamp(2.75rem, 6vw, 5.25rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.035em;
 
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
 
-  --shadow-pop: 0 12px 32px -12px rgb(20 20 20 / 0.25);
+  --shadow-pop: 0 12px 32px -12px rgb(10 10 10 / 0.25);
 
   --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Direction B "Forge" - also seeded as the limited-drops category theme. */
+/* Dark mode: system preference (unless the visitor chose light) or an explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) {
+    color-scheme: dark;
+    --color-bg: #0a0a0a;
+    --color-surface: #141414;
+    --color-tile: #1c1c1c;
+    --color-ink: #fafafa;
+    --color-ink-muted: #a3a3a3;
+    --color-line: #262626;
+    --color-accent: #fafafa;
+    --color-accent-ink: #0a0a0a;
+    --color-highlight: #fb923c;
+    --color-highlight-ink: #0a0a0a;
+    --color-focus: #fb923c;
+    --color-danger: #f87171;
+    --color-success: #4ade80;
+  }
+}
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-tile: #1c1c1c;
+  --color-ink: #fafafa;
+  --color-ink-muted: #a3a3a3;
+  --color-line: #262626;
+  --color-accent: #fafafa;
+  --color-accent-ink: #0a0a0a;
+  --color-highlight: #fb923c;
+  --color-highlight-ink: #0a0a0a;
+  --color-focus: #fb923c;
+  --color-danger: #f87171;
+  --color-success: #4ade80;
+}
+
+/* Direction B "Forge" - drops and dark-faction categories, the same in both modes. */
 [data-theme='forge'] {
   --color-bg: #0d0f1a;
   --color-surface: #161a2b;
@@ -47,8 +89,9 @@
   --color-accent: #7c3aed;
   --color-accent-ink: #ffffff;
   --color-highlight: #a78bfa;
+  --color-highlight-ink: #0d0f1a;
   --color-focus: #a78bfa;
-  --font-display: var(--font-big-shoulders), var(--font-manrope), sans-serif;
+  --font-display: var(--font-big-shoulders), var(--font-geist), sans-serif;
 }
 
 @layer base {

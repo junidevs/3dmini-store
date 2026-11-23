@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ATELIER_DARK_THEME,
   ATELIER_THEME,
   FORGE_THEME,
   checkThemeContrast,
@@ -10,6 +11,7 @@ import {
 describe('theme tokens', () => {
   it('both design directions pass WCAG 2.2 AA', () => {
     expect(checkThemeContrast(ATELIER_THEME)).toEqual([]);
+    expect(checkThemeContrast(ATELIER_DARK_THEME)).toEqual([]);
     expect(checkThemeContrast(FORGE_THEME)).toEqual([]);
   });
 

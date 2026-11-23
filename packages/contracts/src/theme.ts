@@ -60,15 +60,26 @@ export function checkThemeContrast(tokens: ThemeTokens): string[] {
   });
 }
 
-/** Directions from docs/design/DESIGN.md. */
+/** Directions from docs/design/DESIGN.md (must match packages/ui/src/styles/tokens.css). */
 export const ATELIER_THEME: ThemeTokens = {
-  bg: '#EEEDEA',
-  surface: '#F7F6F3',
-  ink: '#141414',
-  'ink-muted': '#5C5A55',
-  line: '#D6D3CD',
-  accent: '#141414',
+  bg: '#FAFAF9',
+  surface: '#FFFFFF',
+  ink: '#0A0A0A',
+  'ink-muted': '#5F5E5A',
+  line: '#E7E5E4',
+  accent: '#0A0A0A',
   'accent-ink': '#FFFFFF',
+};
+
+/** Atelier dark mode (ADR-0024, ElevenLabs-style true black). */
+export const ATELIER_DARK_THEME: ThemeTokens = {
+  bg: '#0A0A0A',
+  surface: '#141414',
+  ink: '#FAFAFA',
+  'ink-muted': '#A3A3A3',
+  line: '#262626',
+  accent: '#FAFAFA',
+  'accent-ink': '#0A0A0A',
 };
 
 export const FORGE_THEME: ThemeTokens = {
