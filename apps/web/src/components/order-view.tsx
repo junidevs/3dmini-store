@@ -6,7 +6,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type SubmitEvent, useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { ApiError, api } from '../lib/client-api';
-import { localizePay } from './checkout-form';
+import { paymentHref } from './checkout-form';
+import { OrderHelp } from './order-help';
 import {
   Check,
   Field,
@@ -156,12 +157,22 @@ export function OrderView({
     mutationFn: () =>
       api<{ id: string; url: string }>(`/orders/${number}/pay${q}`, { method: 'POST' }),
     onSuccess: (p) => {
-      window.location.href = `${localizePay(p.url, locale)}&n=${encodeURIComponent(number)}${token ? `&t=${encodeURIComponent(token)}` : ''}`;
+      window.location.href = paymentHref(p.url, locale, number, token);
     },
   });
   const cancel = useMutation({
     mutationFn: () => api(`/orders/${number}/cancel${q}`, { method: 'POST' }),
     onSuccess: () => void refresh(),
+  });
+  const reorder = useMutation({
+    mutationFn: () =>
+      api<{ added: number; skipped: string[] }>(
+        `/orders/${number}/reorder${token ? `?t=${encodeURIComponent(token)}` : ''}`,
+        { method: 'POST' },
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['cart'] });
+    },
   });
 
   if (order.isLoading) return <p className="text-ink-muted py-24 text-center text-sm">…</p>;
@@ -207,6 +218,17 @@ export function OrderView({
               </a>
             </Button>
           ) : null}
+          {!o.can.pay ? (
+            <Button
+              variant="ghost"
+              disabled={reorder.isPending}
+              onClick={() => {
+                reorder.mutate();
+              }}
+            >
+              {t('reorder')}
+            </Button>
+          ) : null}
           {o.can.cancel ? (
             <Button
               variant="ghost"
@@ -220,6 +242,12 @@ export function OrderView({
           ) : null}
         </div>
       </div>
+      {reorder.data ? (
+        <Notice tone="success">
+          {t('reordered', { count: reorder.data.added })}
+          {reorder.data.skipped.length ? ` ${t('reorderSkipped')}` : ''}
+        </Notice>
+      ) : null}
       {pay.isError || cancel.isError ? (
         <Notice tone="error">{problemOf(pay.error ?? cancel.error, te('generic')).message}</Notice>
       ) : null}
@@ -382,6 +410,14 @@ export function OrderView({
             <Notice>{t('claimNone')}</Notice>
           )
         ) : null}
+        <OrderHelp
+          order={o}
+          onAction={(a) => {
+            if (a === 'withdraw' || a === 'claim') setPanel(a);
+            if (a === 'cancel' && window.confirm(t('cancelConfirm'))) cancel.mutate();
+          }}
+          invoiceHref={`/api/orders/${o.number}/invoice${q}`}
+        />
         {o.claims.length ? (
           <ul className="text-ink-muted grid gap-1 text-sm">
             {o.claims.map((c) => (

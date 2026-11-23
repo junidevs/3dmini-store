@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
  * Consent manager (MASTER_PROMPT <seo_and_analytics>: consent first). Stores the choice in a
@@ -11,11 +11,23 @@ import { useState } from 'react';
 export function ConsentBanner({ initial }: { initial: string | null }) {
   const t = useTranslations('consent');
   const [choice, setChoice] = useState(initial);
+  useEffect(() => {
+    const reopen = () => {
+      setChoice(null);
+    };
+    window.addEventListener('consent-open', reopen);
+    return () => {
+      window.removeEventListener('consent-open', reopen);
+    };
+  }, []);
   if (choice) return null;
   const decide = (value: 'all' | 'necessary') => {
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `consent=${value}; Path=/; Max-Age=${60 * 60 * 24 * 180}; SameSite=Lax${secure}`;
     setChoice(value);
+    window.dispatchEvent(new Event('consent-change'));
+    // Withdrawing consent stops analytics immediately: reload drops loaded scripts.
+    if (value === 'necessary' && window.gtag) window.location.reload();
   };
   return (
     <div
@@ -43,5 +55,20 @@ export function ConsentBanner({ initial }: { initial: string | null }) {
         {t('accept')}
       </button>
     </div>
+  );
+}
+
+/** Footer link that reopens the consent choice (withdrawing consent must be as easy as giving it). */
+export function CookieSettingsButton({ label }: { label: string }) {
+  return (
+    <button
+      type="button"
+      className="hover:text-ink text-left underline-offset-4 hover:underline"
+      onClick={() => {
+        window.dispatchEvent(new Event('consent-open'));
+      }}
+    >
+      {label}
+    </button>
   );
 }

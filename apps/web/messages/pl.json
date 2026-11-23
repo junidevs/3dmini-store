@@ -50,7 +50,21 @@
     "cartSoon": "Koszyk i zamówienia pojawią się w kolejnych etapach (S4-S6).",
     "safety": "Przedmiot kolekcjonerski dla osób 14+. Nie jest zabawką. Zawiera drobne elementy.",
     "vatNote": "Cena zawiera VAT.",
-    "vatExemptNote": "Sprzedawca zwolniony z VAT (art. 113 ust. 1 ustawy o VAT)."
+    "vatExemptNote": "Sprzedawca zwolniony z VAT (art. 113 ust. 1 ustawy o VAT).",
+    "wishlist": "Dodaj do listy życzeń",
+    "wishlisted": "Na liście życzeń",
+    "alertTitle": "Powiadom mnie o dostępności",
+    "alertText": "Wyślemy jeden e-mail, gdy produkt wróci. Bez newslettera.",
+    "alertJoin": "Powiadom mnie",
+    "alertJoined": "Gotowe - napiszemy, gdy produkt wróci.",
+    "waitlistTitle": "Lista oczekujących na drop",
+    "waitlistJoin": "Zapisz się",
+    "waitlistJoined": "Jesteś na liście - pozycja {position}. Napiszemy w chwili startu dropu.",
+    "dropOpens": "Drop startuje za",
+    "days": "dni",
+    "hours": "godz.",
+    "minutes": "min",
+    "seconds": "sek."
   },
   "category": {
     "empty": "Brak produktów w tej kategorii."
@@ -62,7 +76,11 @@
     "contact": "Kontakt",
     "privacy": "Prywatność",
     "withdrawal": "Odstąpienie od umowy",
-    "lookup": "Sprawdź zamówienie"
+    "lookup": "Sprawdź zamówienie",
+    "shipping": "Dostawa i płatności",
+    "accessibility": "Dostępność",
+    "imprint": "Dane sprzedawcy",
+    "cookies": "Ustawienia cookies"
   },
   "notFound": {
     "title": "Nie znaleziono strony",
@@ -81,7 +99,10 @@
     "reset": "Widok domyślny",
     "height": "Skala",
     "quality": "Jakość 3D",
-    "description": "Interaktywny model 3D figurki. Ta sama figurka jest na zdjęciach powyżej."
+    "description": "Interaktywny model 3D figurki. Ta sama figurka jest na zdjęciach powyżej.",
+    "arView": "Zobacz u siebie (AR)",
+    "arTrueSize": "AR - prawdziwy rozmiar",
+    "arDisplay": "AR - powiększony"
   },
   "cart": {
     "title": "Koszyk",
@@ -260,7 +281,38 @@
       "cancelled": "Anulowane",
       "returned": "Zwrócone",
       "refunded": "Zwrócone środki"
-    }
+    },
+    "reorder": "Zamów ponownie",
+    "reordered": "Dodano do koszyka: {count}.",
+    "reorderSkipped": "Niektóre produkty są niedostępne.",
+    "wizardTitle": "W czym możemy pomóc?",
+    "wizard": {
+      "where_is_order": "Gdzie jest moja paczka?",
+      "cancel": "Chcę anulować",
+      "withdraw": "Chcę zwrócić (14 dni)",
+      "damaged": "Przyszło uszkodzone",
+      "missing_part": "Brakuje części",
+      "invoice": "Potrzebuję faktury",
+      "change_address": "Zmiana adresu",
+      "other": "Coś innego"
+    },
+    "wizardTracking": "Paczka jest w drodze. Numer przesyłki:",
+    "wizardEta": "Paczka jeszcze nie wyszła. Przewidywana dostawa: {from} - {to}.",
+    "wizardCancel": "Zamówienie nie trafiło jeszcze do produkcji - możesz je anulować sam.",
+    "wizardWithdraw": "Możesz odstąpić od umowy bez podawania przyczyny.",
+    "wizardClaim": "Zgłoś uszkodzenie ze zdjęciami - zwykle wysyłamy nową część.",
+    "wizardSpare": "Wyślemy brakującą część - zgłoś ją w formularzu reklamacji (rodzaj: brak części).",
+    "wizardTicket": {
+      "in_production": "Zamówienie jest już w produkcji - napisz do nas, sprawdzimy co się da zrobić.",
+      "not_delivered_or_expired": "Odstąpienie jest możliwe po doręczeniu i przez 14 dni - napisz, jeśli masz pytanie.",
+      "not_shipped": "Paczka jeszcze nie wyszła - reklamację zgłosisz po jej otrzymaniu.",
+      "not_paid": "Faktura będzie dostępna po opłaceniu zamówienia.",
+      "address_change_possible": "Adres możemy zmienić przed spakowaniem - napisz do nas.",
+      "address_change_too_late": "Paczka jest już pakowana - napisz, spróbujemy pomóc.",
+      "other": "Opisz problem - odpowiadamy w 1 dzień roboczy."
+    },
+    "wizardSolved": "To rozwiązało problem",
+    "wizardStill": "Nadal potrzebuję pomocy"
   },
   "account": {
     "title": "Konto",
@@ -275,7 +327,38 @@
     "logout": "Wyloguj się",
     "invalid": "Link logowania jest nieważny lub wygasł.",
     "guestHint": "Kupujesz bez konta?",
-    "confirm": "Zaloguj się"
+    "confirm": "Zaloguj się",
+    "or": "lub",
+    "passkeySignIn": "Zaloguj się kluczem dostępu",
+    "passkeys": "Klucze dostępu",
+    "passkeysText": "Logowanie odciskiem palca, twarzą lub PIN-em urządzenia - bez hasła i bez czekania na e-mail.",
+    "passkey": "Klucz dostępu",
+    "addPasskey": "Dodaj klucz dostępu",
+    "passkeyUnsupported": "Ta przeglądarka nie obsługuje kluczy dostępu.",
+    "addedOn": "dodany",
+    "lastUsed": "ostatnio użyty",
+    "remove": "Usuń",
+    "edit": "Edytuj",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "saved": "Zapisano.",
+    "addresses": "Adresy i dane do faktury",
+    "noAddresses": "Brak zapisanych adresów.",
+    "addAddress": "Dodaj adres",
+    "label": "Nazwa (np. Dom)",
+    "country": "Kraj (kod, np. PL)",
+    "default": "domyślny",
+    "makeDefault": "Ustaw jako domyślny",
+    "wishlist": "Lista życzeń",
+    "noWishlist": "Lista życzeń jest pusta.",
+    "privacy": "Dane i prywatność",
+    "name": "Imię i nazwisko",
+    "marketing": "Chcę dostawać informacje o nowościach i dropach (możesz wycofać zgodę w każdej chwili).",
+    "gdprText": "Możesz pobrać wszystkie swoje dane (JSON) albo usunąć konto. Zamówienia i faktury przechowujemy 5 lat, bo wymagają tego przepisy podatkowe - po usunięciu konta nie są już z nim powiązane.",
+    "export": "Pobierz moje dane",
+    "delete": "Usuń konto",
+    "deleteConfirm": "Tak, usuń konto na stałe",
+    "deleteWarning": "Tej operacji nie można cofnąć."
   },
   "help": {
     "title": "Pomoc",

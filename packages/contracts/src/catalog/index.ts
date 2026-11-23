@@ -110,6 +110,8 @@ export const productDetailDtoSchema = productListItemDtoSchema.extend({
   media: z.array(mediaDtoSchema),
   variants: z.array(variantDtoSchema),
   category: categoryDtoSchema,
+  /** Upcoming limited drop: visible with a countdown + waitlist, not purchasable yet. */
+  dropAt: z.string().nullable(),
 });
 export type ProductDetailDto = z.infer<typeof productDetailDtoSchema>;
 

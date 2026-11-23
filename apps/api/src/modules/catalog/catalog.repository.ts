@@ -198,6 +198,7 @@ export class CatalogRepository {
         assemblyRequired: products.assemblyRequired,
         craftSpecs: products.craftSpecs,
         isPlaceholder: products.isPlaceholder,
+        publishAt: products.publishAt,
       })
       .from(products)
       .innerJoin(
@@ -207,7 +208,15 @@ export class CatalogRepository {
       .where(
         and(
           or(eq(productTranslations.slug, slug), eq(products.slug, slug)),
-          isPublished(products),
+          or(
+            isPublished(products),
+            // Limited drops are announced up to 30 days ahead (countdown + waitlist).
+            and(
+              eq(products.productType, 'limited'),
+              gt(products.publishAt, sql`now()`),
+              lte(products.publishAt, sql`now() + interval '30 days'`),
+            ),
+          ),
           eq(products.status, 'active'),
         ),
       )
@@ -264,6 +273,8 @@ export class CatalogRepository {
       media,
       variants: variantDtos,
       category,
+      dropAt:
+        row.publishAt && row.publishAt.getTime() > Date.now() ? row.publishAt.toISOString() : null,
     };
   }
 

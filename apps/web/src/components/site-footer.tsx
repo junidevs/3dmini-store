@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { type AppLocale, hrefFor } from '../i18n/routing';
+import { CookieSettingsButton } from './consent';
 
 export async function SiteFooter({ locale }: { locale: AppLocale }) {
   const t = await getTranslations('footer');
@@ -9,8 +10,11 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
     [hrefFor(locale, 'order'), t('lookup')],
     [hrefFor(locale, 'info', 'terms'), t('terms')],
     [hrefFor(locale, 'info', 'privacy'), t('privacy')],
+    [hrefFor(locale, 'info', 'shipping'), t('shipping')],
+    [hrefFor(locale, 'info', 'accessibility'), t('accessibility')],
+    [hrefFor(locale, 'info', 'imprint'), t('imprint')],
     // Withdrawal function must be reachable from every page (Art. 11a CRD).
-    [hrefFor(locale, 'order'), t('withdrawal')],
+    [`${hrefFor(locale, 'order')}#withdraw`, t('withdrawal')],
   ];
   return (
     <footer className="border-line mt-24 border-t">
@@ -25,6 +29,9 @@ export async function SiteFooter({ locale }: { locale: AppLocale }) {
                 </a>
               </li>
             ))}
+            <li>
+              <CookieSettingsButton label={t('cookies')} />
+            </li>
           </ul>
         </nav>
       </div>

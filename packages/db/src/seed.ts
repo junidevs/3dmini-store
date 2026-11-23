@@ -284,6 +284,8 @@ export async function seedDemo(
       .values({ email: 'seed@admin', displayName: 'Seed admin (local mocks)', role: 'owner' })
       .onConflictDoNothing();
 
+    await seedOpsReference(tx);
+
     const existing = await tx.select({ id: s.categories.id }).from(s.categories).limit(1);
     if (existing.length > 0) {
       log('Catalog already seeded - reference data refreshed, content left untouched.');
@@ -484,6 +486,111 @@ async function createPage(
       publishedAt: now,
     },
   ]);
+}
+
+/**
+ * Back-office reference data (ADR-0026) and pages added after the first release. Runs on every
+ * seed but only fills empty tables / missing pages, so admin edits are never overwritten.
+ */
+async function seedOpsReference(tx: Tx): Promise<void> {
+  const [printer] = await tx.select({ id: s.printers.id }).from(s.printers).limit(1);
+  if (!printer)
+    await tx.insert(s.printers).values([
+      {
+        name: 'Drukarka A (demo)',
+        model: '[XXXXX] model MSLA',
+        technology: 'msla',
+        resolutionUm: 22,
+      },
+      {
+        name: 'Drukarka B (demo)',
+        model: '[XXXXX] model MSLA',
+        technology: 'msla',
+        resolutionUm: 35,
+      },
+    ]);
+  const [resin] = await tx.select({ id: s.resins.id }).from(s.resins).limit(1);
+  if (!resin)
+    await tx.insert(s.resins).values([
+      {
+        brand: 'Demo',
+        name: 'Szara standard',
+        color: 'szary',
+        kind: 'standard',
+        pricePerLiterMinor: 12900,
+        stockMl: 3000,
+        lowStockMl: 500,
+      },
+      {
+        brand: 'Demo',
+        name: 'ABS-like',
+        color: 'beżowy',
+        kind: 'abs_like',
+        pricePerLiterMinor: 17900,
+        stockMl: 800,
+        lowStockMl: 500,
+      },
+    ]);
+  const [pack] = await tx.select({ id: s.packagingItems.id }).from(s.packagingItems).limit(1);
+  if (!pack)
+    await tx.insert(s.packagingItems).values([
+      { name: 'Pudełko kartonowe S', material: 'paper', weightGrams: 85, supplier: '[XXXXX]' },
+      { name: 'Wypełniacz papierowy', material: 'paper', weightGrams: 20, supplier: '[XXXXX]' },
+      { name: 'Woreczek strunowy', material: 'plastic', weightGrams: 3, supplier: '[XXXXX]' },
+      { name: 'Taśma papierowa', material: 'paper', weightGrams: 4, supplier: '[XXXXX]' },
+    ]);
+  const [reply] = await tx.select({ id: s.cannedReplies.id }).from(s.cannedReplies).limit(1);
+  if (!reply)
+    await tx.insert(s.cannedReplies).values([
+      {
+        title: 'Status zamówienia',
+        body: [
+          'Dzień dobry,',
+          '',
+          'dziękujemy za wiadomość. Zamówienie jest w realizacji - aktualny status i numer przesyłki są zawsze na stronie zamówienia.',
+          '',
+          'Pozdrawiamy',
+        ].join('\n'),
+      },
+      {
+        title: 'Wysyłamy brakującą część',
+        body: [
+          'Dzień dobry,',
+          '',
+          'przepraszamy za kłopot. Wyślemy brakującą część w ciągu 3 dni roboczych - nie trzeba niczego odsyłać.',
+          '',
+          'Pozdrawiamy',
+        ].join('\n'),
+      },
+    ]);
+  const [a11y] = await tx
+    .select({ id: s.pages.id })
+    .from(s.pages)
+    .where(eq(s.pages.key, 'legal:accessibility'))
+    .limit(1);
+  if (!a11y)
+    await createPage(tx, 'legal:accessibility', {
+      pl: [
+        {
+          type: 'story',
+          title: 'Deklaracja dostępności - DRAFT',
+          paragraphs: [
+            'Sklep projektujemy zgodnie z WCAG 2.2 na poziomie AA (Europejski akt o dostępności). Kontrast, obsługa z klawiatury i opisy alternatywne są sprawdzane automatycznie przy każdej zmianie.',
+            'Model 3D ma opis tekstowy, a cały sklep działa bez przeglądarki 3D. Problemy z dostępnością zgłoś przez formularz kontaktowy - odpowiemy w ciągu 7 dni. [XXXXX] data ostatniego przeglądu.',
+          ],
+        },
+      ],
+      en: [
+        {
+          type: 'story',
+          title: 'Accessibility statement - DRAFT',
+          paragraphs: [
+            'We build the shop to WCAG 2.2 level AA (European Accessibility Act). Contrast, keyboard use and text alternatives are checked automatically on every change.',
+            'The 3D model has a text description and the whole shop works without the 3D viewer. Report accessibility problems through the contact form - we reply within 7 days. [XXXXX] last review date.',
+          ],
+        },
+      ],
+    });
 }
 
 async function seedPages(tx: Tx): Promise<void> {

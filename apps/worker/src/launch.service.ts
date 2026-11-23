@@ -371,7 +371,7 @@ export class LaunchService implements OnModuleInit {
       body: JSON.stringify({
         host,
         key: this.env.INDEXNOW_KEY,
-        keyLocation: `${this.env.APP_URL}/${this.env.INDEXNOW_KEY}.txt`,
+        keyLocation: `${this.env.APP_URL}/indexnow-key.txt`,
         urlList,
       }),
       signal: AbortSignal.timeout(5000),

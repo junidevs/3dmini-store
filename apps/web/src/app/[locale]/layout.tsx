@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
 import { parseColorMode, MODE_COOKIE } from '@3dmini/ui';
 import { Big_Shoulders, Geist, Geist_Mono } from 'next/font/google';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { hasLocale } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { AbstractIntlMessages } from 'next-intl';
+import { Analytics } from '../../components/analytics';
 import { ConsentBanner } from '../../components/consent';
 import { Providers } from '../../components/providers';
 import type { Metadata } from 'next';
@@ -42,7 +43,12 @@ export async function generateMetadata({
   return {
     title: { default: t('title'), template: `%s | ${t('title')}` },
     description: t('description'),
-    robots: { index: false, follow: false }, // demo content: no indexing until launch (S11)
+    // Demo content is never indexed; production sets SITE_INDEXABLE=true at launch (S11).
+    robots:
+      process.env.SITE_INDEXABLE === 'true'
+        ? { index: true, follow: true }
+        : { index: false, follow: false },
+    alternates: { languages: { pl: '/', en: '/en' } },
   };
 }
 
@@ -55,17 +61,34 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const [t, cookieStore, allMessages] = await Promise.all([
+  const [t, cookieStore, allMessages, nonce] = await Promise.all([
     getTranslations('nav'),
     cookies(),
     getMessages(),
+    headers().then((h) => h.get('x-nonce') ?? undefined),
   ]);
+  const site = process.env.APP_URL ?? 'http://localhost:3000';
+  const organization = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: process.env.BRAND_NAME ?? '3dmini-store',
+    url: site,
+  };
   // Only the namespaces used by client islands are shipped to the browser.
   const clientMessages: AbstractIntlMessages = Object.fromEntries(
-    ['nav', 'cart', 'checkout', 'order', 'account', 'help', 'consent', 'errors', 'pay'].map((k) => [
-      k,
-      allMessages[k],
-    ]),
+    [
+      'nav',
+      'cart',
+      'checkout',
+      'order',
+      'account',
+      'help',
+      'consent',
+      'errors',
+      'pay',
+      'product',
+      'viewer',
+    ].map((k) => [k, allMessages[k]]),
   );
   const consent = cookieStore.get('consent')?.value ?? null;
   // Explicit light/dark choice is rendered on the server (no flash); 'system' follows the OS.
@@ -77,6 +100,13 @@ export default async function LocaleLayout({
       className={`${geist.variable} ${geistMono.variable} ${shoulders.variable}`}
     >
       <body className="min-h-dvh">
+        <script
+          type="application/ld+json"
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organization).replace(/</g, '\\u003c'),
+          }}
+        />
         <a
           href="#main"
           className="focus:rounded-pill focus:bg-accent focus:text-accent-ink sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2"
@@ -90,6 +120,12 @@ export default async function LocaleLayout({
           </main>
           <SiteFooter locale={locale} />
           <ConsentBanner initial={consent === 'all' || consent === 'necessary' ? consent : null} />
+          <Analytics
+            ga4Id={process.env.GA4_MEASUREMENT_ID}
+            posthogKey={process.env.POSTHOG_KEY}
+            posthogHost={process.env.POSTHOG_HOST}
+            nonce={nonce}
+          />
         </Providers>
       </body>
     </html>

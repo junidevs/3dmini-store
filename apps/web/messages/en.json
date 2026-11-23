@@ -50,7 +50,21 @@
     "cartSoon": "Cart and checkout arrive in the next slices (S4-S6).",
     "safety": "Collector item for ages 14+. Not a toy. Contains small parts.",
     "vatNote": "Price includes VAT.",
-    "vatExemptNote": "Seller is VAT-exempt (art. 113(1) Polish VAT Act)."
+    "vatExemptNote": "Seller is VAT-exempt (art. 113(1) Polish VAT Act).",
+    "wishlist": "Add to wishlist",
+    "wishlisted": "On your wishlist",
+    "alertTitle": "Notify me when available",
+    "alertText": "We send one email when it is back. No newsletter.",
+    "alertJoin": "Notify me",
+    "alertJoined": "Done - we will email you when it is back.",
+    "waitlistTitle": "Drop waitlist",
+    "waitlistJoin": "Join",
+    "waitlistJoined": "You are on the list - position {position}. We will email you when the drop opens.",
+    "dropOpens": "Drop opens in",
+    "days": "days",
+    "hours": "hrs",
+    "minutes": "min",
+    "seconds": "sec"
   },
   "category": {
     "empty": "No products in this category."
@@ -62,7 +76,11 @@
     "contact": "Contact",
     "privacy": "Privacy",
     "withdrawal": "Withdrawal from contract",
-    "lookup": "Track order"
+    "lookup": "Track order",
+    "shipping": "Shipping and payment",
+    "accessibility": "Accessibility",
+    "imprint": "Seller details",
+    "cookies": "Cookie settings"
   },
   "notFound": {
     "title": "Page not found",
@@ -81,7 +99,10 @@
     "reset": "Default view",
     "height": "Scale",
     "quality": "3D quality",
-    "description": "Interactive 3D model of the miniature. The same miniature is shown in the photos."
+    "description": "Interactive 3D model of the miniature. The same miniature is shown in the photos.",
+    "arView": "View in your space (AR)",
+    "arTrueSize": "AR - true size",
+    "arDisplay": "AR - enlarged"
   },
   "cart": {
     "title": "Cart",
@@ -260,7 +281,38 @@
       "cancelled": "Cancelled",
       "returned": "Returned",
       "refunded": "Refunded"
-    }
+    },
+    "reorder": "Order again",
+    "reordered": "Added to cart: {count}.",
+    "reorderSkipped": "Some items are unavailable.",
+    "wizardTitle": "How can we help?",
+    "wizard": {
+      "where_is_order": "Where is my parcel?",
+      "cancel": "I want to cancel",
+      "withdraw": "I want to return (14 days)",
+      "damaged": "It arrived damaged",
+      "missing_part": "A part is missing",
+      "invoice": "I need an invoice",
+      "change_address": "Change address",
+      "other": "Something else"
+    },
+    "wizardTracking": "Your parcel is on its way. Tracking number:",
+    "wizardEta": "The parcel has not left yet. Estimated delivery: {from} - {to}.",
+    "wizardCancel": "The order is not in production yet - you can cancel it yourself.",
+    "wizardWithdraw": "You can withdraw from the contract without giving a reason.",
+    "wizardClaim": "Report the damage with photos - we usually send a replacement part.",
+    "wizardSpare": "We will send the missing part - report it in the claim form (type: missing part).",
+    "wizardTicket": {
+      "in_production": "The order is already in production - write to us and we will check what we can do.",
+      "not_delivered_or_expired": "Withdrawal is possible after delivery and for 14 days - write if you have a question.",
+      "not_shipped": "The parcel has not shipped yet - you can claim after it arrives.",
+      "not_paid": "The invoice is available after payment.",
+      "address_change_possible": "We can change the address before packing - write to us.",
+      "address_change_too_late": "The parcel is being packed - write and we will try to help.",
+      "other": "Describe the problem - we reply within 1 business day."
+    },
+    "wizardSolved": "This solved my problem",
+    "wizardStill": "I still need help"
   },
   "account": {
     "title": "Account",
@@ -275,7 +327,38 @@
     "logout": "Sign out",
     "invalid": "The sign-in link is invalid or expired.",
     "guestHint": "Bought as a guest?",
-    "confirm": "Sign in"
+    "confirm": "Sign in",
+    "or": "or",
+    "passkeySignIn": "Sign in with a passkey",
+    "passkeys": "Passkeys",
+    "passkeysText": "Sign in with your fingerprint, face or device PIN - no password and no waiting for an email.",
+    "passkey": "Passkey",
+    "addPasskey": "Add a passkey",
+    "passkeyUnsupported": "This browser does not support passkeys.",
+    "addedOn": "added",
+    "lastUsed": "last used",
+    "remove": "Remove",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved.",
+    "addresses": "Addresses and invoice details",
+    "noAddresses": "No saved addresses.",
+    "addAddress": "Add address",
+    "label": "Label (e.g. Home)",
+    "country": "Country (code, e.g. PL)",
+    "default": "default",
+    "makeDefault": "Make default",
+    "wishlist": "Wishlist",
+    "noWishlist": "Your wishlist is empty.",
+    "privacy": "Data and privacy",
+    "name": "Full name",
+    "marketing": "Send me news about new releases and drops (you can withdraw consent at any time).",
+    "gdprText": "You can download all your data (JSON) or delete the account. Orders and invoices are kept for 5 years as tax law requires - after deletion they are no longer linked to an account.",
+    "export": "Download my data",
+    "delete": "Delete account",
+    "deleteConfirm": "Yes, delete my account permanently",
+    "deleteWarning": "This cannot be undone."
   },
   "help": {
     "title": "Help",

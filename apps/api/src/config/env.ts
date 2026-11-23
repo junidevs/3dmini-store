@@ -32,8 +32,6 @@ const schema = z
     STRIPE_WEBHOOK_SECRET: z.string().optional(),
     /** WebAuthn relying party id = registrable domain of APP_URL (localhost locally). */
     WEBAUTHN_RP_ID: z.string().optional(),
-    /** IndexNow key (also served by the storefront at /<key>.txt); empty = no pings. */
-    INDEXNOW_KEY: z.string().optional(),
     UPLOAD_MAX_BYTES: z.coerce.number().int().min(1_000_000).max(100_000_000).default(25_000_000),
   })
   .superRefine((env, ctx) => {

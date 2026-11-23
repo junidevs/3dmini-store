@@ -1,15 +1,21 @@
 'use client';
 
 import { Badge, Button } from '@3dmini/ui';
+import {
+  browserSupportsWebAuthn,
+  startAuthentication,
+  startRegistration,
+} from '@simplewebauthn/browser';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { api } from '../lib/client-api';
-import { Field, Notice, PageTitle, formText, problemOf, useDate, useMoney } from './fields';
+import { useClientValue } from '../lib/use-client';
+import { Check, Field, Notice, PageTitle, formText, problemOf, useDate, useMoney } from './fields';
 
 interface Account {
-  customer: { id: string; email: string; name: string | null } | null;
+  customer: { id: string; email: string; name: string | null; marketingConsent: boolean } | null;
   orders?: {
     number: string;
     status: string;
@@ -18,6 +24,28 @@ interface Account {
     createdAt: string;
   }[];
   sessions?: { id: string; createdAt: string; lastSeenAt: string; userAgent: string | null }[];
+}
+
+interface SavedAddress {
+  id: string;
+  label: string;
+  isDefault: boolean;
+  address: { name: string; line1: string; city: string; postalCode: string; countryCode: string };
+  company: { company: string; nip: string } | null;
+}
+
+interface Passkey {
+  id: string;
+  name: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+interface WishItem {
+  productId: string;
+  slug: string;
+  name: string;
+  availability: string;
 }
 
 function device(ua: string | null): string {
@@ -45,7 +73,482 @@ function device(ua: string | null): string {
   return [browser, os].filter(Boolean).join(' · ');
 }
 
-/** Passwordless account (magic link): orders history and active sessions with revoke. */
+function useWebAuthn(): boolean {
+  return useClientValue(() => browserSupportsWebAuthn(), false);
+}
+
+function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="text-lg font-medium tracking-tight">
+      {children}
+    </h2>
+  );
+}
+
+/** Sign in with a passkey (discoverable credential, no e-mail needed). */
+function PasskeySignIn() {
+  const t = useTranslations('account');
+  const te = useTranslations('errors');
+  const locale = useLocale() as AppLocale;
+  const supported = useWebAuthn();
+  const signIn = useMutation({
+    mutationFn: async () => {
+      const { challengeId, options } = await api<{ challengeId: string; options: never }>(
+        '/auth/passkey/options',
+        { method: 'POST' },
+      );
+      const response = await startAuthentication({ optionsJSON: options });
+      return api('/auth/passkey', { method: 'POST', body: { challengeId, response } });
+    },
+    onSuccess: () => {
+      window.location.href = hrefFor(locale, 'account');
+    },
+  });
+  if (!supported) return null;
+  return (
+    <div className="grid gap-3">
+      <div className="text-ink-muted flex items-center gap-3 text-xs">
+        <span className="bg-line h-px flex-1" />
+        {t('or')}
+        <span className="bg-line h-px flex-1" />
+      </div>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          signIn.mutate();
+        }}
+        disabled={signIn.isPending}
+      >
+        {t('passkeySignIn')}
+      </Button>
+      {signIn.isError ? (
+        <Notice tone="error">{problemOf(signIn.error, te('generic')).message}</Notice>
+      ) : null}
+    </div>
+  );
+}
+
+function Passkeys() {
+  const t = useTranslations('account');
+  const te = useTranslations('errors');
+  const date = useDate();
+  const qc = useQueryClient();
+  const supported = useWebAuthn();
+  const list = useQuery({
+    queryKey: ['passkeys'],
+    queryFn: () => api<Passkey[]>('/account/passkeys'),
+  });
+  const add = useMutation({
+    mutationFn: async () => {
+      const { challengeId, options } = await api<{ challengeId: string; options: never }>(
+        '/account/passkeys/options',
+        { method: 'POST' },
+      );
+      const response = await startRegistration({ optionsJSON: options });
+      return api('/account/passkeys', {
+        method: 'POST',
+        body: { challengeId, response, name: device(navigator.userAgent) },
+      });
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['passkeys'] }),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) =>
+      api(`/account/passkeys/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['passkeys'] }),
+  });
+  return (
+    <section aria-labelledby="passkeys-h" className="grid gap-4">
+      <SectionTitle id="passkeys-h">{t('passkeys')}</SectionTitle>
+      <p className="text-ink-muted text-sm">{t('passkeysText')}</p>
+      {list.data?.length ? (
+        <ul className="border-line divide-line divide-y rounded-lg border text-sm">
+          {list.data.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3">
+              <span className="grid">
+                <span>{p.name || t('passkey')}</span>
+                <span className="text-ink-muted text-xs">
+                  {t('addedOn')} {date(p.createdAt)}
+                  {p.lastUsedAt ? ` · ${t('lastUsed')} ${date(p.lastUsedAt, true)}` : ''}
+                </span>
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  remove.mutate(p.id);
+                }}
+                disabled={remove.isPending}
+              >
+                {t('remove')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {supported ? (
+        <div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              add.mutate();
+            }}
+            disabled={add.isPending}
+          >
+            {t('addPasskey')}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-ink-muted text-xs">{t('passkeyUnsupported')}</p>
+      )}
+      {add.isError ? (
+        <Notice tone="error">{problemOf(add.error, te('generic')).message}</Notice>
+      ) : null}
+    </section>
+  );
+}
+
+function Addresses() {
+  const t = useTranslations('account');
+  const tc = useTranslations('checkout');
+  const te = useTranslations('errors');
+  const qc = useQueryClient();
+  const [editing, setEditing] = useState<SavedAddress | 'new' | null>(null);
+  const list = useQuery({
+    queryKey: ['addresses'],
+    queryFn: () => api<SavedAddress[]>('/account/addresses'),
+  });
+  const save = useMutation({
+    mutationFn: (f: FormData) => {
+      const company = formText(f, 'company');
+      const body = {
+        label: formText(f, 'label'),
+        isDefault: f.get('isDefault') === 'on',
+        address: {
+          name: formText(f, 'name'),
+          line1: formText(f, 'line1'),
+          city: formText(f, 'city'),
+          postalCode: formText(f, 'postalCode'),
+          countryCode: formText(f, 'countryCode').toUpperCase() || 'PL',
+        },
+        company: company ? { company, nip: formText(f, 'nip').replace(/\D/g, '') } : null,
+      };
+      return editing && editing !== 'new'
+        ? api(`/account/addresses/${editing.id}`, { method: 'PUT', body })
+        : api('/account/addresses', { method: 'POST', body });
+    },
+    onSuccess: () => {
+      setEditing(null);
+      void qc.invalidateQueries({ queryKey: ['addresses'] });
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api(`/account/addresses/${id}`, { method: 'DELETE' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['addresses'] }),
+  });
+  const current = editing && editing !== 'new' ? editing : null;
+  const problem = save.isError ? problemOf(save.error, te('generic')) : null;
+  return (
+    <section aria-labelledby="addresses-h" className="grid gap-4">
+      <SectionTitle id="addresses-h">{t('addresses')}</SectionTitle>
+      {list.data?.length ? (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {list.data.map((a) => (
+            <li key={a.id} className="border-line grid gap-1 rounded-lg border p-4 text-sm">
+              <span className="flex items-center gap-2 font-medium">
+                {a.label || a.address.name}
+                {a.isDefault ? <Badge>{t('default')}</Badge> : null}
+              </span>
+              <span className="text-ink-muted">
+                {a.address.name}, {a.address.line1}, {a.address.postalCode} {a.address.city},{' '}
+                {a.address.countryCode}
+              </span>
+              {a.company ? (
+                <span className="text-ink-muted">
+                  {a.company.company} · NIP {a.company.nip}
+                </span>
+              ) : null}
+              <span className="mt-2 flex gap-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setEditing(a);
+                  }}
+                >
+                  {t('edit')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    remove.mutate(a.id);
+                  }}
+                >
+                  {t('remove')}
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-ink-muted text-sm">{t('noAddresses')}</p>
+      )}
+      {editing ? (
+        <form
+          key={current?.id ?? 'new'}
+          className="border-line grid gap-3 rounded-lg border p-5 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save.mutate(new FormData(e.currentTarget));
+          }}
+        >
+          <Field label={t('label')} name="label" defaultValue={current?.label ?? ''} />
+          <Field
+            label={tc('name')}
+            name="name"
+            required
+            autoComplete="name"
+            defaultValue={current?.address.name ?? ''}
+          />
+          <Field
+            label={tc('line1')}
+            name="line1"
+            required
+            autoComplete="address-line1"
+            defaultValue={current?.address.line1 ?? ''}
+          />
+          <Field
+            label={tc('postal')}
+            name="postalCode"
+            required
+            autoComplete="postal-code"
+            defaultValue={current?.address.postalCode ?? ''}
+            error={problem?.fields['address.postalCode']}
+          />
+          <Field
+            label={tc('city')}
+            name="city"
+            required
+            autoComplete="address-level2"
+            defaultValue={current?.address.city ?? ''}
+          />
+          <Field
+            label={t('country')}
+            name="countryCode"
+            maxLength={2}
+            required
+            defaultValue={current?.address.countryCode ?? 'PL'}
+          />
+          <Field
+            label={tc('company')}
+            name="company"
+            defaultValue={current?.company?.company ?? ''}
+          />
+          <Field
+            label="NIP"
+            name="nip"
+            inputMode="numeric"
+            defaultValue={current?.company?.nip ?? ''}
+            error={problem?.fields['company.nip']}
+          />
+          <div className="sm:col-span-2">
+            <Check
+              name="isDefault"
+              defaultChecked={current?.isDefault ?? false}
+              label={t('makeDefault')}
+            />
+          </div>
+          {problem ? (
+            <div className="sm:col-span-2">
+              <Notice tone="error">{problem.message}</Notice>
+            </div>
+          ) : null}
+          <div className="flex gap-2 sm:col-span-2">
+            <Button type="submit" size="sm" disabled={save.isPending}>
+              {t('save')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setEditing(null);
+              }}
+            >
+              {t('cancel')}
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setEditing('new');
+            }}
+          >
+            {t('addAddress')}
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Wishlist() {
+  const t = useTranslations('account');
+  const locale = useLocale() as AppLocale;
+  const qc = useQueryClient();
+  const list = useQuery({
+    queryKey: ['wishlist', locale],
+    queryFn: () => api<WishItem[]>(`/account/wishlist?locale=${locale}`),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api(`/account/wishlist/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['wishlist'] });
+      void qc.invalidateQueries({ queryKey: ['wishlist-ids'] });
+    },
+  });
+  return (
+    <section aria-labelledby="wishlist-h" className="grid gap-4">
+      <SectionTitle id="wishlist-h">{t('wishlist')}</SectionTitle>
+      {list.data?.length ? (
+        <ul className="border-line divide-line divide-y rounded-lg border text-sm">
+          {list.data.map((w) => (
+            <li key={w.productId} className="flex items-center justify-between gap-3 px-5 py-3">
+              <a
+                href={hrefFor(locale, 'product', w.slug)}
+                className="underline-offset-4 hover:underline"
+              >
+                {w.name}
+              </a>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  remove.mutate(w.productId);
+                }}
+              >
+                {t('remove')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-ink-muted text-sm">{t('noWishlist')}</p>
+      )}
+    </section>
+  );
+}
+
+function Privacy({ customer }: { customer: NonNullable<Account['customer']> }) {
+  const t = useTranslations('account');
+  const te = useTranslations('errors');
+  const locale = useLocale() as AppLocale;
+  const qc = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const profile = useMutation({
+    mutationFn: (f: FormData) =>
+      api('/account/profile', {
+        method: 'PUT',
+        body: { name: formText(f, 'name') || null, marketingConsent: f.get('marketing') === 'on' },
+      }),
+    onSuccess: () => {
+      setSaved(true);
+      void qc.invalidateQueries({ queryKey: ['account'] });
+    },
+  });
+  const del = useMutation({
+    mutationFn: () => api('/account/delete', { method: 'POST', body: { confirm: 'DELETE' } }),
+    onSuccess: () => {
+      window.location.href = hrefFor(locale, 'home');
+    },
+  });
+  return (
+    <section aria-labelledby="privacy-h" className="grid gap-4">
+      <SectionTitle id="privacy-h">{t('privacy')}</SectionTitle>
+      <form
+        className="grid max-w-md gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSaved(false);
+          profile.mutate(new FormData(e.currentTarget));
+        }}
+      >
+        <Field
+          label={t('name')}
+          name="name"
+          defaultValue={customer.name ?? ''}
+          autoComplete="name"
+        />
+        <Check name="marketing" defaultChecked={customer.marketingConsent} label={t('marketing')} />
+        {saved ? <Notice tone="success">{t('saved')}</Notice> : null}
+        <div>
+          <Button type="submit" size="sm" disabled={profile.isPending}>
+            {t('save')}
+          </Button>
+        </div>
+      </form>
+      <div className="border-line grid gap-3 rounded-lg border p-5 text-sm">
+        <p className="text-ink-muted">{t('gdprText')}</p>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="/api/account/export"
+            className="border-line rounded-pill inline-flex h-9 items-center border px-4"
+            download
+          >
+            {t('export')}
+          </a>
+          {confirming ? (
+            <>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="border-danger text-danger"
+                onClick={() => {
+                  del.mutate();
+                }}
+                disabled={del.isPending}
+              >
+                {t('deleteConfirm')}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setConfirming(false);
+                }}
+              >
+                {t('cancel')}
+              </Button>
+            </>
+          ) : (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setConfirming(true);
+              }}
+            >
+              {t('delete')}
+            </Button>
+          )}
+        </div>
+        {confirming ? <p className="text-danger text-xs">{t('deleteWarning')}</p> : null}
+        {del.isError ? (
+          <Notice tone="error">{problemOf(del.error, te('generic')).message}</Notice>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+/** Passwordless account: orders, wishlist, addresses, passkeys, devices, privacy (GDPR). */
 export function AccountView() {
   const t = useTranslations('account');
   const to = useTranslations('order');
@@ -72,7 +575,13 @@ export function AccountView() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['account'] }),
   });
 
-  if (account.isLoading) return <p className="text-ink-muted py-24 text-center text-sm">…</p>;
+  if (account.isLoading)
+    return (
+      <div className="mx-auto grid w-full max-w-md gap-4 py-16" aria-busy="true">
+        <div className="bg-tile h-9 w-40 animate-pulse rounded-md" />
+        <div className="bg-tile h-24 animate-pulse rounded-lg" />
+      </div>
+    );
   const data = account.data;
   if (!data?.customer) {
     return (
@@ -89,7 +598,13 @@ export function AccountView() {
               request.mutate(formText(new FormData(e.currentTarget), 'email'));
             }}
           >
-            <Field label="E-mail" name="email" type="email" required autoComplete="email" />
+            <Field
+              label="E-mail"
+              name="email"
+              type="email"
+              required
+              autoComplete="email webauthn"
+            />
             {request.isError ? (
               <Notice tone="error">{problemOf(request.error, te('generic')).message}</Notice>
             ) : null}
@@ -98,6 +613,7 @@ export function AccountView() {
             </Button>
           </form>
         )}
+        <PasskeySignIn />
         <p className="text-ink-muted text-sm">
           {t('guestHint')}{' '}
           <a href={hrefFor(locale, 'order')} className="underline underline-offset-4">
@@ -123,9 +639,7 @@ export function AccountView() {
         </Button>
       </div>
       <section aria-labelledby="orders-h" className="grid gap-4">
-        <h2 id="orders-h" className="text-lg font-medium tracking-tight">
-          {t('orders')}
-        </h2>
+        <SectionTitle id="orders-h">{t('orders')}</SectionTitle>
         {data.orders?.length ? (
           <ul className="border-line divide-line divide-y rounded-lg border">
             {data.orders.map((o) => (
@@ -152,10 +666,11 @@ export function AccountView() {
           <p className="text-ink-muted text-sm">{t('noOrders')}</p>
         )}
       </section>
+      <Wishlist />
+      <Addresses />
+      <Passkeys />
       <section aria-labelledby="sessions-h" className="grid gap-4">
-        <h2 id="sessions-h" className="text-lg font-medium tracking-tight">
-          {t('sessions')}
-        </h2>
+        <SectionTitle id="sessions-h">{t('sessions')}</SectionTitle>
         <ul className="border-line divide-line divide-y rounded-lg border text-sm">
           {data.sessions?.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3 px-5 py-3">
@@ -177,6 +692,7 @@ export function AccountView() {
           ))}
         </ul>
       </section>
+      <Privacy customer={data.customer} />
     </div>
   );
 }

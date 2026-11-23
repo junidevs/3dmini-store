@@ -7,6 +7,13 @@ import { type AppLocale, hrefFor } from '../../../../i18n/routing';
 import { ApiNotFound, api } from '../../../../lib/api';
 import { ProductViewer } from '../../../../components/product-viewer';
 import { AddToCart } from '../../../../components/cart';
+import {
+  ArButtons,
+  DropCountdown,
+  StockAlertForm,
+  WishlistButton,
+} from '../../../../components/product-extras';
+import { TrackView } from '../../../../components/track-view';
 
 type Params = Promise<{ locale: AppLocale; slug: string }>;
 
@@ -38,7 +45,39 @@ function productJsonLd(product: Awaited<ReturnType<typeof api.product>>, locale:
               ? 'https://schema.org/InStock'
               : 'https://schema.org/OutOfStock',
         itemCondition: 'https://schema.org/NewCondition',
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'PL',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 14,
+          returnMethod: 'https://schema.org/ReturnByMail',
+        },
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'PL' },
+        },
       })),
+  };
+}
+
+function breadcrumbJsonLd(product: Awaited<ReturnType<typeof api.product>>, locale: AppLocale) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: product.category.name,
+        item: `${SITE}${hrefFor(locale, 'category', product.category.slug)}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: product.name,
+        item: `${SITE}${hrefFor(locale, 'product', product.slug)}`,
+      },
+    ],
   };
 }
 
@@ -103,9 +142,13 @@ export default async function ProductPage({ params }: { params: Params }) {
         nonce={nonce}
         // JSON-LD from our own data; '<' escaped so the payload cannot close the script tag.
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productJsonLd(product, locale)).replace(/</g, '\\u003c'),
+          __html: JSON.stringify([
+            productJsonLd(product, locale),
+            breadcrumbJsonLd(product, locale),
+          ]).replace(/</g, '\\u003c'),
         }}
       />
+      <TrackView event="product_view" props={{ product: product.slug }} />
       <nav aria-label="breadcrumb" className="text-ink-muted mb-6 text-sm">
         <a href={hrefFor(locale, 'category', product.category.slug)} className="hover:underline">
           {product.category.name}
@@ -122,6 +165,14 @@ export default async function ProductPage({ params }: { params: Params }) {
                 scalesMm={scales}
                 labels={viewerLabels}
               />
+              <div className="mt-3">
+                <ArButtons
+                  glbUrl={model.url}
+                  usdzUrl={product.media.find((m) => m.kind === 'usdz')?.url}
+                  posterUrl={poster?.url}
+                  title={product.name}
+                />
+              </div>
             </div>
           ) : null}
           {gallery
@@ -174,22 +225,37 @@ export default async function ProductPage({ params }: { params: Params }) {
           ) : null}
           <p className="text-ink-muted">{product.description}</p>
 
-          <AddToCart
-            variants={product.variants.map((v) => ({
-              id: v.id,
-              scaleMm: v.scaleMm,
-              finish: v.finish,
-              priceMinor: v.price?.current.amountMinor ?? null,
-              compareAtMinor: v.price?.compareAt?.amountMinor ?? null,
-              available: v.available,
-            }))}
-            currency={product.priceFrom?.current.currency ?? 'PLN'}
-            availability={product.availability}
-            limitedCap={
-              product.isLimited ? Number(settings['drops.max_units_per_customer'] ?? 2) : null
-            }
-            labels={{ painted: t('painted'), unpainted: t('unpainted'), add: t('addToCart') }}
-          />
+          {product.dropAt ? (
+            <>
+              <DropCountdown at={product.dropAt} />
+              <StockAlertForm productId={product.id} kind="drop" />
+            </>
+          ) : (
+            <AddToCart
+              variants={product.variants.map((v) => ({
+                id: v.id,
+                scaleMm: v.scaleMm,
+                finish: v.finish,
+                priceMinor: v.price?.current.amountMinor ?? null,
+                compareAtMinor: v.price?.compareAt?.amountMinor ?? null,
+                available: v.available,
+              }))}
+              currency={product.priceFrom?.current.currency ?? 'PLN'}
+              availability={product.availability}
+              limitedCap={
+                product.isLimited ? Number(settings['drops.max_units_per_customer'] ?? 2) : null
+              }
+              labels={{ painted: t('painted'), unpainted: t('unpainted'), add: t('addToCart') }}
+            />
+          )}
+          {!product.dropAt &&
+          product.availability === 'in_stock' &&
+          product.variants.every((v) => v.available === 0) ? (
+            <StockAlertForm productId={product.id} kind="back_in_stock" />
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <WishlistButton productId={product.id} />
+          </div>
 
           <dl className="tabular border-line grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-4 text-sm">
             <dt className="text-ink-muted">{t('parts')}</dt>

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type SubmitEvent, useState } from 'react';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { type Cart, api } from '../lib/client-api';
+import { readAttribution, track } from './analytics';
 import { useCart } from './cart';
 import {
   Check,
@@ -53,6 +54,21 @@ export function localizePay(url: string, locale: AppLocale): string {
 }
 
 /**
+ * Where to send the buyer for a payment: Stripe hosted Checkout URLs (absolute) are used as
+ * they are; the local simulator page gets the order number and lookup token appended.
+ */
+export function paymentHref(
+  url: string,
+  locale: AppLocale,
+  number: string,
+  token: string | null,
+): string {
+  if (/^https?:\/\//.test(url)) return url;
+  const tail = `&n=${encodeURIComponent(number)}${token ? `&t=${encodeURIComponent(token)}` : ''}`;
+  return `${localizePay(url, locale)}${tail}`;
+}
+
+/**
  * Single-page checkout. Country and currency come from the header choice (ADR-0002 /
  * decision 10) and are only confirmed here. All amounts shown are computed by the API; the
  * browser never sends a price (Semgrep no-client-price-fields).
@@ -93,10 +109,10 @@ export function CheckoutForm() {
       api<CheckoutResult>('/checkout', { method: 'POST', body, idempotencyKey }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: ['cart'] });
-      const tail = `t=${encodeURIComponent(r.lookupToken)}`;
+      track('purchase', { method: payment, value: summary.data?.pricing.totalMinor ?? 0 });
       window.location.href = r.payment
-        ? `${localizePay(r.payment.url, locale)}&${tail}&n=${encodeURIComponent(r.number)}`
-        : `${hrefFor(locale, 'order', r.number)}?${tail}&placed=1`;
+        ? paymentHref(r.payment.url, locale, r.number, r.lookupToken)
+        : `${hrefFor(locale, 'order', r.number)}?t=${encodeURIComponent(r.lookupToken)}&placed=1`;
     },
     onError: (e) => {
       setFieldErrors(problemOf(e, te('generic')).fields);
@@ -151,6 +167,7 @@ export function CheckoutForm() {
       invoice: wantInvoice ? { company: s('company'), nip } : undefined,
       consents: { terms: f.get('terms') === 'on', marketing: f.get('marketing') === 'on' },
       locale,
+      attribution: readAttribution(),
     });
   }
 
