@@ -282,18 +282,7 @@ export class AccountService {
         customerId: input.customerId,
       })
       .onConflictDoNothing();
-    const [mine] = await this.db
-      .select({ createdAt: stockAlerts.createdAt })
-      .from(stockAlerts)
-      .where(
-        and(
-          eq(stockAlerts.email, email),
-          eq(stockAlerts.productId, p.id),
-          eq(stockAlerts.kind, input.kind),
-          isNull(stockAlerts.notifiedAt),
-        ),
-      )
-      .limit(1);
+    // Position computed in SQL: timestamps have microsecond precision (JS Date only ms).
     const [{ n } = { n: 1 }] = await this.db
       .select({ n: sql<number>`count(*)::int` })
       .from(stockAlerts)
@@ -302,7 +291,7 @@ export class AccountService {
           eq(stockAlerts.productId, p.id),
           eq(stockAlerts.kind, input.kind),
           isNull(stockAlerts.notifiedAt),
-          sql`${stockAlerts.createdAt} <= ${mine?.createdAt ?? new Date()}`,
+          sql`${stockAlerts.createdAt} <= (select a.created_at from stock_alerts a where a.email = ${email} and a.product_id = ${p.id} and a.kind = ${input.kind} and a.notified_at is null limit 1)`,
         ),
       );
     return { position: n };
