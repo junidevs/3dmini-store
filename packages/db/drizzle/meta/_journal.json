@@ -29,6 +29,13 @@
       "when": 1795397301936,
       "tag": "0003_commerce",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795415363821,
+      "tag": "0004_launch_completion",
+      "breakpoints": true
     }
   ]
 }

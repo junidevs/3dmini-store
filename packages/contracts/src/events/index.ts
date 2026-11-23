@@ -35,6 +35,14 @@ export const eventPayloads = {
   'returns.claim_submitted': z.object({ orderId: z.uuid(), claimId: z.uuid() }).strict(),
   'support.ticket_created': z.object({ ticketId: z.uuid() }).strict(),
   'support.ticket_replied': z.object({ ticketId: z.uuid() }).strict(),
+  'identity.signed_in': z
+    .object({
+      customerId: z.uuid(),
+      method: z.enum(['magic_link', 'passkey']),
+      device: z.string().max(300),
+    })
+    .strict(),
+  'catalog.back_in_stock': z.object({ productId: z.uuid() }).strict(),
   'identity.magic_link_requested': z
     .object({ email: z.email(), token: z.string(), locale: z.enum(['pl', 'en']) })
     .strict(),

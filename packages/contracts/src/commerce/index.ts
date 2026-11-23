@@ -171,6 +171,34 @@ export const nipSchema = z
     return sum % 11 === Number(nip[9]);
   }, 'invalid NIP checksum');
 
+// ------------------------------------------------------------------ attribution (S11)
+const utm = z.string().trim().max(200);
+export const attributionSchema = z
+  .object({
+    utm_source: utm.optional(),
+    utm_medium: utm.optional(),
+    utm_campaign: utm.optional(),
+    utm_term: utm.optional(),
+    utm_content: utm.optional(),
+    gclid: utm.optional(),
+    fbclid: utm.optional(),
+    msclkid: utm.optional(),
+    landing: z.string().trim().max(300).optional(),
+    referrer: z.string().trim().max(300).optional(),
+  })
+  .strict();
+export type Attribution = z.infer<typeof attributionSchema>;
+export const ATTRIBUTION_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+  'gclid',
+  'fbclid',
+  'msclkid',
+] as const;
+
 export const checkoutInputSchema = z
   .object({
     email: z.email().max(254),
@@ -189,6 +217,7 @@ export const checkoutInputSchema = z
       .optional(),
     consents: z.object({ terms: z.literal(true), marketing: z.boolean() }).strict(),
     locale: localeSchema,
+    attribution: attributionSchema.optional(),
   })
   .strict();
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;

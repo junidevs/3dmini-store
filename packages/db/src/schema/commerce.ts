@@ -294,6 +294,8 @@ export const shipments = pgTable(
     status: text().notNull().default('label_created'),
     weightGrams: integer(),
     packaging: jsonb(),
+    packoutPhotos: jsonb().$type<string[]>().notNull().default([]),
+    insuredValueMinor: money(),
     createdAt: createdAt(),
     shippedAt: tsNullable(),
     deliveredAt: tsNullable(),

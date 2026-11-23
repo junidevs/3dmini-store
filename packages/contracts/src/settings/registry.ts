@@ -158,6 +158,15 @@ export const settingsRegistry = {
     ownerRole: 'owner',
     public: false,
   }),
+  'finance.monthly_budget_cap': define({
+    schema: perCurrency,
+    default: { EUR: 6000 },
+    unit: 'minor/month',
+    description:
+      'Monthly spend cap for infrastructure and services (ADR-0018). Cost dashboard alerts at 50/80/100%.',
+    ownerRole: 'owner',
+    public: false,
+  }),
   'maintenance.message': define({
     schema: localized,
     default: { pl: '', en: '' },
