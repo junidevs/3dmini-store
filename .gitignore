@@ -67,3 +67,9 @@ worker-alive.tmp
 backend.hcl
 *.auto.tfvars
 *.auto.tfvars.json
+.lighthouseci/
+
+# Agent skills links (created by scripts/prepare.mjs from .agents/skills)
+/.claude/skills
+/.cursor/skills
+/.lighthouseci/

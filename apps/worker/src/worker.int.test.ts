@@ -15,7 +15,7 @@ import {
 import { SchedulesService } from './schedules.service.js';
 import type { INestApplicationContext } from '@nestjs/common';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadEnv } from './env.js';
 import { OutboxRelayService } from './outbox-relay.service.js';
@@ -68,8 +68,17 @@ describe('outbox relay + consumers', () => {
     expect(await relay.relayOnce()).toBe(0);
     const [row] = await handle.db.select().from(outboxEvents).where(eq(outboxEvents.id, event!.id));
     expect(row).toMatchObject({ status: 'published' });
+    // Every subscriber (event-log, seo.indexnow) processes it exactly once.
     await waitFor(
-      async () => (await handle.db.$count(inboxEvents, eq(inboxEvents.eventId, event!.id))) === 1,
+      async () =>
+        (await handle.db.$count(
+          inboxEvents,
+          and(eq(inboxEvents.eventId, event!.id), eq(inboxEvents.consumer, 'event-log')),
+        )) === 1 &&
+        (await handle.db.$count(
+          inboxEvents,
+          and(eq(inboxEvents.eventId, event!.id), eq(inboxEvents.consumer, 'seo.indexnow')),
+        )) === 1,
     );
   });
 

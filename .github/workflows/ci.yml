@@ -72,6 +72,28 @@ jobs:
         run: docker compose up -d --build
       - name: Smoke test
         run: bash scripts/smoke.sh
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from packageManager)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: End-to-end purchase flow (api + worker + Mailpit)
+        run: node scripts/e2e-flow.mjs
+      - name: Browser E2E + axe (Playwright Chromium)
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --project=chromium
+      - name: Lighthouse CI (performance budgets, ADR-0012 / nfr-and-budgets.md)
+        run: pnpm dlx @lhci/cli@0.16.1 autorun --config=lighthouserc.json
+      - name: Restore drill (dump -> throwaway container -> sanity queries)
+        run: bash scripts/restore-drill.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
       - name: Logs on failure
         if: failure()
         run: docker compose logs --tail 200

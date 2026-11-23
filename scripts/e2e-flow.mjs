@@ -214,4 +214,210 @@ check(
   mails.map((m) => m.Subject),
 );
 
+// ---------------------------------------------------------------- launch completion (ADR-0026)
+const adminRaw = async (method, path, body, type) => {
+  const res = await fetch(`${API}/v1/admin${path}`, {
+    method,
+    headers: { accept: 'application/json', ...(type ? { 'content-type': type } : {}) },
+    body,
+  });
+  const text = await res.text();
+  let data = text;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    /* csv */
+  }
+  return { status: res.status, data };
+};
+const mailSearch = async (query) => {
+  const r = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(query)}`);
+  return (await r.json()).messages ?? [];
+};
+
+const alert = await web('POST', '/stock-alerts', {
+  email,
+  productId: product.id,
+  kind: 'back_in_stock',
+  locale: 'pl',
+});
+check(
+  'stock alert sign-up returns a waitlist position',
+  alert.status === 201 && alert.data.position >= 1,
+  alert.data,
+);
+
+// Magic link sign-in: the token is read from the e-mail in Mailpit.
+check(
+  'magic link requested',
+  (await web('POST', '/auth/magic-link', { email, locale: 'pl' })).status === 204,
+);
+let token = null;
+for (let i = 0; i < 60 && !token; i += 1) {
+  const [msg] = await mailSearch(`to:"${email}" subject:"Zaloguj"`);
+  if (msg) {
+    const body = await (await fetch(`${MAILPIT}/api/v1/message/${msg.ID}`)).json();
+    token = /token=([A-Za-z0-9_-]{32,64})/.exec(body.Text ?? '')?.[1] ?? null;
+  }
+  if (!token) await new Promise((r) => setTimeout(r, 500));
+}
+check('magic link e-mail delivered', Boolean(token));
+const signIn = await web(
+  'POST',
+  '/auth/magic-link/verify',
+  { token },
+  { 'user-agent': `e2e-device/${Date.now()}` },
+);
+check('signed in (session cookie)', signIn.status === 200 && jar.has('sid'), signIn.data);
+const account = await web('GET', '/account');
+check(
+  'account lists the guest order',
+  account.data.orders?.some((o) => o.number === number),
+  account.data,
+);
+
+check('wishlist add', (await web('PUT', `/account/wishlist/${product.id}`)).status === 204);
+const ids = await web('GET', '/account/wishlist/ids');
+check('wishlist contains the product', ids.data.ids.includes(product.id), ids.data);
+const addr = await web('POST', '/account/addresses', {
+  label: 'Dom',
+  isDefault: true,
+  address: {
+    name: 'Jan Testowy',
+    line1: 'ul. Testowa 1',
+    city: 'Warszawa',
+    postalCode: '00-001',
+    countryCode: 'PL',
+  },
+  company: { company: 'Test Sp. z o.o.', nip: '5260250274' },
+});
+check('saved address with company NIP', addr.status === 201, addr.data);
+const badAddr = await web('POST', '/account/addresses', {
+  label: 'Zly',
+  address: {
+    name: 'Jan',
+    line1: 'ul. Testowa 1',
+    city: 'Warszawa',
+    postalCode: '00001',
+    countryCode: 'PL',
+  },
+});
+check('invalid postal code rejected', badAddr.status === 400, badAddr.data);
+check(
+  'profile + marketing consent saved',
+  (await web('PUT', '/account/profile', { name: 'Jan Testowy', marketingConsent: true })).status ===
+    204,
+);
+const exported = await web('GET', '/account/export');
+check(
+  'GDPR export contains orders and addresses',
+  exported.status === 200 &&
+    exported.data.orders.length >= 1 &&
+    exported.data.addresses.length === 1,
+);
+const pk = await web('POST', '/account/passkeys/options');
+check(
+  'passkey registration options issued',
+  pk.status === 200 && Boolean(pk.data.options.challenge && pk.data.challengeId),
+  pk.data,
+);
+const pkLogin = await web('POST', '/auth/passkey/options');
+check(
+  'passkey sign-in options issued for this host',
+  pkLogin.status === 200 && pkLogin.data.options.rpId === 'localhost',
+  pkLogin.data,
+);
+
+const re = await web('POST', `/orders/${number}/reorder`);
+check(
+  'reorder puts items back in the cart',
+  re.status === 200 && re.data.added + re.data.skipped.length >= 1,
+  re.data,
+);
+
+// Admin: production, reconciliation, CSV, schedules.
+check('admin attention counters', (await admin('GET', '/attention')).status === 200);
+const resins = await admin('GET', '/resins');
+const printers = await admin('GET', '/printers');
+check('production catalogs seeded', resins.data.length > 0 && printers.data.length > 0);
+const resin = resins.data[0];
+const job = await admin('POST', '/print-jobs', {
+  lineIds: [line.id],
+  printerId: printers.data[0].id,
+  resinId: resin.id,
+  resinMl: 25,
+});
+check('print job created', job.status === 201, job.data);
+const illegalJob = await admin('POST', `/print-jobs/${job.data.id}/move`, { to: 'qa_passed' });
+check('illegal print job transition rejected', illegalJob.status === 422);
+for (const to of ['printing', 'washed', 'cured', 'qa_passed']) {
+  const r = await admin('POST', `/print-jobs/${job.data.id}/move`, { to });
+  check(`print job -> ${to}`, r.status === 204, r.data);
+}
+const resinAfter = (await admin('GET', '/resins')).data.find((r) => r.id === resin.id);
+check(
+  'resin stock decremented by the plate',
+  resinAfter.stockMl === Math.max(0, resin.stockMl - 25),
+  resinAfter,
+);
+
+const detailR = await admin('GET', `/orders/${orderId}`);
+const paidMinor = detailR.data.payments.reduce((a, p) => a + p.amountMinor, 0);
+const refundedMinor = detailR.data.refunds.reduce((a, r) => a + r.amountMinor, 0);
+const csv = [
+  'order_number,type,gross,fee',
+  `${number},charge,${(paidMinor / 100).toFixed(2)},1.20`,
+  `${number},refund,-${(refundedMinor / 100).toFixed(2)},0`,
+  `${number},charge,1.00,0`,
+].join('\n');
+const payout = await adminRaw(
+  'POST',
+  `/payouts?provider=simulator&reference=e2e-${Date.now()}&paidOn=${new Date().toISOString().slice(0, 10)}&feeMinor=0`,
+  csv,
+  'text/csv; charset=utf-8',
+);
+check(
+  'payout imported (2 matched, 1 mismatch)',
+  payout.status === 201 && payout.data.matched === 2 && payout.data.mismatches.length === 1,
+  payout.data,
+);
+const tasks = await admin('GET', '/tasks?status=open');
+check(
+  'mismatch became an admin task',
+  tasks.data.some((t) => t.kind === 'reconciliation' && t.title.includes(number)),
+);
+
+const exportCsv = await adminRaw('GET', '/products.csv');
+check(
+  'product CSV export',
+  exportCsv.status === 200 && String(exportCsv.data).includes('sku,product_slug'),
+);
+const dry = await adminRaw('POST', '/products/import?dryRun=1', String(exportCsv.data), 'text/csv');
+check(
+  'CSV re-import dry run has no errors',
+  dry.status === 200 && dry.data.errors.length === 0 && dry.data.dryRun === true,
+  dry.data,
+);
+check('schedules overview', (await admin('GET', '/schedules')).status === 200);
+check('stock valuation', (await admin('GET', '/stock-valuation')).status === 200);
+check(
+  'stripe webhook refuses unsigned calls',
+  (await call(API, 'POST', '/v1/webhooks/stripe', { id: 'evt_x' })).status >= 400,
+);
+
+// New device sign-in sends a login alert (worker consumer identity.signed_in).
+let alertMail = false;
+for (let i = 0; i < 40 && !alertMail; i += 1) {
+  alertMail = (await mailSearch(`to:"${email}" subject:"Nowe logowanie"`)).length > 0;
+  if (!alertMail) await new Promise((r) => setTimeout(r, 500));
+}
+check('login alert e-mail for the new device', alertMail);
+check(
+  'account deletion',
+  (await web('POST', '/account/delete', { confirm: 'DELETE' })).status === 204,
+);
+check('session gone after deletion', (await web('GET', '/account')).data.customer === null);
+const stillThere = await web('GET', `/orders/${number}?t=${lookupToken}`);
+check('order kept for accounting after account deletion', stillThere.status === 200);
+
 console.log(`\nAll ${step} steps passed for order ${number}.`);

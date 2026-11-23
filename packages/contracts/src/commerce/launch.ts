@@ -179,7 +179,7 @@ export const payoutImportSchema = z
  * from the header (comma or semicolon - Polish Excel exports use semicolons).
  */
 export function parseCsv(input: string, maxRows = 5000): Record<string, string>[] {
-  const text = input.replace(/^﻿/, '');
+  const text = input.replace(/^\uFEFF/, '');
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
   const delimiter =
     (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
@@ -188,7 +188,7 @@ export function parseCsv(input: string, maxRows = 5000): Record<string, string>[
   let field = '';
   let quoted = false;
   for (let i = 0; i < text.length; i += 1) {
-    const c = text[i];
+    const c = text.charAt(i);
     if (quoted) {
       if (c === '"') {
         if (text[i + 1] === '"') {
@@ -221,7 +221,16 @@ export function parseCsv(input: string, maxRows = 5000): Record<string, string>[
 
 /** CSV cell escaping for exports; neutralises spreadsheet formula injection (=,+,-,@). */
 export function csvCell(value: unknown): string {
-  let s = value === null || value === undefined ? '' : String(value);
+  let s =
+    typeof value === 'string'
+      ? value
+      : typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint'
+        ? String(value)
+        : value instanceof Date
+          ? value.toISOString()
+          : value === null || value === undefined
+            ? ''
+            : JSON.stringify(value);
   if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
   return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
@@ -232,7 +241,7 @@ export function toCsv(header: readonly string[], rows: readonly (readonly unknow
 
 /** Amount like "123.45", "123,45" or "1 234,50" -> minor units (integer). */
 export function parseAmountMinor(raw: string): number {
-  const clean = raw.replace(/[\s ]/g, '').replace(',', '.');
+  const clean = raw.replace(/[\s\u00A0]/g, '').replace(',', '.');
   if (!/^-?\d+(\.\d{1,2})?$/.test(clean)) throw new Error(`invalid amount "${raw}"`);
   const negative = clean.startsWith('-');
   const [whole = '0', frac = ''] = clean.replace('-', '').split('.');
@@ -426,7 +435,7 @@ export function resolveHelp(
       return order.can.cancel
         ? { kind: 'ticket', reason: 'address_change_possible' }
         : { kind: 'ticket', reason: 'address_change_too_late' };
-    default:
+    case 'other':
       return { kind: 'ticket', reason: 'other' };
   }
 }
