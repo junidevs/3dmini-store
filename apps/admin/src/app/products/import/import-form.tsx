@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState } from 'react';
+import { toast } from '@3dmini/ui';
+import { useActionState, useEffect } from 'react';
 import { SubmitButton } from '../../../components/action-form';
 import { type ImportReport, importProducts } from '../../launch-actions';
 
@@ -11,6 +12,14 @@ export function ImportForm() {
     message: '',
   });
   const r = state.report;
+  useEffect(() => {
+    if (!state.message) return;
+    if (state.ok) toast.success(state.message);
+    else
+      toast.error(state.message, {
+        description: r?.errors.length ? `Błędy w wierszach: ${r.errors.length}.` : undefined,
+      });
+  }, [state, r]);
   return (
     <form action={action} className="grid gap-4">
       <label className="grid gap-1.5 text-sm">
@@ -36,11 +45,6 @@ export function ImportForm() {
       </fieldset>
       <div className="flex items-center gap-3">
         <SubmitButton>Wyślij plik</SubmitButton>
-        {state.message ? (
-          <p role="status" className={`text-xs ${state.ok ? 'text-success' : 'text-danger'}`}>
-            {state.message}
-          </p>
-        ) : null}
       </div>
       {r ? (
         <div className="border-line grid gap-2 rounded-md border p-4 text-sm">

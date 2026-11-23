@@ -14,18 +14,29 @@ const STATUS_PL: Record<number, string> = {
   401: 'Brak dostępu - zaloguj się ponownie.',
   403: 'Twoja rola nie pozwala na tę zmianę.',
   404: 'Nie znaleziono - odśwież stronę.',
-  409: 'Konflikt danych.',
+  409: 'Konflikt danych - ktoś zmienił je w międzyczasie albo wartość jest już zajęta.',
   413: 'Plik jest za duży.',
+  415: 'Nieobsługiwany format pliku.',
   422: 'Dane nie spełniają reguł platformy.',
+  429: 'Za dużo prób - odczekaj chwilę.',
+  502: 'API nie odpowiada - sprawdź, czy kontener api działa.',
+  503: 'Usługa chwilowo niedostępna - spróbuj za chwilę.',
+  504: 'API odpowiada zbyt wolno - spróbuj ponownie.',
 };
+
+/** Polish headline for a failed API call (+ the API's technical detail for the owner). */
+export function problemMessagePl(status: number, detail?: string): string {
+  const base =
+    STATUS_PL[status] ??
+    (status >= 500 ? 'Błąd serwera - szczegóły są w logach api.' : 'Nie udało się zapisać zmian.');
+  return detail ? `${base} ${detail}` : base;
+}
 
 export function toActionState(result: SendResult<unknown>, success: string): ActionState {
   if (result.ok) return { ok: true, message: success };
-  const base = STATUS_PL[result.status] ?? 'Nie udało się zapisać zmian.';
-  const detail = result.problem.detail ? ` ${result.problem.detail}` : '';
   return {
     ok: false,
-    message: `${base}${detail}`,
+    message: problemMessagePl(result.status, result.problem.detail),
     ...(result.problem.errors ? { errors: result.problem.errors } : {}),
   };
 }

@@ -1,8 +1,9 @@
-import { MODE_COOKIE, ModeToggle, parseColorMode } from '@3dmini/ui';
+import { MODE_COOKIE, ModeToggle, Toaster, parseColorMode } from '@3dmini/ui';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { cookies } from 'next/headers';
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
+import { FlashToaster } from '../components/flash-toaster';
 import { NavDrawer } from '../components/nav-drawer';
 import { type StaffMe, adminGet } from '../lib/api';
 import './globals.css';
@@ -84,6 +85,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             {children}
           </main>
         </div>
+        <Toaster label="Powiadomienia" />
+        <Suspense fallback={null}>
+          <FlashToaster />
+        </Suspense>
       </body>
     </html>
   );

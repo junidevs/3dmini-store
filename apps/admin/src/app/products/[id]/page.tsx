@@ -111,32 +111,6 @@ export default async function ProductPage({
           </div>
         }
       />
-      {sp.created ? (
-        <p className="text-success mb-4 text-sm">
-          Utworzono produkt. {product.variants.length === 0 ? 'Dodaj warianty i ceny. ' : null}
-          {product.media.length === 0 ? 'Dodaj zdjęcia i model 3D w zakładce Media.' : null}
-        </p>
-      ) : null}
-      {sp.warn ? (
-        <p role="alert" className="text-danger mb-4 text-sm">
-          Nie wszystko się zapisało:{' '}
-          {sp.warn
-            .split(',')
-            .map((w) =>
-              w === 'variant'
-                ? 'wariant (sprawdź, czy SKU jest unikalne)'
-                : w === 'price'
-                  ? 'cena'
-                  : w === 'stock'
-                    ? 'stan początkowy'
-                    : w.startsWith('media:')
-                      ? `pliki (${w.slice(6)}) - sprawdź format i rozmiar`
-                      : w,
-            )
-            .join(', ')}
-          .
-        </p>
-      ) : null}
 
       <nav
         className="border-line mb-8 flex [scrollbar-width:none] gap-6 overflow-x-auto overflow-y-hidden border-b text-sm [&::-webkit-scrollbar]:hidden"

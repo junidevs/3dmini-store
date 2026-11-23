@@ -8,15 +8,9 @@ import { CategoryFields } from '../category-fields';
 
 export const metadata = { title: 'Edycja kategorii' };
 
-export default async function CategoryPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string }>;
-}) {
+export default async function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
   await connection();
-  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   let category: AdminCategory;
   try {
@@ -32,11 +26,6 @@ export default async function CategoryPage({
         description={`Klucz: ${category.key}`}
         back={{ href: '/categories', label: 'Kategorie' }}
       />
-      {sp.created ? (
-        <p className="text-success mb-4 text-sm">
-          Utworzono kategorię. Dodaj stronę kategorii w „Strony”.
-        </p>
-      ) : null}
       <div className="grid gap-6">
         <ActionForm action={updateCategory.bind(null, id)} submitLabel="Zapisz zmiany">
           <CategoryFields category={category} />

@@ -8,7 +8,7 @@ import { adminSend } from '../../lib/api';
 export async function createPage(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const result = await adminSend<{ id: string }>('POST', '/pages', { key: str(fd, 'key') });
   if (!result.ok || !result.data) return toActionState(result, '');
-  redirect(`/pages/${result.data.id}`);
+  redirect(`/pages/${result.data.id}?created=1`);
 }
 
 export async function saveDraft(

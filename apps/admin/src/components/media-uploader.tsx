@@ -1,8 +1,10 @@
 'use client';
 
+import { toast } from '@3dmini/ui';
 import { Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { problemMessagePl } from '../lib/action-state';
 
 const ACCEPT: Record<string, string> = {
   poster: 'image/jpeg,image/png,image/webp,image/avif',
@@ -16,7 +18,6 @@ export function MediaUploader({ productId }: { productId: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<'poster' | 'image' | 'glb'>('image');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [dragging, setDragging] = useState(false);
 
   async function upload(files: FileList | null) {
@@ -28,21 +29,27 @@ export function MediaUploader({ productId }: { productId: string }) {
         ? 'image'
         : kind;
     setBusy(true);
-    setMessage(null);
+    const pending = toast.loading(`Wysyłanie: ${file.name}…`);
     const body = new FormData();
     body.append('kind', detected);
     body.append('file', file);
     try {
       const res = await fetch(`/api/upload/${productId}`, { method: 'POST', body });
       if (res.ok) {
-        setMessage({ ok: true, text: `Dodano: ${file.name}` });
+        toast.success(`Dodano: ${file.name}`, { id: pending });
         router.refresh();
       } else {
-        const problem = (await res.json().catch(() => ({}))) as { detail?: string; title?: string };
-        setMessage({ ok: false, text: problem.detail ?? problem.title ?? `Błąd ${res.status}` });
+        const problem = (await res.json().catch(() => ({}))) as { detail?: string };
+        toast.error(`Nie dodano: ${file.name}`, {
+          id: pending,
+          description: problemMessagePl(res.status, problem.detail),
+        });
       }
     } catch {
-      setMessage({ ok: false, text: 'Brak połączenia z serwerem.' });
+      toast.error(`Nie dodano: ${file.name}`, {
+        id: pending,
+        description: 'Brak połączenia z serwerem panelu.',
+      });
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';
@@ -104,11 +111,6 @@ export function MediaUploader({ productId }: { productId: string }) {
           onChange={(e) => void upload(e.target.files)}
         />
       </label>
-      {message ? (
-        <p role="status" className={`text-xs ${message.ok ? 'text-success' : 'text-danger'}`}>
-          {message.text}
-        </p>
-      ) : null}
     </div>
   );
 }

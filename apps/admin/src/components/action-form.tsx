@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from '@3dmini/ui';
 import { type ReactNode, useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 import { type ActionState, initialActionState } from '../lib/action-state';
@@ -34,7 +35,10 @@ export function SubmitButton({
   );
 }
 
-/** Form bound to a Server Action; shows the result and field errors from the API. */
+/**
+ * Form bound to a Server Action. Every result is announced as a toast (success / error with the
+ * number of invalid fields); field errors from the API stay listed under the form.
+ */
 export function ActionForm({
   action,
   children,
@@ -58,7 +62,17 @@ export function ActionForm({
   const [state, formAction] = useActionState(action, initialActionState);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (state.ok && resetOnSuccess) formRef.current?.reset();
+    // useActionState returns a new object per submission; the initial state has no message.
+    if (state === initialActionState || !state.message) return;
+    if (state.ok) {
+      toast.success(state.message);
+      if (resetOnSuccess) formRef.current?.reset();
+    } else {
+      const count = state.errors?.length ?? 0;
+      toast.error(state.message, {
+        description: count ? `Pola do poprawy: ${count} (lista pod formularzem).` : undefined,
+      });
+    }
   }, [state, resetOnSuccess]);
   return (
     <form
@@ -75,11 +89,6 @@ export function ActionForm({
           <SubmitButton size={inline ? 'sm' : 'md'} variant={submitVariant}>
             {submitLabel}
           </SubmitButton>
-        ) : null}
-        {state.message ? (
-          <p role="status" className={`text-xs ${state.ok ? 'text-success' : 'text-danger'}`}>
-            {state.message}
-          </p>
         ) : null}
       </div>
       {state.errors?.length ? (

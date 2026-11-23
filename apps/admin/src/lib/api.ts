@@ -5,6 +5,7 @@ const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
 export interface ProblemBody {
   title?: string;
+  code?: string;
   detail?: string;
   status?: number;
   errors?: { path: string; message: string }[];
@@ -19,6 +20,27 @@ export class AdminApiError extends Error {
   }
 }
 
+/**
+ * fetch() that never throws: a refused connection or timeout becomes a problem+json 502 / 504
+ * response, so Server Actions report it as a normal failed result instead of crashing (HTTP 500).
+ */
+async function safeFetch(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
+    const status = timedOut ? 504 : 502;
+    return Response.json(
+      {
+        title: timedOut ? 'Gateway Timeout' : 'Bad Gateway',
+        status,
+        code: 'service_unavailable',
+      },
+      { status, headers: { 'content-type': 'application/problem+json' } },
+    );
+  }
+}
+
 /** Forwards only the Cloudflare Access JWT (ADR-0007); nothing else from the browser. */
 async function forwardHeaders(): Promise<Record<string, string>> {
   const incoming = await headers();
@@ -29,7 +51,7 @@ async function forwardHeaders(): Promise<Record<string, string>> {
 }
 
 export async function adminGet<T>(path: string): Promise<T> {
-  const res = await fetch(`${API}/v1/admin${path}`, {
+  const res = await safeFetch(`${API}/v1/admin${path}`, {
     headers: await forwardHeaders(),
     cache: 'no-store',
     signal: AbortSignal.timeout(10_000),
@@ -52,7 +74,7 @@ export async function adminSend<T = unknown>(
 ): Promise<SendResult<T>> {
   const forward = await forwardHeaders();
   if (body !== undefined) forward['content-type'] = 'application/json';
-  const res = await fetch(`${API}/v1/admin${path}`, {
+  const res = await safeFetch(`${API}/v1/admin${path}`, {
     method,
     headers: forward,
     body: body === undefined ? null : JSON.stringify(body),
@@ -75,7 +97,7 @@ export async function adminSendText<T = unknown>(
 ): Promise<SendResult<T>> {
   const forward = await forwardHeaders();
   forward['content-type'] = 'text/csv; charset=utf-8';
-  const res = await fetch(`${API}/v1/admin${path}`, {
+  const res = await safeFetch(`${API}/v1/admin${path}`, {
     method,
     headers: forward,
     body: text,
@@ -95,7 +117,11 @@ export async function adminUpstream(path: string, init: RequestInit): Promise<Re
   const forward = await forwardHeaders();
   const merged = new Headers(init.headers);
   for (const [k, v] of Object.entries(forward)) if (!merged.has(k)) merged.set(k, v);
-  return fetch(`${API}${path}`, { ...init, headers: merged, signal: AbortSignal.timeout(60_000) });
+  return safeFetch(`${API}${path}`, {
+    ...init,
+    headers: merged,
+    signal: AbortSignal.timeout(60_000),
+  });
 }
 
 // ---------------------------------------------------------------------------- types

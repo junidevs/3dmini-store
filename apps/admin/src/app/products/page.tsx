@@ -51,7 +51,6 @@ export default async function ProductsPage({
           </>
         }
       />
-      {sp.deleted ? <p className="text-success mb-4 text-sm">Usunięto szkic produktu.</p> : null}
       <form className="mb-5 flex flex-wrap gap-2" role="search">
         <Input
           name="q"

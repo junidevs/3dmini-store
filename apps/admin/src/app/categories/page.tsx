@@ -5,13 +5,9 @@ import { type AdminCategoryRow, adminGet } from '../../lib/api';
 
 export const metadata = { title: 'Kategorie' };
 
-export default async function CategoriesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ deleted?: string }>;
-}) {
+export default async function CategoriesPage() {
   await connection();
-  const [rows, sp] = await Promise.all([adminGet<AdminCategoryRow[]>('/categories'), searchParams]);
+  const rows = await adminGet<AdminCategoryRow[]>('/categories');
   return (
     <>
       <PageHeader
@@ -23,7 +19,6 @@ export default async function CategoriesPage({
           </LinkButton>
         }
       />
-      {sp.deleted ? <p className="text-success mb-4 text-sm">Usunięto kategorię.</p> : null}
       <Table>
         <thead>
           <tr>
