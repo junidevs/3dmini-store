@@ -2,7 +2,7 @@
 // immutable - ADR-0005). New migration files are allowed.
 import { execSync } from 'node:child_process';
 
-const sh = (cmd) => execSync(cmd, { encoding: 'utf8' }).trim();
+const sh = (cmd) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 let base;
 try {
   base = sh('git merge-base HEAD origin/main');

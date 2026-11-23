@@ -1,0 +1,30 @@
+# Custom security rules (MASTER_PROMPT <money_pricing_currencies>, threat model T1/T22).
+rules:
+  - id: no-client-price-fields
+    message: >-
+      Zero-trust pricing: cart/checkout input schemas must not accept price-like fields
+      (price, amount, total, subtotal, discount, tax, currency). The server computes them.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include:
+        - '**/cart/**'
+        - '**/checkout/**'
+        - 'packages/contracts/src/cart*'
+        - 'packages/contracts/src/checkout*'
+    patterns:
+      - pattern-either:
+          - pattern: 'z.object({..., $KEY: $V, ...})'
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: '(?i)^["'']?(price|unitprice|amount|amountminor|total|subtotal|discount|tax|vat|currency)["'']?$'
+  - id: no-drizzle-sql-raw
+    message: sql.raw() bypasses parameter binding; use the sql`` template with bound values.
+    severity: ERROR
+    languages: [typescript]
+    pattern: sql.raw(...)
+  - id: no-dangerously-set-inner-html
+    message: Admin/CMS content is plain text; never render raw HTML.
+    severity: ERROR
+    languages: [typescript]
+    pattern: '<$EL dangerouslySetInnerHTML={...} />'
