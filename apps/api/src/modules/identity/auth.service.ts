@@ -1,4 +1,12 @@
-import { type DbHandle, customers, magicLinks, orders, publishEvent, sessions } from '@3dmini/db';
+import {
+  type DbHandle,
+  type Executor,
+  customers,
+  magicLinks,
+  orders,
+  publishEvent,
+  sessions,
+} from '@3dmini/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { randomToken, sha256 } from '../../common/http.js';
@@ -9,10 +17,18 @@ const LINK_TTL_MIN = 15;
 const IDLE_DAYS = 30;
 const ABSOLUTE_DAYS = 90;
 
+export interface SessionCustomer {
+  id: string;
+  email: string;
+  name: string | null;
+  marketingConsent: boolean;
+  sessionId: string;
+}
+
 /**
  * Customer identity (S5, ADR-0007): passwordless magic link (single use, 15 min, stored hashed)
  * and opaque 256-bit session tokens stored as SHA-256 with idle + absolute timeouts.
- * Passkeys (@simplewebauthn) plug into the same session issuance.
+ * Passkeys (PasskeysService, @simplewebauthn) share the session issuance (openSession).
  */
 @Injectable()
 export class AuthService {
@@ -68,23 +84,37 @@ export class AuthService {
         .update(orders)
         .set({ customerId: customer.id })
         .where(and(eq(orders.email, link.email), isNull(orders.customerId)));
-      const sessionToken = randomToken(32);
-      await tx.insert(sessions).values({
-        tokenHash: sha256(sessionToken),
-        subjectType: 'customer',
-        subjectId: customer.id,
-        idleExpiresAt: sql`now() + make_interval(days => ${IDLE_DAYS})`,
-        absoluteExpiresAt: sql`now() + make_interval(days => ${ABSOLUTE_DAYS})`,
-        userAgent: meta.userAgent?.slice(0, 300) ?? null,
-        ipHash: sha256(meta.ip),
-      });
-      return { sessionToken, maxAgeSeconds: ABSOLUTE_DAYS * 86_400 };
+      return this.openSession(tx, customer.id, meta, 'magic_link');
     });
   }
 
-  async customerFromSession(
-    token: string | undefined,
-  ): Promise<{ id: string; email: string; name: string | null } | null> {
+  /** Issues an opaque session (hash stored) and publishes a sign-in event for login alerts. */
+  async openSession(
+    tx: Executor,
+    customerId: string,
+    meta: { userAgent?: string | undefined; ip: string },
+    method: 'magic_link' | 'passkey',
+  ): Promise<{ sessionToken: string; maxAgeSeconds: number }> {
+    const sessionToken = randomToken(32);
+    await tx.insert(sessions).values({
+      tokenHash: sha256(sessionToken),
+      subjectType: 'customer',
+      subjectId: customerId,
+      idleExpiresAt: sql`now() + make_interval(days => ${IDLE_DAYS})`,
+      absoluteExpiresAt: sql`now() + make_interval(days => ${ABSOLUTE_DAYS})`,
+      userAgent: meta.userAgent?.slice(0, 300) ?? null,
+      ipHash: sha256(meta.ip),
+    });
+    await tx.update(customers).set({ lastLoginAt: new Date() }).where(eq(customers.id, customerId));
+    await publishEvent(tx, 'identity.signed_in', customerId, {
+      customerId,
+      method,
+      device: meta.userAgent?.slice(0, 300) ?? 'unknown',
+    });
+    return { sessionToken, maxAgeSeconds: ABSOLUTE_DAYS * 86_400 };
+  }
+
+  async customerFromSession(token: string | undefined): Promise<SessionCustomer | null> {
     if (!token) return null;
     const [row] = await this.handle.db
       .select({
@@ -92,6 +122,7 @@ export class AuthService {
         id: customers.id,
         email: customers.email,
         name: customers.name,
+        marketingConsent: customers.marketingConsent,
       })
       .from(sessions)
       .innerJoin(customers, eq(customers.id, sessions.subjectId))
@@ -113,7 +144,7 @@ export class AuthService {
         idleExpiresAt: sql`least(now() + make_interval(days => ${IDLE_DAYS}), ${sessions.absoluteExpiresAt})`,
       })
       .where(eq(sessions.id, row.sessionId));
-    return { id: row.id, email: row.email, name: row.name };
+    return row;
   }
 
   async revoke(token: string | undefined): Promise<void> {

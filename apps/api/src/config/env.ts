@@ -27,6 +27,13 @@ const schema = z
     TURNSTILE_SECRET_KEY: z.string().optional(),
     /** Public storefront URL used in links (emails, payment return). */
     APP_URL: z.string().default('http://localhost:3000'),
+    /** Stripe (test or live). Empty = local payment simulator (ADR-0008, ADR-0026). */
+    STRIPE_SECRET_KEY: z.string().optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().optional(),
+    /** WebAuthn relying party id = registrable domain of APP_URL (localhost locally). */
+    WEBAUTHN_RP_ID: z.string().optional(),
+    /** IndexNow key (also served by the storefront at /<key>.txt); empty = no pings. */
+    INDEXNOW_KEY: z.string().optional(),
     UPLOAD_MAX_BYTES: z.coerce.number().int().min(1_000_000).max(100_000_000).default(25_000_000),
   })
   .superRefine((env, ctx) => {
@@ -45,6 +52,20 @@ const schema = z
         code: 'custom',
         path: ['APP_SECRET'],
         message: 'production needs COOKIE_SECURE=true and a real APP_SECRET',
+      });
+    }
+    if (env.STRIPE_SECRET_KEY && !env.STRIPE_WEBHOOK_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STRIPE_WEBHOOK_SECRET'],
+        message: 'required when STRIPE_SECRET_KEY is set',
+      });
+    }
+    if (env.APP_ENV === 'production' && env.STRIPE_SECRET_KEY?.startsWith('sk_test')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STRIPE_SECRET_KEY'],
+        message: 'production needs a live Stripe key',
       });
     }
     if (

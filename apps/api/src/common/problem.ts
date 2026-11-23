@@ -33,6 +33,15 @@ export class ProblemException extends HttpException {
     });
   }
 
+  static unauthorized(detail: string): ProblemException {
+    return new ProblemException({
+      type: `${PROBLEM_BASE}unauthorized`,
+      title: 'Unauthorized',
+      status: 401,
+      detail,
+    });
+  }
+
   static forbidden(detail = 'Insufficient role'): ProblemException {
     return new ProblemException({
       type: `${PROBLEM_BASE}forbidden`,

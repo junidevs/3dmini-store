@@ -30,6 +30,13 @@ import { MarketsService } from './modules/markets/markets.service.js';
 import { PagesController } from './modules/pages/pages.controller.js';
 import { SettingsController } from './modules/settings/settings.controller.js';
 import { SettingsService } from './modules/settings/settings.service.js';
+import { AccountController } from './modules/account/account.controller.js';
+import { AccountService } from './modules/account/account.service.js';
+import { PasskeysService } from './modules/identity/passkeys.service.js';
+import { PaymentsService } from './modules/payments/payments.service.js';
+import { WebhooksController } from './modules/payments/webhooks.controller.js';
+import { AdminLaunchController } from './modules/admin/admin-launch.controller.js';
+import { AdminLaunchService } from './modules/admin/admin-launch.service.js';
 
 @Module({})
 export class AppModule {
@@ -66,6 +73,10 @@ export class AppModule {
         AuthService,
         SupportService,
         AdminOpsService,
+        AccountService,
+        PasskeysService,
+        PaymentsService,
+        AdminLaunchService,
       ],
       exports: [API_ENV],
       controllers: [
@@ -82,6 +93,9 @@ export class AppModule {
         ShopController,
         SearchController,
         AdminOpsController,
+        AccountController,
+        WebhooksController,
+        AdminLaunchController,
       ],
     };
   }

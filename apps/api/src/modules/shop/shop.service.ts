@@ -551,6 +551,7 @@ export class ShopService {
             marketing: input.consents.marketing,
             at: new Date().toISOString(),
           },
+          attribution: input.attribution ?? null,
         })
         .returning({ id: orders.id });
       if (!order) throw new Error('order insert failed');
@@ -616,7 +617,7 @@ export class ShopService {
         ? null
         : {
             id: result.paymentId,
-            url: `/platnosc/${result.paymentId}?s=${this.paymentSignature(result.paymentId)}`,
+            url: this.simulatorUrl(result.paymentId),
           },
     };
   }
@@ -643,6 +644,14 @@ export class ShopService {
   }
 
   // =================================================================== payments
+  settingNumber(key: 'checkout.stripe_session_expiry_minutes'): number {
+    return this.settings.get(key);
+  }
+
+  simulatorUrl(paymentId: string): string {
+    return `/platnosc/${paymentId}?s=${this.paymentSignature(paymentId)}`;
+  }
+
   paymentSignature(paymentId: string): string {
     return hmac(this.env.APP_SECRET, `pay:${paymentId}`).slice(0, 32);
   }
@@ -680,67 +689,83 @@ export class ShopService {
   ): Promise<{ orderNumber: string; status: string }> {
     const p = await this.paymentForSimulator(paymentId, signature);
     if (outcome === 'failure') {
-      await this.db.transaction(async (tx) => {
-        const updated = await tx
-          .update(payments)
-          .set({ status: 'failed', failureReason: 'declined_by_simulator' })
-          .where(and(eq(payments.id, paymentId), eq(payments.status, 'pending')))
-          .returning();
-        if (updated.length > 0)
-          await publishEvent(tx, 'payments.payment_failed', p.orderId, {
-            orderId: p.orderId,
-            paymentId,
-            reason: 'declined',
-          });
-      });
+      await this.failPayment(paymentId, 'declined_by_simulator');
       return { orderNumber: p.orderNumber, status: 'failed' };
     }
     await this.db.transaction(async (tx) => {
-      const locked = await tx.execute<{ status: string }>(
-        sql`select status from payments where id = ${paymentId} for update`,
-      );
-      if (locked.rows[0]?.status !== 'pending') return;
-      await tx
-        .update(payments)
-        .set({ status: 'succeeded', providerRef: `sim_${paymentId.slice(0, 8)}` })
-        .where(eq(payments.id, paymentId));
-      await tx.update(orders).set({ paidAt: new Date() }).where(eq(orders.id, p.orderId));
-      const expired = await tx
-        .select()
-        .from(stockReservations)
-        .where(
-          and(eq(stockReservations.orderId, p.orderId), eq(stockReservations.status, 'released')),
-        );
-      await this.commitReservations(tx, p.orderId);
-      const lines = await tx
-        .select()
-        .from(orderLines)
-        .where(and(eq(orderLines.orderId, p.orderId), eq(orderLines.status, 'pending_payment')));
-      for (const line of lines) {
-        let to: LineStatus = 'paid';
-        // Reservation expired before payment: take stock again if possible, else backorder.
-        if (expired.some((r) => r.variantId === line.variantId)) {
-          const took = await tx
-            .update(inventoryLevels)
-            .set({ onHand: sql`${inventoryLevels.onHand} - ${line.quantity}` })
-            .where(
-              and(
-                eq(inventoryLevels.variantId, line.variantId),
-                sql`${inventoryLevels.onHand} - ${inventoryLevels.reserved} >= ${line.quantity}`,
-              ),
-            )
-            .returning();
-          if (took.length === 0) to = 'backordered';
-        }
-        await this.moveLine(tx, line.id, p.orderId, 'pending_payment', to, 'payment');
-      }
-      await this.refreshOrderStatus(tx, p.orderId);
-      await publishEvent(tx, 'payments.payment_succeeded', p.orderId, {
-        orderId: p.orderId,
-        paymentId,
-      });
+      await this.settlePayment(tx, paymentId, `sim_${paymentId.slice(0, 8)}`);
     });
     return { orderNumber: p.orderNumber, status: 'succeeded' };
+  }
+
+  /** Marks a pending payment failed (simulator or Stripe webhook). Idempotent. */
+  async failPayment(paymentId: string, reason: string, tx?: Executor): Promise<void> {
+    const run = async (t: Executor) => {
+      const updated = await t
+        .update(payments)
+        .set({ status: 'failed', failureReason: reason.slice(0, 200) })
+        .where(and(eq(payments.id, paymentId), eq(payments.status, 'pending')))
+        .returning({ orderId: payments.orderId });
+      const row = updated[0];
+      if (row)
+        await publishEvent(t, 'payments.payment_failed', row.orderId, {
+          orderId: row.orderId,
+          paymentId,
+          reason: reason.slice(0, 200),
+        });
+    };
+    if (tx) await run(tx);
+    else await this.db.transaction(run);
+  }
+
+  /**
+   * Captured payment: commits reservations, moves lines to paid (or backordered when the
+   * reservation expired and stock is gone) and publishes payment_succeeded. Idempotent - a
+   * second call for the same payment changes nothing (row lock + status check).
+   */
+  async settlePayment(tx: Executor, paymentId: string, providerRef: string): Promise<boolean> {
+    const locked = await tx.execute<{ status: string; order_id: string }>(
+      sql`select status, order_id from payments where id = ${paymentId} for update`,
+    );
+    const row = locked.rows[0];
+    if (row?.status !== 'pending') return false;
+    const orderId = row.order_id;
+    await tx
+      .update(payments)
+      .set({ status: 'succeeded', providerRef })
+      .where(eq(payments.id, paymentId));
+    await tx.update(orders).set({ paidAt: new Date() }).where(eq(orders.id, orderId));
+    const expired = await tx
+      .select()
+      .from(stockReservations)
+      .where(and(eq(stockReservations.orderId, orderId), eq(stockReservations.status, 'released')));
+    await this.commitReservations(tx, orderId);
+    const lines = await tx
+      .select()
+      .from(orderLines)
+      .where(and(eq(orderLines.orderId, orderId), eq(orderLines.status, 'pending_payment')));
+    for (const line of lines) {
+      let to: LineStatus = 'paid';
+      // Reservation expired before payment: take stock again if possible, else backorder.
+      if (expired.some((r) => r.variantId === line.variantId)) {
+        const took = await tx
+          .update(inventoryLevels)
+          .set({ onHand: sql`${inventoryLevels.onHand} - ${line.quantity}` })
+          .where(
+            and(
+              eq(inventoryLevels.variantId, line.variantId),
+              sql`${inventoryLevels.onHand} - ${inventoryLevels.reserved} >= ${line.quantity}`,
+            ),
+          )
+          .returning();
+        if (took.length === 0) to = 'backordered';
+      }
+      await this.moveLine(tx, line.id, orderId, 'pending_payment', to, 'payment');
+    }
+    // A late payment for an order the sweeper already cancelled is kept and refunded by staff.
+    await this.refreshOrderStatus(tx, orderId);
+    await publishEvent(tx, 'payments.payment_succeeded', orderId, { orderId, paymentId });
+    return true;
   }
 
   async moveLine(
@@ -800,7 +825,7 @@ export class ShopService {
       if (!payment) throw new Error('payment insert failed');
       return {
         id: payment.id,
-        url: `/platnosc/${payment.id}?s=${this.paymentSignature(payment.id)}`,
+        url: this.simulatorUrl(payment.id),
       };
     });
   }

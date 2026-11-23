@@ -52,6 +52,7 @@ import { SettingsService } from '../settings/settings.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { SupportService } from '../support/support.service.js';
 import { renderInvoiceHtml } from './invoice.js';
+import { PaymentsService } from '../payments/payments.service.js';
 import { ShopService } from './shop.service.js';
 
 const CART_MAX_AGE = 60 * 60 * 24 * 30;
@@ -76,6 +77,7 @@ export class ShopController {
     @Inject(StorageService) private readonly storage: StorageService,
     @Inject(API_ENV) private readonly env: ApiEnv,
     @Inject(DB) private readonly handle: DbHandle,
+    @Inject(PaymentsService) private readonly payments: PaymentsService,
   ) {}
 
   private async cart(req: FastifyRequest, reply: FastifyReply, create: boolean) {
@@ -200,7 +202,7 @@ export class ShopController {
   async options(@Req() req: FastifyRequest, @Res({ passthrough: true }) reply: FastifyReply) {
     const cart = await this.cart(req, reply, true);
     if (!cart) throw new Error('cart');
-    return this.shop.checkoutOptions(cart);
+    return { ...(await this.shop.checkoutOptions(cart)), provider: this.payments.provider };
   }
 
   @Get('checkout/summary')
@@ -243,10 +245,17 @@ export class ShopController {
       'checkout',
       key,
       { cart: cart.id, input },
-      async () => ({
-        status: 201,
-        body: await this.shop.checkout(cart, input, customer?.id ?? null),
-      }),
+      async () => {
+        const placed = await this.shop.checkout(cart, input, customer?.id ?? null);
+        // Stripe: hosted Checkout Session URL; simulator: signed local page.
+        const payment = placed.payment
+          ? {
+              id: placed.payment.id,
+              url: await this.payments.start(placed.payment.id, placed.lookupToken),
+            }
+          : null;
+        return { status: 201, body: { ...placed, payment } };
+      },
     );
     void reply.status(result.status);
     return result.body;
@@ -316,7 +325,8 @@ export class ShopController {
     @Query({ schema: tokenQuery }) q: z.infer<typeof tokenQuery>,
   ) {
     const order = await this.order(req, number, q);
-    return this.shop.retryPayment(order.id);
+    const retry = await this.shop.retryPayment(order.id);
+    return { id: retry.id, url: await this.payments.start(retry.id, q.t ?? null) };
   }
 
   @Post('orders/:number/cancel')

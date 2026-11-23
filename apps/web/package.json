@@ -16,6 +16,8 @@
     "@3dmini/contracts": "workspace:*",
     "@3dmini/three": "workspace:*",
     "@3dmini/ui": "workspace:*",
+    "@simplewebauthn/browser": "14.0.0",
+    "@stripe/stripe-js": "10.3.0",
     "@tanstack/react-query": "5.108.1",
     "minisearch": "7.2.0",
     "next": "16.4.6",
