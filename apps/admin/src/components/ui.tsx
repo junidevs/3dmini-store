@@ -73,7 +73,7 @@ export function Field({
   className?: string;
 }) {
   return (
-    <label className={`grid gap-1.5 text-sm ${className ?? ''}`}>
+    <label className={`relative grid gap-1.5 text-sm ${className ?? ''}`}>
       <span className="text-ink-muted text-xs font-medium">{label}</span>
       {children}
       {hint ? <span className="text-ink-muted text-xs">{hint}</span> : null}
@@ -97,9 +97,8 @@ export function Textarea(props: ComponentProps<'textarea'>) {
   );
 }
 
-export function Select(props: ComponentProps<'select'>) {
-  return <select {...props} className={`${inputClass} ${props.className ?? ''}`} />;
-}
+/** Styled dropdown / date picker / tags shared with the storefront (`@3dmini/ui`, design tokens). */
+export { DatePicker, Select, TagsInput } from '@3dmini/ui';
 
 export function Checkbox({ label, ...props }: ComponentProps<'input'> & { label: string }) {
   return (

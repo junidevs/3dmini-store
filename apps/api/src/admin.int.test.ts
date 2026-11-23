@@ -111,6 +111,28 @@ afterAll(async () => {
 });
 
 describe('admin catalog CRUD (S1)', () => {
+  it('keeps the edition size of a limited edition and requires it', async () => {
+    const base = { ...productInput(categoryId, 'limited-rt'), productType: 'limited' };
+    const missing = await call(app, 'POST', '/v1/admin/products', base);
+    expect(missing.statusCode).toBe(400);
+    expect(missing.json<{ errors: { path: string }[] }>().errors[0]?.path).toBe('editionSize');
+
+    const created = await call(app, 'POST', '/v1/admin/products', {
+      ...base,
+      editionSize: 150,
+      craftSpecs: { postProcessing: ['Mycie w IPA', 'Utwardzanie UV'] },
+    });
+    expect(created.statusCode).toBe(201);
+    const id = created.json<{ id: string }>().id;
+    const read = (await call(app, 'GET', `/v1/admin/products/${id}`)).json<{
+      editionSize: number | null;
+      craftSpecs: { postProcessing?: string[] };
+    }>();
+    expect(read.editionSize).toBe(150);
+    expect(read.craftSpecs.postProcessing).toEqual(['Mycie w IPA', 'Utwardzanie UV']);
+    await call(app, 'DELETE', `/v1/admin/products/${id}`);
+  });
+
   it('rejects a category theme below WCAG AA', async () => {
     const res = await call(app, 'POST', '/v1/admin/categories', {
       key: 'low-contrast',

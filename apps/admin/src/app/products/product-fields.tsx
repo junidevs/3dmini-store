@@ -1,6 +1,32 @@
 import { isoToWarsawLocal } from '@3dmini/contracts';
-import { Card, Checkbox, Field, Input, Select, Textarea } from '../../components/ui';
+import {
+  Card,
+  Checkbox,
+  DatePicker,
+  Field,
+  Input,
+  Select,
+  TagsInput,
+  Textarea,
+} from '../../components/ui';
 import type { AdminCategoryRow, AdminProduct } from '../../lib/api';
+import { TypeEditionFields } from './type-edition-fields';
+
+/** Common resin post-processing steps offered in the "Obróbka" dropdown (custom ones allowed). */
+const POST_PROCESSING_STEPS = [
+  'Mycie w IPA',
+  'Mycie w wodzie',
+  'Usuwanie podpór',
+  'Utwardzanie UV',
+  'Szlifowanie śladów po podporach',
+  'Wypełnianie ubytków',
+  'Podkład (primer)',
+  'Malowanie ręczne',
+  'Washe i drybrush',
+  'Lakier matowy',
+  'Lakier satynowy',
+  'Kontrola jakości',
+];
 
 /** Production catalog entries offered in the "how it is made" selects. */
 export interface CraftCatalog {
@@ -99,15 +125,11 @@ export function ProductFields({
               placeholder="np. storm-mage"
             />
           </Field>
-          <Field label="Typ produktu">
-            <Select name="productType" defaultValue={product?.productType ?? 'single'}>
-              {Object.entries(TYPE_PL).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <TypeEditionFields
+            types={TYPE_PL}
+            defaultType={product?.productType ?? 'single'}
+            defaultEdition={product?.editionSize ?? null}
+          />
           <Field label="Dostępność">
             <Select name="availability" defaultValue={product?.availability ?? 'in_stock'}>
               {Object.entries(AVAILABILITY_PL).map(([v, l]) => (
@@ -116,14 +138,6 @@ export function ProductFields({
                 </option>
               ))}
             </Select>
-          </Field>
-          <Field label="Nakład (tylko edycja limitowana)">
-            <Input
-              name="editionSize"
-              type="number"
-              min={0}
-              defaultValue={product?.editionSize ?? ''}
-            />
           </Field>
           <Field label="Liczba części">
             <Input
@@ -230,10 +244,17 @@ export function ProductFields({
               defaultValue={product?.craftSpecs.layerHeightMicrons ?? ''}
             />
           </Field>
-          <Field label="Obróbka" hint="Kroki oddzielone przecinkami.">
-            <Input
+          <Field
+            label="Obróbka"
+            hint="Wybierz kroki z listy albo wpisz własny i naciśnij Enter (do 10, kolejność jak na stronie)."
+          >
+            <TagsInput
               name="craft.postProcessing"
-              defaultValue={product?.craftSpecs.postProcessing?.join(', ')}
+              aria-label="Obróbka"
+              defaultValue={product?.craftSpecs.postProcessing ?? []}
+              suggestions={POST_PROCESSING_STEPS}
+              max={10}
+              maxLength={120}
             />
           </Field>
         </div>
@@ -242,16 +263,16 @@ export function ProductFields({
       <Card title="Harmonogram publikacji" description="Czas polski. Puste = bez ograniczeń.">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Publikuj od">
-            <Input
+            <DatePicker
               name="publishAt"
-              type="datetime-local"
+              mode="datetime"
               defaultValue={isoToWarsawLocal(product?.publishAt)}
             />
           </Field>
           <Field label="Ukryj od">
-            <Input
+            <DatePicker
               name="unpublishAt"
-              type="datetime-local"
+              mode="datetime"
               defaultValue={isoToWarsawLocal(product?.unpublishAt)}
             />
           </Field>

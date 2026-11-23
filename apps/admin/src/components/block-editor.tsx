@@ -1,6 +1,7 @@
 'use client';
 
 import { isoToWarsawLocal, warsawLocalToIso } from '@3dmini/contracts';
+import { DatePicker, Select } from '@3dmini/ui';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
@@ -196,12 +197,12 @@ export function BlockEditor({
                 />
               </F>
               <F label="Kategoria">
-                <select
-                  className={input}
+                <Select
+                  className="h-9 px-2.5"
                   value={(b.query as { categorySlug?: string }).categorySlug ?? ''}
-                  onChange={(e) => {
+                  onValueChange={(v) => {
                     update(i, {
-                      query: { ...(b.query as object), categorySlug: e.target.value || undefined },
+                      query: { ...(b.query as object), categorySlug: v || undefined },
                     });
                   }}
                 >
@@ -211,7 +212,7 @@ export function BlockEditor({
                       {c.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </F>
               <F label="Liczba produktów">
                 <input
@@ -226,16 +227,16 @@ export function BlockEditor({
                 />
               </F>
               <F label="Kolejność">
-                <select
-                  className={input}
+                <Select
+                  className="h-9 px-2.5"
                   value={(b.query as { sort?: string }).sort ?? 'position'}
-                  onChange={(e) => {
-                    update(i, { query: { ...(b.query as object), sort: e.target.value } });
+                  onValueChange={(v) => {
+                    update(i, { query: { ...(b.query as object), sort: v } });
                   }}
                 >
                   <option value="position">Ręczna (pozycja)</option>
                   <option value="newest">Najnowsze najpierw</option>
-                </select>
+                </Select>
               </F>
             </div>
           ) : null}
@@ -339,12 +340,13 @@ export function BlockEditor({
                 />
               </F>
               <F label="Koniec (czas polski)">
-                <input
-                  className={input}
-                  type="datetime-local"
+                <DatePicker
+                  mode="datetime"
+                  required
+                  className="h-9 px-2.5"
                   value={isoToWarsawLocal(str(b, 'endsAt'))}
-                  onChange={(e) => {
-                    const iso = warsawLocalToIso(e.target.value);
+                  onValueChange={(v) => {
+                    const iso = warsawLocalToIso(v);
                     if (iso) update(i, { endsAt: iso });
                   }}
                 />

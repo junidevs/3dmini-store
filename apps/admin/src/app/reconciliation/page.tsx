@@ -2,6 +2,7 @@ import { connection } from 'next/server';
 import { ActionForm } from '../../components/action-form';
 import {
   Card,
+  DatePicker,
   EmptyState,
   Field,
   Input,
@@ -111,7 +112,7 @@ export default async function ReconciliationPage() {
               <Input name="reference" required minLength={2} maxLength={80} />
             </Field>
             <Field label="Data wypłaty">
-              <Input name="paidOn" type="date" required />
+              <DatePicker name="paidOn" required />
             </Field>
             <Field label="Dodatkowa opłata za wypłatę (PLN)">
               <Input name="fee" inputMode="decimal" placeholder="0,00" />

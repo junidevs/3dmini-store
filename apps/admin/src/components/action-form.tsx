@@ -1,11 +1,24 @@
 'use client';
 
 import { toast } from '@3dmini/ui';
-import { type ReactNode, useActionState, useEffect, useRef } from 'react';
+import {
+  Fragment,
+  type ReactNode,
+  createContext,
+  startTransition,
+  useActionState,
+  useContext,
+  useEffect,
+} from 'react';
 import { useFormStatus } from 'react-dom';
 import { type ActionState, initialActionState } from '../lib/action-state';
 
 type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
+type Counted = ActionState & { okCount: number };
+const initialCounted: Counted = { ...initialActionState, okCount: 0 };
+
+/** Pending flag of the enclosing ActionForm (it submits manually, so useFormStatus stays idle). */
+const PendingContext = createContext(false);
 
 export function SubmitButton({
   children,
@@ -16,7 +29,9 @@ export function SubmitButton({
   variant?: 'primary' | 'secondary' | 'danger';
   size?: 'sm' | 'md';
 }) {
-  const { pending } = useFormStatus();
+  const formPending = useContext(PendingContext);
+  const { pending: nativePending } = useFormStatus();
+  const pending = formPending || nativePending;
   const styles = {
     primary: 'bg-accent text-accent-ink hover:opacity-90',
     secondary: 'border border-line bg-surface text-ink hover:bg-tile',
@@ -59,47 +74,63 @@ export function ActionForm({
   confirmMessage?: string;
   submitVariant?: 'primary' | 'secondary' | 'danger';
 }) {
-  const [state, formAction] = useActionState(action, initialActionState);
-  const formRef = useRef<HTMLFormElement>(null);
+  // `okCount` counts successful submissions: with `resetOnSuccess` it keys the fields, so they
+  // remount empty (custom select / date / tags controls included).
+  const [state, formAction, pending] = useActionState(
+    async (prev: Counted, data: FormData): Promise<Counted> => {
+      const result = await action(prev, data);
+      return { ...result, okCount: prev.okCount + (result.ok ? 1 : 0) };
+    },
+    initialCounted,
+  );
   useEffect(() => {
     // useActionState returns a new object per submission; the initial state has no message.
-    if (state === initialActionState || !state.message) return;
+    if (state === initialCounted || !state.message) return;
     if (state.ok) {
       toast.success(state.message);
-      if (resetOnSuccess) formRef.current?.reset();
     } else {
       const count = state.errors?.length ?? 0;
       toast.error(state.message, {
         description: count ? `Pola do poprawy: ${count} (lista pod formularzem).` : undefined,
       });
     }
-  }, [state, resetOnSuccess]);
+  }, [state]);
   return (
     <form
-      ref={formRef}
-      action={formAction}
+      // Submitted by hand instead of `action={formAction}`: React resets an action form after
+      // every submission, which put custom selects back to their old values and wiped the
+      // user's input after a validation error.
       onSubmit={(e) => {
-        if (confirmMessage && !window.confirm(confirmMessage)) e.preventDefault();
+        e.preventDefault();
+        if (pending) return;
+        if (confirmMessage && !window.confirm(confirmMessage)) return;
+        const submitter = e.nativeEvent.submitter;
+        const data = new FormData(e.currentTarget, submitter);
+        startTransition(() => {
+          formAction(data);
+        });
       }}
       className={className ?? (inline ? 'flex flex-wrap items-end gap-2' : 'grid gap-5')}
     >
-      {children}
-      <div className={inline ? 'flex items-center gap-2' : 'flex flex-wrap items-center gap-3'}>
-        {submitLabel ? (
-          <SubmitButton size={inline ? 'sm' : 'md'} variant={submitVariant}>
-            {submitLabel}
-          </SubmitButton>
+      <PendingContext.Provider value={pending}>
+        <Fragment key={resetOnSuccess ? state.okCount : 0}>{children}</Fragment>
+        <div className={inline ? 'flex items-center gap-2' : 'flex flex-wrap items-center gap-3'}>
+          {submitLabel ? (
+            <SubmitButton size={inline ? 'sm' : 'md'} variant={submitVariant}>
+              {submitLabel}
+            </SubmitButton>
+          ) : null}
+        </div>
+        {state.errors?.length ? (
+          <ul className="text-danger grid gap-1 text-xs">
+            {state.errors.map((e) => (
+              <li key={`${e.path}-${e.message}`}>
+                <span className="font-mono">{e.path}</span>: {e.message}
+              </li>
+            ))}
+          </ul>
         ) : null}
-      </div>
-      {state.errors?.length ? (
-        <ul className="text-danger grid gap-1 text-xs">
-          {state.errors.map((e) => (
-            <li key={`${e.path}-${e.message}`}>
-              <span className="font-mono">{e.path}</span>: {e.message}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      </PendingContext.Provider>
     </form>
   );
 }

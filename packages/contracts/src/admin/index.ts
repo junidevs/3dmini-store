@@ -72,7 +72,16 @@ export const adminProductInputSchema = z
     isPlaceholder: z.boolean().default(false),
     translations: adminTranslationsSchema,
   })
-  .strict();
+  .strict()
+  .superRefine((p, ctx) => {
+    // A numbered edition needs its size (certificates, "n / N"); other types ignore it.
+    if (p.productType === 'limited' && p.editionSize === null)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['editionSize'],
+        message: 'edition size is required for a limited edition',
+      });
+  });
 export type AdminProductInput = z.infer<typeof adminProductInputSchema>;
 
 export const adminVariantInputSchema = z

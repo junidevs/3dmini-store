@@ -1,10 +1,11 @@
 import { MODE_COOKIE, ModeToggle, Toaster, parseColorMode } from '@3dmini/ui';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { type ReactNode, Suspense } from 'react';
 import { FlashToaster } from '../components/flash-toaster';
 import { NavDrawer } from '../components/nav-drawer';
+import { NonceBridge } from '../components/nonce-bridge';
 import { type StaffMe, adminGet } from '../lib/api';
 import './globals.css';
 
@@ -37,9 +38,10 @@ const ROLE_PL: Record<string, string> = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const [cookieStore, me] = await Promise.all([
+  const [cookieStore, me, nonce] = await Promise.all([
     cookies(),
     adminGet<StaffMe>('/me').catch(() => null),
+    headers().then((h) => h.get('x-nonce') ?? undefined),
   ]);
   const mode = parseColorMode(cookieStore.get(MODE_COOKIE)?.value);
   return (
@@ -49,6 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       className={`${geist.variable} ${geistMono.variable}`}
     >
       <body className="min-h-dvh text-[14px]">
+        <NonceBridge nonce={nonce} />
         <div className="min-h-dvh md:grid md:grid-cols-[240px_minmax(0,1fr)]">
           <NavDrawer
             brand={

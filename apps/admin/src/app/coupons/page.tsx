@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { ActionForm } from '../../components/action-form';
 import {
   Card,
+  DatePicker,
   Checkbox,
   EmptyState,
   Field,
@@ -74,14 +75,14 @@ function CouponForm({ c }: { c?: Coupon }) {
           />
         </Field>
         <Field label="Od (czas warszawski)">
-          <Input
+          <DatePicker
             name="startsAt"
-            type="datetime-local"
+            mode="datetime"
             defaultValue={isoToWarsawLocal(c?.startsAt)}
           />
         </Field>
         <Field label="Do">
-          <Input name="endsAt" type="datetime-local" defaultValue={isoToWarsawLocal(c?.endsAt)} />
+          <DatePicker name="endsAt" mode="datetime" defaultValue={isoToWarsawLocal(c?.endsAt)} />
         </Field>
         <Field label="Limit użyć">
           <Input

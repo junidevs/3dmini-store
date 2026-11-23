@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { ActionForm } from '../../components/action-form';
 import {
   Card,
+  DatePicker,
   Checkbox,
   ExternalAnchor,
   Field,
@@ -219,7 +220,7 @@ export default async function PackagingPage() {
                 </Select>
               </Field>
               <Field label="Ważna do">
-                <Input name="validUntil" type="date" />
+                <DatePicker name="validUntil" />
               </Field>
             </ActionForm>
           </div>

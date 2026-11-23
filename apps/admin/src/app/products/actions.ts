@@ -8,11 +8,15 @@ import { adminSend, adminUpstream } from '../../lib/api';
 
 function productInput(fd: FormData) {
   const name = (locale: string) => str(fd, `${locale}.name`);
-  const postProcessing = str(fd, 'craft.postProcessing')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .slice(0, 10);
+  // One entry per chosen step (tags input); duplicates and blanks are dropped.
+  const postProcessing = [
+    ...new Set(
+      fd
+        .getAll('craft.postProcessing')
+        .map((v) => (typeof v === 'string' ? v.trim() : ''))
+        .filter(Boolean),
+    ),
+  ].slice(0, 10);
   const layer = int(fd, 'craft.layerHeightMicrons', 0);
   const edition = int(fd, 'editionSize', 0);
   return {
@@ -156,7 +160,8 @@ export async function deleteProduct(id: string, _prev: ActionState): Promise<Act
   revalidatePath(`/products/${id}`);
   return {
     ok: true,
-    message: 'Produkt był już sprzedawany, więc został zarchiwizowany (historia zostaje).',
+    message:
+      'Usuwać można tylko szkice - produkt został zarchiwizowany (zamówienia i historia cen zostają).',
   };
 }
 

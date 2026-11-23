@@ -1,6 +1,6 @@
 import { type ThemeTokens, isoToWarsawLocal } from '@3dmini/contracts';
 import { ThemeEditor } from '../../components/theme-editor';
-import { Card, Checkbox, Field, Input, Textarea } from '../../components/ui';
+import { Card, Checkbox, DatePicker, Field, Input, Textarea } from '../../components/ui';
 import type { AdminCategory } from '../../lib/api';
 
 export function CategoryFields({ category }: { category?: AdminCategory }) {
@@ -19,16 +19,16 @@ export function CategoryFields({ category }: { category?: AdminCategory }) {
             <Input name="themeKey" defaultValue={category?.themeKey ?? ''} maxLength={40} />
           </Field>
           <Field label="Publikuj od">
-            <Input
+            <DatePicker
               name="publishAt"
-              type="datetime-local"
+              mode="datetime"
               defaultValue={isoToWarsawLocal(category?.publishAt)}
             />
           </Field>
           <Field label="Ukryj od">
-            <Input
+            <DatePicker
               name="unpublishAt"
-              type="datetime-local"
+              mode="datetime"
               defaultValue={isoToWarsawLocal(category?.unpublishAt)}
             />
           </Field>
