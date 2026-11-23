@@ -6,7 +6,7 @@
   "description": "NestJS standalone worker: pg-boss consumers, outbox relay, schedules.",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "dev": "node --watch --import @3dmini/observability/otel dist/main.js",
+    "dev": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env --watch --import @3dmini/observability/otel dist/main.js",
     "start": "node --import @3dmini/observability/otel dist/main.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
