@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { parseColorMode, MODE_COOKIE } from '@3dmini/ui';
-import { Big_Shoulders, Geist, Geist_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { cookies, headers } from 'next/headers';
 import { hasLocale } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
@@ -15,18 +15,28 @@ import { SiteHeader } from '../../components/site-header';
 import { routing } from '../../i18n/routing';
 import '../globals.css';
 
-// next/font downloads OFL fonts at build time and serves them from our origin (no runtime
-// request to Google). latin-ext covers Polish glyphs. Geist follows the ElevenLabs-style
-// direction chosen by the owner (ADR-0024); Big Shoulders is the Forge drop theme display face.
-const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist', display: 'swap' });
-const geistMono = Geist_Mono({
-  subsets: ['latin', 'latin-ext'],
+// Self-hosted OFL fonts committed in src/fonts (licenses next to the files): no build-time or
+// runtime request to a font CDN. Geist + Geist Mono variable fonts include the Polish glyphs
+// (verified with fontTools); Big Shoulders (Forge drop theme display face) ships latin + latin-ext
+// subset files; a glyph missing in one face falls back to the next face or to Geist.
+const geist = localFont({
+  src: '../../fonts/Geist-Variable.woff2',
+  weight: '100 900',
+  variable: '--font-geist',
+  display: 'swap',
+});
+const geistMono = localFont({
+  src: '../../fonts/GeistMono-Variable.woff2',
+  weight: '100 900',
   variable: '--font-geist-mono',
   display: 'swap',
   preload: false,
 });
-const shoulders = Big_Shoulders({
-  subsets: ['latin', 'latin-ext'],
+const shoulders = localFont({
+  src: [
+    { path: '../../fonts/big-shoulders-latin-ext-wght-normal.woff2', weight: '100 900' },
+    { path: '../../fonts/big-shoulders-latin-wght-normal.woff2', weight: '100 900' },
+  ],
   variable: '--font-big-shoulders',
   display: 'swap',
   preload: false,

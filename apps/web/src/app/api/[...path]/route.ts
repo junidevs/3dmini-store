@@ -26,6 +26,7 @@ const FORWARD_RESPONSE_HEADERS = [
   'set-cookie',
   'location',
   'retry-after',
+  'content-disposition',
 ];
 
 async function handle(

@@ -75,7 +75,6 @@ export function CartButton() {
         setOpen(true);
       }}
       className="border-line hover:bg-tile rounded-pill relative inline-flex h-9 items-center gap-2 border px-3.5 text-sm"
-      aria-label={`${t('title')} (${count})`}
     >
       {t('title')}
       <span className="tabular bg-accent text-accent-ink grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-medium">

@@ -1,15 +1,22 @@
 import { MODE_COOKIE, ModeToggle, parseColorMode } from '@3dmini/ui';
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import { SidebarNav } from '../components/sidebar';
 import { type StaffMe, adminGet } from '../lib/api';
 import './globals.css';
 
-const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist', display: 'swap' });
-const geistMono = Geist_Mono({
-  subsets: ['latin', 'latin-ext'],
+// Self-hosted Geist (OFL, src/fonts) - same faces as the storefront, Polish glyphs included.
+const geist = localFont({
+  src: '../fonts/Geist-Variable.woff2',
+  weight: '100 900',
+  variable: '--font-geist',
+  display: 'swap',
+});
+const geistMono = localFont({
+  src: '../fonts/GeistMono-Variable.woff2',
+  weight: '100 900',
   variable: '--font-geist-mono',
   display: 'swap',
   preload: false,

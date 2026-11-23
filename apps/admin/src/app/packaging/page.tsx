@@ -53,7 +53,7 @@ function ItemForm({ i }: { i?: Item }) {
       action={savePackaging}
       submitLabel={i ? 'Zapisz' : 'Dodaj'}
       resetOnSuccess={!i}
-      className="grid items-end gap-3 md:grid-cols-[2fr_1.5fr_1fr_1.5fr_1.5fr_auto]"
+      className="grid items-end gap-3 md:grid-cols-[2fr_1.5fr_1fr_1.5fr_1.5fr_auto_auto]"
     >
       <input type="hidden" name="id" value={i?.id ?? 'new'} />
       <Field label="Nazwa">
