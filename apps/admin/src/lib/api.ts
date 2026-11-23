@@ -21,6 +21,11 @@ export async function adminGet<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+export interface StaffMe {
+  email: string;
+  authMode: 'dev' | 'cloudflare-access';
+}
+
 export interface Summary {
   products: number;
   categories: number;

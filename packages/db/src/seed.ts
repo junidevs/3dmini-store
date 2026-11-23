@@ -273,7 +273,7 @@ export async function seedDemo(
     await tx.insert(s.featureFlags).values(FLAGS).onConflictDoNothing();
     await tx
       .insert(s.staffUsers)
-      .values({ email: 'owner@3dmini.local', displayName: 'Dev owner', role: 'owner' })
+      .values({ email: 'seed@admin', displayName: 'Seed admin (local mocks)', role: 'owner' })
       .onConflictDoNothing();
 
     const existing = await tx.select({ id: s.categories.id }).from(s.categories).limit(1);

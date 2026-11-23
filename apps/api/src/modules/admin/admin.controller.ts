@@ -10,11 +10,11 @@ import {
   variantPrices,
   variants,
 } from '@3dmini/db';
-import { Controller, Get, Header, Inject, UseGuards } from '@nestjs/common';
+import { Controller, Get, Header, Inject, Req, UseGuards } from '@nestjs/common';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { DB } from '../../database/database.module.js';
 import { SettingsService } from '../settings/settings.service.js';
-import { AdminGuard } from './admin.guard.js';
+import { AdminGuard, type AdminRequest, type StaffIdentity } from './admin.guard.js';
 
 /** Read-only admin endpoints for the Phase 2 skeleton; editing arrives with S1/S10. */
 @Controller('admin')
@@ -24,6 +24,12 @@ export class AdminController {
     @Inject(DB) private readonly handle: DbHandle,
     @Inject(SettingsService) private readonly settings: SettingsService,
   ) {}
+
+  @Get('me')
+  @Header('cache-control', 'no-store')
+  me(@Req() request: AdminRequest): StaffIdentity | null {
+    return request.staff ?? null;
+  }
 
   @Get('summary')
   @Header('cache-control', 'no-store')

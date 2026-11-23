@@ -14,6 +14,8 @@ const schema = z
     ADMIN_AUTH_MODE: z.enum(['dev', 'cloudflare-access']).default('dev'),
     CF_ACCESS_TEAM_DOMAIN: z.string().optional(),
     CF_ACCESS_AUD: z.string().optional(),
+    /** Staff identity used in dev mode (local mocks; matches the seeded staff user). */
+    ADMIN_DEV_EMAIL: z.string().min(3).max(254).default('seed@admin'),
   })
   .superRefine((env, ctx) => {
     if (env.APP_ENV === 'production' && env.ADMIN_AUTH_MODE !== 'cloudflare-access') {

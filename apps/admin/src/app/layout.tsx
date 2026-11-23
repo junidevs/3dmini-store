@@ -1,22 +1,21 @@
+import { MODE_COOKIE, ModeToggle, parseColorMode } from '@3dmini/ui';
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Manrope } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { type StaffMe, adminGet } from '../lib/api';
 import './globals.css';
 
-const manrope = Manrope({
+const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-manrope',
-  display: 'swap',
-});
-const mono = JetBrains_Mono({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-jetbrains',
+  variable: '--font-geist-mono',
   display: 'swap',
   preload: false,
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Panel', template: '%s | Panel 3dmini' },
+  title: { default: 'Panel', template: '%s | Panel 3dmini-store' },
   robots: { index: false, follow: false },
 };
 
@@ -26,20 +25,33 @@ const NAV = [
   { href: '/settings', label: 'Ustawienia platformy' },
 ];
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const [cookieStore, me] = await Promise.all([
+    cookies(),
+    adminGet<StaffMe>('/me').catch(() => null),
+  ]);
+  const mode = parseColorMode(cookieStore.get(MODE_COOKIE)?.value);
   return (
-    <html lang="pl" className={`${manrope.variable} ${mono.variable}`}>
+    <html
+      lang="pl"
+      data-mode={mode === 'system' ? undefined : mode}
+      className={`${geist.variable} ${geistMono.variable}`}
+    >
       <body className="min-h-dvh text-[14px]">
         <div className="grid min-h-dvh md:grid-cols-[248px_1fr]">
-          <aside className="border-line bg-surface border-b p-4 md:border-r md:border-b-0">
-            <p className="border-line mb-6 rounded-md border px-3 py-2 font-semibold">
-              3dmini · panel
-            </p>
+          <aside className="border-line bg-surface flex flex-col border-b p-4 md:border-r md:border-b-0">
+            <div className="mb-6 flex items-center justify-between gap-2">
+              <p className="font-semibold tracking-tight">3dmini-store · panel</p>
+              <ModeToggle
+                initial={mode}
+                labels={{ toggle: 'Motyw', system: 'systemowy', light: 'jasny', dark: 'ciemny' }}
+              />
+            </div>
             <nav aria-label="Panel">
               <ul className="grid gap-1">
                 {NAV.map((item) => (
                   <li key={item.href}>
-                    <a href={item.href} className="hover:bg-tile block rounded-md px-3 py-2">
+                    <a href={item.href} className="hover:bg-tile block rounded-sm px-3 py-2">
                       {item.label}
                     </a>
                   </li>
@@ -50,6 +62,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               Szkielet Fazy 2: dane tylko do odczytu. Edycja produktów, motywów i ustawień - etapy
               S1 i S10.
             </p>
+            {me ? (
+              <p className="border-line text-ink-muted mt-auto border-t pt-4 text-xs">
+                Zalogowano jako <span className="text-ink font-medium">{me.email}</span>
+                {me.authMode === 'dev' ? ' (tryb lokalny, dane testowe)' : ''}
+              </p>
+            ) : null}
           </aside>
           <main className="p-4 md:p-8">{children}</main>
         </div>

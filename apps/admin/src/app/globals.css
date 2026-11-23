@@ -3,10 +3,4 @@
 
 @source '../../../../packages/ui/src';
 
-/* Admin "Drewl" direction: light neutral dashboard (docs/design/DESIGN.md). */
-:root {
-  --color-bg: #f7f7f8;
-  --color-surface: #ffffff;
-  --color-tile: #f1f1f3;
-  --color-line: #e4e4e7;
-}
+/* Admin uses the same light/dark tokens as the storefront (ADR-0024, ElevenLabs style). */

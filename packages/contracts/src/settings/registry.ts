@@ -30,8 +30,8 @@ const localized = z.object({ pl: z.string().max(500), en: z.string().max(500) })
 export const settingsRegistry = {
   'brand.name': define({
     schema: z.string().min(1).max(60),
-    default: '3dmini',
-    description: 'Customer-facing brand name (BRAND_NAME is [TBD]; codename until set).',
+    default: '3dmini-store',
+    description: 'Customer-facing brand name (ADR-0024).',
     ownerRole: 'owner',
     public: true,
   }),

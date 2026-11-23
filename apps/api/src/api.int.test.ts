@@ -130,6 +130,13 @@ describe('api', () => {
     ).toBe(401);
   });
 
+  it('dev mode acts as the seeded staff user', async () => {
+    expect((await inject(app, '/v1/admin/me')).json()).toEqual({
+      email: 'seed@admin',
+      authMode: 'dev',
+    });
+  });
+
   it('public settings never expose private keys', async () => {
     const settings = (await inject(app, '/v1/settings/public')).json();
     expect(settings['tax.regime']).toBe('vat_active');
