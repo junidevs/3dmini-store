@@ -32,7 +32,8 @@ RUN pnpm --filter @3dmini/db deploy --prod --legacy /out/db \
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-RUN apk add --no-cache tini
+RUN apk add --no-cache tini \
+ && mkdir -p /data/media && chown node:node /data/media
 ENTRYPOINT ["/sbin/tini", "--"]
 
 FROM runtime AS migrate

@@ -5,7 +5,7 @@ import {
   SETTING_KEYS,
   settingsRegistry,
 } from '@3dmini/contracts';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { Database } from './client.js';
 import * as s from './schema/index.js';
 
@@ -560,4 +560,93 @@ export async function countPlaceholders(
   const products = await db.$count(s.products, eq(s.products.isPlaceholder, true));
   const categories = await db.$count(s.categories, eq(s.categories.isPlaceholder, true));
   return { products, categories };
+}
+
+const CATEGORY_PAINT: Record<string, string> = {
+  medieval: '#8C2D19',
+  fantasy: '#2E5C8A',
+  'sci-fi': '#4A5D23',
+  'limited-drops': '#5B2A86',
+};
+
+/**
+ * Gives every placeholder product a procedural GLB model (S2) stored in the local StoragePort
+ * directory, so the 3D viewer works out of the box. Idempotent: products that already have a
+ * model are skipped; the files are regenerated if the volume was wiped.
+ */
+export async function seedPlaceholderModels(
+  db: Database,
+  mediaDir: string,
+  log: (msg: string) => void = () => undefined,
+): Promise<number> {
+  const { mkdir, writeFile, access } = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const { randomUUID } = await import('node:crypto');
+  const { createPlaceholderGlb } = await import('./placeholder-model.js');
+  const rows = await db
+    .select({ id: s.products.id, slug: s.products.slug, category: s.categories.slug })
+    .from(s.products)
+    .innerJoin(s.categories, eq(s.categories.id, s.products.categoryId))
+    .where(eq(s.products.isPlaceholder, true));
+  let created = 0;
+  for (const row of rows) {
+    const existing = await db
+      .select({ key: s.mediaAssets.storageKey })
+      .from(s.productMedia)
+      .innerJoin(s.mediaAssets, eq(s.mediaAssets.id, s.productMedia.mediaId))
+      .where(and(eq(s.productMedia.productId, row.id), eq(s.mediaAssets.kind, 'glb')))
+      .limit(1);
+    const scales = await db
+      .select({ scale: s.variants.scaleMm })
+      .from(s.variants)
+      .where(eq(s.variants.productId, row.id));
+    const heightMm = Math.min(...scales.map((v) => v.scale), 75);
+    const render = () =>
+      createPlaceholderGlb({
+        seed: row.slug,
+        heightMm,
+        color: CATEGORY_PAINT[row.category] ?? '#6B6B6B',
+      });
+    const existingKey = existing[0]?.key;
+    if (existingKey) {
+      const path = join(mediaDir, existingKey);
+      const present = await access(path).then(
+        () => true,
+        () => false,
+      );
+      if (!present) {
+        await mkdir(join(path, '..'), { recursive: true });
+        await writeFile(path, await render());
+      }
+      continue;
+    }
+    const key = `products/${row.id}/${randomUUID()}.glb`;
+    const glb = await render();
+    await mkdir(join(mediaDir, 'products', row.id), { recursive: true });
+    await writeFile(join(mediaDir, key), glb);
+    await db.transaction(async (tx) => {
+      const [asset] = await tx
+        .insert(s.mediaAssets)
+        .values({
+          kind: 'glb',
+          url: `/api/media/${key}`,
+          width: 0,
+          height: 0,
+          altPl: 'Model 3D (placeholder)',
+          altEn: '3D model (placeholder)',
+          storageKey: key,
+          mime: 'model/gltf-binary',
+          bytes: glb.length,
+          isPlaceholder: true,
+        })
+        .returning({ id: s.mediaAssets.id });
+      if (asset)
+        await tx
+          .insert(s.productMedia)
+          .values({ productId: row.id, mediaId: asset.id, position: 100 });
+    });
+    created += 1;
+  }
+  if (created > 0) log(`Generated ${created} placeholder 3D models.`);
+  return created;
 }

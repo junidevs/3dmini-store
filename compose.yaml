@@ -35,6 +35,9 @@ services:
     environment:
       <<: *node-env
       SEED_DEMO: ${SEED_DEMO:-true}
+      MEDIA_DIR: /data/media
+    volumes:
+      - media:/data/media
     depends_on:
       postgres: { condition: service_healthy }
     restart: 'no'
@@ -45,6 +48,9 @@ services:
     environment:
       <<: *node-env
       ADMIN_AUTH_MODE: dev
+      MEDIA_DIR: /data/media
+    volumes:
+      - media:/data/media
     ports:
       - '${API_PORT:-4000}:4000'
     depends_on:
@@ -91,3 +97,4 @@ services:
 
 volumes:
   pgdata:
+  media:

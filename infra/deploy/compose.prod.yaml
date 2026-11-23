@@ -31,6 +31,9 @@ services:
     env_file: [env/app.env]
     environment:
       SEED_DEMO: ${SEED_DEMO:-false}
+      MEDIA_DIR: /data/media
+    volumes:
+      - media:/data/media
     depends_on:
       postgres: { condition: service_healthy }
     restart: 'no'
@@ -40,6 +43,10 @@ services:
     <<: *node
     image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-api:${IMAGE_TAG:?set IMAGE_TAG}
     env_file: [env/app.env, env/api.env]
+    environment:
+      MEDIA_DIR: /data/media
+    volumes:
+      - media:/data/media
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -72,3 +79,4 @@ services:
 
 volumes:
   pgdata:
+  media:

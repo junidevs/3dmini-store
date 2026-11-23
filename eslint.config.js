@@ -56,6 +56,7 @@ export default tseslint.config(
       'apps/admin/**/*.{ts,tsx}',
       'packages/ui/**/*.{ts,tsx}',
       'packages/blocks/**/*.{ts,tsx}',
+      'packages/three/**/*.{ts,tsx}',
     ],
     languageOptions: { globals: { ...globals.browser } },
     plugins: { '@next/next': nextPlugin, 'react-hooks': reactHooks },
