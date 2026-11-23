@@ -1,0 +1,60 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommits"],
+  "timezone": "Europe/Warsaw",
+  "schedule": ["before 7am on monday"],
+  "minimumReleaseAge": "3 days",
+  "rangeStrategy": "pin",
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 5,
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 7am on monday"] },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "minimumReleaseAge": null,
+    "schedule": ["at any time"]
+  },
+  "packageRules": [
+    {
+      "description": "Next.js ships monthly security releases - patch updates are not batched",
+      "matchPackageNames": ["next", "@next/eslint-plugin-next"],
+      "groupName": "next",
+      "schedule": ["at any time"]
+    },
+    {
+      "description": "typescript-eslint supports TypeScript < 6.1 only (ADR-0003)",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "Stay on pnpm 10 until the pnpm 12 config migration is reviewed (ADR-0003)",
+      "matchPackageNames": ["pnpm"],
+      "allowedVersions": "<11.0.0"
+    },
+    {
+      "description": "Node 24 LTS line",
+      "matchDatasources": ["docker", "node-version"],
+      "matchPackageNames": ["node"],
+      "allowedVersions": "<25"
+    },
+    { "matchPackageNames": ["@nestjs/**"], "groupName": "nestjs" },
+    { "matchPackageNames": ["drizzle-orm", "drizzle-kit"], "groupName": "drizzle" },
+    { "matchPackageNames": ["@opentelemetry/**"], "groupName": "opentelemetry" },
+    {
+      "matchPackageNames": ["eslint", "@eslint/**", "typescript-eslint", "eslint-*"],
+      "groupName": "eslint"
+    },
+    { "matchManagers": ["github-actions"], "groupName": "github-actions" },
+    { "matchManagers": ["terraform"], "groupName": "terraform providers" }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Pinned tool images used in workflows",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "(?<depName>(?:ghcr\\.io/)?[a-z0-9./-]+/[a-z0-9-]+):(?<currentValue>v?\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}
