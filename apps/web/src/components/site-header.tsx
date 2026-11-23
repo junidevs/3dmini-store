@@ -1,3 +1,4 @@
+import { type ColorMode, ModeToggle } from '@3dmini/ui';
 import { getTranslations } from 'next-intl/server';
 import { type AppLocale, hrefFor } from '../i18n/routing';
 import { api } from '../lib/api';
@@ -12,7 +13,7 @@ const COUNTRY_NAMES: Record<string, Record<string, string>> = {
  * With one enabled market the selector is a static label; it becomes a Radix menu once a
  * second country is enabled in admin.
  */
-export async function SiteHeader({ locale }: { locale: AppLocale }) {
+export async function SiteHeader({ locale, mode }: { locale: AppLocale; mode: ColorMode }) {
   const [t, categories, settings, markets] = await Promise.all([
     getTranslations('nav'),
     api.categories(locale),
@@ -26,7 +27,7 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
       <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-8">
         <a
           href={hrefFor(locale, 'home')}
-          className="font-display text-2xl font-semibold tracking-tight"
+          className="font-display text-xl font-semibold tracking-tight"
         >
           {brand}
         </a>
@@ -65,6 +66,15 @@ export async function SiteHeader({ locale }: { locale: AppLocale }) {
           >
             {t('language')}
           </a>
+          <ModeToggle
+            initial={mode}
+            labels={{
+              toggle: t('mode'),
+              system: t('modeSystem'),
+              light: t('modeLight'),
+              dark: t('modeDark'),
+            }}
+          />
         </div>
       </div>
     </header>

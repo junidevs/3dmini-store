@@ -9,7 +9,11 @@
     "cart": "Cart",
     "language": "Polski",
     "languageHref": "/",
-    "country": "Delivery country and currency"
+    "country": "Delivery country and currency",
+    "mode": "Theme",
+    "modeSystem": "system",
+    "modeLight": "light",
+    "modeDark": "dark"
   },
   "product": {
     "from": "from",
@@ -43,7 +47,15 @@
     "vatNote": "Price includes VAT.",
     "vatExemptNote": "Seller is VAT-exempt (art. 113(1) Polish VAT Act)."
   },
-  "category": { "empty": "No products in this category." },
-  "footer": { "demo": "Demo store - all content is placeholder.", "terms": "Terms (DRAFT)" },
-  "notFound": { "title": "Page not found", "back": "Back to the home page" }
+  "category": {
+    "empty": "No products in this category."
+  },
+  "footer": {
+    "demo": "Demo store - all content is placeholder.",
+    "terms": "Terms (DRAFT)"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to the home page"
+  }
 }

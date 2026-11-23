@@ -9,7 +9,11 @@
     "cart": "Koszyk",
     "language": "English",
     "languageHref": "/en",
-    "country": "Kraj dostawy i waluta"
+    "country": "Kraj dostawy i waluta",
+    "mode": "Motyw",
+    "modeSystem": "systemowy",
+    "modeLight": "jasny",
+    "modeDark": "ciemny"
   },
   "product": {
     "from": "od",
@@ -43,10 +47,15 @@
     "vatNote": "Cena zawiera VAT.",
     "vatExemptNote": "Sprzedawca zwolniony z VAT (art. 113 ust. 1 ustawy o VAT)."
   },
-  "category": { "empty": "Brak produktów w tej kategorii." },
+  "category": {
+    "empty": "Brak produktów w tej kategorii."
+  },
   "footer": {
     "demo": "Sklep demonstracyjny - wszystkie treści to placeholdery.",
     "terms": "Regulamin (DRAFT)"
   },
-  "notFound": { "title": "Nie znaleziono strony", "back": "Wróć na stronę główną" }
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "back": "Wróć na stronę główną"
+  }
 }

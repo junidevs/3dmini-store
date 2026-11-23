@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             ) : null}
             {product.isPlaceholder ? <Badge tone="outline">{t('placeholder')}</Badge> : null}
           </div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
+          <h1 className="font-display text-4xl font-medium tracking-tight md:text-5xl">
             {product.name}
           </h1>
           {product.priceFrom ? (
@@ -170,7 +170,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </dl>
 
           <section aria-labelledby="craft-heading" className="bg-surface grid gap-3 rounded-lg p-5">
-            <h2 id="craft-heading" className="font-display text-xl font-semibold">
+            <h2 id="craft-heading" className="font-display text-xl font-medium">
               {t('howMade')}
             </h2>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">

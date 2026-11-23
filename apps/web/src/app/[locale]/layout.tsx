@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
-import { Big_Shoulders, Fraunces, JetBrains_Mono, Manrope } from 'next/font/google';
+import { parseColorMode, MODE_COOKIE } from '@3dmini/ui';
+import { Big_Shoulders, Geist, Geist_Mono } from 'next/font/google';
+import { cookies } from 'next/headers';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
@@ -10,21 +12,12 @@ import { routing } from '../../i18n/routing';
 import '../globals.css';
 
 // next/font downloads OFL fonts at build time and serves them from our origin (no runtime
-// request to Google). latin-ext covers Polish glyphs (docs/design/DESIGN.md).
-const fraunces = Fraunces({
+// request to Google). latin-ext covers Polish glyphs. Geist follows the ElevenLabs-style
+// direction chosen by the owner (ADR-0024); Big Shoulders is the Forge drop theme display face.
+const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-fraunces',
-  display: 'swap',
-  preload: false,
-});
-const manrope = Manrope({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-manrope',
-  display: 'swap',
-});
-const mono = JetBrains_Mono({
-  subsets: ['latin', 'latin-ext'],
-  variable: '--font-jetbrains',
+  variable: '--font-geist-mono',
   display: 'swap',
   preload: false,
 });
@@ -59,11 +52,14 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const t = await getTranslations('nav');
+  const [t, cookieStore] = await Promise.all([getTranslations('nav'), cookies()]);
+  // Explicit light/dark choice is rendered on the server (no flash); 'system' follows the OS.
+  const mode = parseColorMode(cookieStore.get(MODE_COOKIE)?.value);
   return (
     <html
       lang={locale}
-      className={`${fraunces.variable} ${manrope.variable} ${mono.variable} ${shoulders.variable}`}
+      data-mode={mode === 'system' ? undefined : mode}
+      className={`${geist.variable} ${geistMono.variable} ${shoulders.variable}`}
     >
       <body className="min-h-dvh">
         <a
@@ -72,7 +68,7 @@ export default async function LocaleLayout({
         >
           {t('skip')}
         </a>
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} mode={mode} />
         <main id="main" className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
           {children}
         </main>
