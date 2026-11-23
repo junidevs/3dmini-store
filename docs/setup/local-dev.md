@@ -44,6 +44,30 @@ The api and worker `dev` scripts run the compiled output with `node --watch`; ru
 `pnpm --filter @3dmini/api exec tsc -p tsconfig.build.json --watch` in a second terminal to
 recompile on save. (A faster SWC-based dev loop is a follow-up in PLAN.md.)
 
+## Option C - storefront without a backend (MSW mocks)
+
+```bash
+pnpm install
+pnpm dev:mock                      # http://localhost:3000, no Postgres/api/worker needed
+```
+
+`API_MOCKING=1` makes `apps/web/src/instrumentation.ts` start the MSW handlers from
+`packages/mocks` (ADR-0028): catalog, pages and search come from fixtures recorded from a real
+stack; cart, coupon (`MOCK10`), checkout and order pages are simulated with the real pricing
+engine and the real problem codes. Force a failure mode with a cookie in the browser devtools:
+`document.cookie = 'mock-scenario=server-error'` (`slow`, `offline`, `rate-limited`,
+`maintenance`, `out-of-stock`; clear it to go back). The admin needs the real api.
+
+Re-record the fixtures after changing public DTOs (needs the Docker stack; places one COD
+order in the local database):
+
+```bash
+pnpm mocks:record && pnpm --filter @3dmini/mocks test
+```
+
+Component tests (`apps/web/src/**/*.test.tsx`, Vitest + jsdom + Testing Library) use the same
+handlers through `startMockServer` and run in `pnpm verify:quick`.
+
 ## Quality gates
 
 | Command | What |

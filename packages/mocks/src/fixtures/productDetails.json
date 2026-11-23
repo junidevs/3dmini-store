@@ -1,0 +1,2728 @@
+{
+  "pl": [
+    {
+      "id": "aed9d8f7-7016-4ffc-8a9b-413a049a301d",
+      "slug": "rycerz-zakonny",
+      "name": "Rycerz zakonny",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "87e8266d-f013-439f-989b-a6044b3c77bf",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Rycerz zakonny - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "87e8266d-f013-439f-989b-a6044b3c77bf",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rycerz zakonny - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "1dec1ad1-c832-44ea-b99a-49bbe2f378e7",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rycerz zakonny - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "8de64081-d504-47b7-b3a4-1ad501597032",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rycerz zakonny - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "eca9d4ec-a354-47b7-b0fb-8a099bfb50a6",
+          "kind": "glb",
+          "url": "/api/media/products/aed9d8f7-7016-4ffc-8a9b-413a049a301d/b6eab99d-f6d2-447e-8f3f-51d15ebf2bcf.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "c5633964-1945-4a44-9988-3372db240a68",
+          "sku": "ORDER-KNIGHT-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 4900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 14
+        },
+        {
+          "id": "192c242c-01ab-4658-b6fc-4780e2ae15c9",
+          "sku": "ORDER-KNIGHT-28-P",
+          "scaleMm": 28,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 19900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "c5394123-5c72-4ad6-bf39-2f8f19407103",
+          "sku": "ORDER-KNIGHT-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 24
+        },
+        {
+          "id": "eeca3762-7df9-4127-8724-f6079cf26119",
+          "sku": "ORDER-KNIGHT-32-P",
+          "scaleMm": 32,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 20900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "5454a3ae-074f-45a8-bdc2-a772640ba327",
+          "sku": "ORDER-KNIGHT-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 12900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 24
+        },
+        {
+          "id": "23ea6de4-5e20-429b-b98d-5f9bec8ec11f",
+          "sku": "ORDER-KNIGHT-54-P",
+          "scaleMm": 54,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 27900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "sredniowiecze",
+        "name": "Średniowiecze",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "4eef7556-be55-49bf-9510-6b37e171a510",
+      "slug": "lucznik-z-dlugim-lukiem",
+      "name": "Łucznik z długim łukiem",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 3920,
+          "currency": "PLN"
+        },
+        "compareAt": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "lowest30d": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        }
+      },
+      "poster": {
+        "id": "5a2342cb-d159-4978-b737-15bb2ffe39ac",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Łucznik z długim łukiem - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "5a2342cb-d159-4978-b737-15bb2ffe39ac",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Łucznik z długim łukiem - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "56bd1b8c-cf47-4ddb-9938-6625b8162a15",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Łucznik z długim łukiem - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "b7ac9049-c902-4332-b863-d33e36048ae7",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Łucznik z długim łukiem - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "c8bee658-72b6-48a9-a189-fa13ee2c8320",
+          "kind": "glb",
+          "url": "/api/media/products/4eef7556-be55-49bf-9510-6b37e171a510/c65c4264-aa25-48cd-8e3c-82ba120a8675.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "d21a755c-1d0f-4577-bee8-dcbea22df5d9",
+          "sku": "LONGBOW-ARCHER-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 3920,
+              "currency": "PLN"
+            },
+            "compareAt": {
+              "amountMinor": 4900,
+              "currency": "PLN"
+            },
+            "lowest30d": {
+              "amountMinor": 4900,
+              "currency": "PLN"
+            }
+          },
+          "available": 30
+        },
+        {
+          "id": "10b89ac0-85ae-4a74-9f66-42156b0e0d0e",
+          "sku": "LONGBOW-ARCHER-28-P",
+          "scaleMm": 28,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 19900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "09c1b16e-5d7b-401d-a0c2-7a32bdc8831d",
+          "sku": "LONGBOW-ARCHER-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 4720,
+              "currency": "PLN"
+            },
+            "compareAt": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "lowest30d": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            }
+          },
+          "available": 30
+        },
+        {
+          "id": "f342150a-531e-41a7-8bfc-cb5fa9e02459",
+          "sku": "LONGBOW-ARCHER-32-P",
+          "scaleMm": 32,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 20900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "sredniowiecze",
+        "name": "Średniowiecze",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
+      "slug": "rycerz-konny-zestaw",
+      "name": "Rycerz konny - zestaw",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "medieval",
+      "productType": "kit",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 7,
+      "assemblyRequired": true,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 17700,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "5a1933cb-4287-4a61-aa9b-c2411711071b",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Rycerz konny - zestaw - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "5a1933cb-4287-4a61-aa9b-c2411711071b",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rycerz konny - zestaw - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "55ae7e2d-88f9-42ca-bccb-41e23da3ebbf",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rycerz konny - zestaw - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "afc93d8f-0548-4bb9-8274-3e4a7085e005",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rycerz konny - zestaw - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "ead0b70e-9d97-4db3-9424-e9b8a7144ad8",
+          "kind": "glb",
+          "url": "/api/media/products/12a7e54b-49b1-48f1-a409-fc91e84c333b/74225f81-7008-4ec5-ad95-dfd23dd1e306.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "ba4a5120-ff85-4829-808f-14e3b7d6ef34",
+          "sku": "MOUNTED-KNIGHT-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 17700,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 8
+        },
+        {
+          "id": "749cfab6-984a-4b2c-9a92-c1ec9f0fecd3",
+          "sku": "MOUNTED-KNIGHT-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 38700,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 8
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "sredniowiecze",
+        "name": "Średniowiecze",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "b4b5633f-c024-4ba7-a140-cba809f0ced9",
+      "slug": "podstawka-bruk",
+      "name": "Podstawka - bruk",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "medieval",
+      "productType": "base",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 1470,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "1a9618ae-1f35-4762-a72d-c3d75a3fbe0d",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Podstawka - bruk - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "1a9618ae-1f35-4762-a72d-c3d75a3fbe0d",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Podstawka - bruk - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "cc10e7dd-a581-4606-9f26-6c04f37d7a23",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Podstawka - bruk - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "bb6fa99e-3224-4c2d-a1e0-94b5034532da",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Podstawka - bruk - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "9d28877f-5d31-4c95-91da-70d8c5f4e3d7",
+          "kind": "glb",
+          "url": "/api/media/products/b4b5633f-c024-4ba7-a140-cba809f0ced9/3db5de3b-657b-4724-99bc-0663f15aa83d.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "fbb1b899-6aa1-492a-ae5e-09850d87fbe9",
+          "sku": "COBBLESTONE-BASE-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 1470,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 120
+        },
+        {
+          "id": "41744c96-be0f-4907-8620-de46ff182572",
+          "sku": "COBBLESTONE-BASE-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 1770,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 120
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "sredniowiecze",
+        "name": "Średniowiecze",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "131df405-3035-4ec6-b847-5a02666abcd4",
+      "slug": "mag-burzy",
+      "name": "Mag burzy",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "fantasy",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "36360854-9768-4e08-8c32-4d81a4bc1e87",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Mag burzy - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "36360854-9768-4e08-8c32-4d81a4bc1e87",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mag burzy - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "304b1c22-a131-43d9-bf58-fa638bdd112e",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mag burzy - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "564beac8-a4c9-44cb-895b-c0e97d258d99",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mag burzy - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "812cac06-f089-4575-97eb-e6bf75363fef",
+          "kind": "glb",
+          "url": "/api/media/products/131df405-3035-4ec6-b847-5a02666abcd4/c6566b3d-3631-4607-a1b7-2dbd966c4e39.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "293d9020-1329-4aa4-9e04-69d11df9abbc",
+          "sku": "STORM-MAGE-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 4900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 18
+        },
+        {
+          "id": "66fcc4bb-ac39-44c5-b5b1-9e25b17591c8",
+          "sku": "STORM-MAGE-28-P",
+          "scaleMm": 28,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 19900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "94573a18-1b99-4918-96e1-7795cbb8848e",
+          "sku": "STORM-MAGE-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 18
+        },
+        {
+          "id": "6afe0026-d5dd-453e-81d4-d1661f6a5edb",
+          "sku": "STORM-MAGE-32-P",
+          "scaleMm": 32,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 20900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "3a81a1aa-2d6b-4aa3-915d-43d5b785d047",
+          "sku": "STORM-MAGE-75-U",
+          "scaleMm": 75,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 18900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 18
+        },
+        {
+          "id": "a5a1ac82-0af5-430e-84d3-7b56014c9fae",
+          "sku": "STORM-MAGE-75-P",
+          "scaleMm": 75,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 33900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "0e08b249-7c07-4976-9bdd-107f57ec47a8",
+        "key": "fantasy",
+        "slug": "fantasy",
+        "name": "Fantasy",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "0d06f813-9ac6-4979-bd6e-0991d2684cdf",
+      "slug": "smok-skalny",
+      "name": "Smok skalny",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "fantasy",
+      "productType": "kit",
+      "availability": "made_to_order",
+      "isLimited": false,
+      "partCount": 12,
+      "assemblyRequired": true,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 38700,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "8501c60b-0585-4631-93b0-5ff63e8ecaa1",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Smok skalny - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "8501c60b-0585-4631-93b0-5ff63e8ecaa1",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Smok skalny - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "fdacbded-e409-4cc1-84f5-e81d943639a8",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Smok skalny - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "aa7458ee-358d-4bf7-94b2-cfca3a19b46a",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Smok skalny - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "7bfa16d9-759b-4690-b250-4259efbca06d",
+          "kind": "glb",
+          "url": "/api/media/products/0d06f813-9ac6-4979-bd6e-0991d2684cdf/82ba6db6-70e7-4bce-ba1b-9762bdb6febe.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "a0c2241d-a478-4ef8-875b-d64978689c85",
+          "sku": "ROCK-DRAGON-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 38700,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 0
+        },
+        {
+          "id": "633ee271-22a5-4f8b-96c6-034715b4ada7",
+          "sku": "ROCK-DRAGON-75-U",
+          "scaleMm": 75,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 56700,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 0
+        }
+      ],
+      "category": {
+        "id": "0e08b249-7c07-4976-9bdd-107f57ec47a8",
+        "key": "fantasy",
+        "slug": "fantasy",
+        "name": "Fantasy",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "2ef64561-4e9d-4783-9854-fa14a2a3bff3",
+      "slug": "oddzial-krasnoludow",
+      "name": "Oddział krasnoludów",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "fantasy",
+      "productType": "bundle",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 5,
+      "assemblyRequired": true,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 19600,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "d723f5d2-b85f-47ca-b0e8-3895d1a6b435",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Oddział krasnoludów - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "d723f5d2-b85f-47ca-b0e8-3895d1a6b435",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Oddział krasnoludów - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "c61587c2-d37b-401a-ae26-a5bae6a81106",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Oddział krasnoludów - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "2403761b-3431-4a3f-b46e-88268dd80b77",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Oddział krasnoludów - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "04146405-28a7-44ad-a4d0-c07f8f612390",
+          "kind": "glb",
+          "url": "/api/media/products/2ef64561-4e9d-4783-9854-fa14a2a3bff3/c24e6c6c-45e8-4050-b84a-60fe8e99a9e8.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "5099515c-5124-4231-9a98-ab836720e5da",
+          "sku": "DWARF-SQUAD-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 19600,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 10
+        },
+        {
+          "id": "807ace4b-ddc4-4b37-ba1c-bb7df4346c4a",
+          "sku": "DWARF-SQUAD-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 23600,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 10
+        }
+      ],
+      "category": {
+        "id": "0e08b249-7c07-4976-9bdd-107f57ec47a8",
+        "key": "fantasy",
+        "slug": "fantasy",
+        "name": "Fantasy",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "9d846695-850a-4594-8bd6-5b86fbd1f712",
+      "slug": "pilot-mecha",
+      "name": "Pilot mecha",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "sci-fi",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 5900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "b8c0717b-2191-4506-8622-bb36abbb83f1",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Pilot mecha - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "b8c0717b-2191-4506-8622-bb36abbb83f1",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Pilot mecha - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "9b048ff8-aca4-46e5-a034-aa932e35ec2f",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Pilot mecha - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "fde2ee99-427d-4255-96ec-d0a74a84fe4b",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Pilot mecha - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "78c7109e-bfc0-4c8e-b284-f3705f04d660",
+          "kind": "glb",
+          "url": "/api/media/products/9d846695-850a-4594-8bd6-5b86fbd1f712/fd51349a-2883-43a4-a17e-b47c240ef8cd.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "f219c35a-860c-42d6-8e2d-a7ea0d0c884e",
+          "sku": "MECH-PILOT-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 14
+        },
+        {
+          "id": "00fa54fd-bf88-4a82-b6e8-0756a4e3ba20",
+          "sku": "MECH-PILOT-32-P",
+          "scaleMm": 32,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 20900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "3a3de0af-f0a2-4d9e-a9a8-d3ecf8bb0e3a",
+          "sku": "MECH-PILOT-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 12900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 14
+        },
+        {
+          "id": "ad69a0ba-8826-41cc-8361-c6b02270801c",
+          "sku": "MECH-PILOT-54-P",
+          "scaleMm": 54,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 27900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "15591089-9493-4f5e-ad55-16ecfcd15f34",
+        "key": "sci-fi",
+        "slug": "sci-fi",
+        "name": "Sci-fi",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "1ef466f1-051b-4680-8695-9f3aecfa881b",
+      "slug": "zwiadowca-orbitalny",
+      "name": "Zwiadowca orbitalny",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "sci-fi",
+      "productType": "single",
+      "availability": "preorder",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 5900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "c6e21f93-f632-461b-a13c-481dbf9dee28",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Zwiadowca orbitalny - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "c6e21f93-f632-461b-a13c-481dbf9dee28",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Zwiadowca orbitalny - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "6afc8214-68a2-4624-a689-f078a9137363",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Zwiadowca orbitalny - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "ef10d2dd-fa74-4b75-b12c-8a2655a4f16f",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Zwiadowca orbitalny - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "3d72b421-a6e4-4c33-ae54-18e531ac3109",
+          "kind": "glb",
+          "url": "/api/media/products/1ef466f1-051b-4680-8695-9f3aecfa881b/a187b27e-0f99-4407-91e4-e60e90697592.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "8ea762ce-4806-4151-9d76-66182eb71b60",
+          "sku": "ORBITAL-SCOUT-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 0
+        }
+      ],
+      "category": {
+        "id": "15591089-9493-4f5e-ad55-16ecfcd15f34",
+        "key": "sci-fi",
+        "slug": "sci-fi",
+        "name": "Sci-fi",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "141e5fff-689c-4c8e-b1e8-7135ec82872f",
+      "slug": "kapitan-otchlani",
+      "name": "Kapitan Otchłani",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "categoryKey": "limited-drops",
+      "productType": "limited",
+      "availability": "in_stock",
+      "isLimited": true,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 25800,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "2433b937-0537-4786-a37e-4cebf6772679",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Kapitan Otchłani - zdjęcie poglądowe",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "2433b937-0537-4786-a37e-4cebf6772679",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Kapitan Otchłani - zdjęcie poglądowe",
+          "isPlaceholder": true
+        },
+        {
+          "id": "9b574df2-0792-4a35-a3c9-6cb98ae22268",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Kapitan Otchłani - detal",
+          "isPlaceholder": true
+        },
+        {
+          "id": "497663fb-d981-4a1d-8f09-22678b70068e",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Kapitan Otchłani - skala",
+          "isPlaceholder": true
+        },
+        {
+          "id": "0d6b53f4-5769-4f85-9db2-e0b3fa363e8a",
+          "kind": "glb",
+          "url": "/api/media/products/141e5fff-689c-4c8e-b1e8-7135ec82872f/f8f957d1-e4d8-432d-b538-e4515a930841.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "Model 3D (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "f2d6af28-ddf8-4f20-b92a-fd3e9e17320d",
+          "sku": "ABYSS-CAPTAIN-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 25800,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 5
+        },
+        {
+          "id": "cff8d6d8-d8b8-4d21-9b43-f298593e7926",
+          "sku": "ABYSS-CAPTAIN-54-P",
+          "scaleMm": 54,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 40800,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "4df1e87d-f0aa-46af-ab05-744a8cbdfac8",
+        "key": "limited-drops",
+        "slug": "limitowane-dropy",
+        "name": "Limitowane dropy",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": "forge",
+        "theme": {
+          "bg": "#0D0F1A",
+          "ink": "#F2F1F7",
+          "line": "#2A2F47",
+          "accent": "#7C3AED",
+          "surface": "#161A2B",
+          "ink-muted": "#A3A6BD",
+          "accent-ink": "#FFFFFF"
+        },
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    }
+  ],
+  "en": [
+    {
+      "id": "aed9d8f7-7016-4ffc-8a9b-413a049a301d",
+      "slug": "knight-of-the-order",
+      "name": "Knight of the Order",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "87e8266d-f013-439f-989b-a6044b3c77bf",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Knight of the Order - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "87e8266d-f013-439f-989b-a6044b3c77bf",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Knight of the Order - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "1dec1ad1-c832-44ea-b99a-49bbe2f378e7",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Knight of the Order - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "8de64081-d504-47b7-b3a4-1ad501597032",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Knight of the Order - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "eca9d4ec-a354-47b7-b0fb-8a099bfb50a6",
+          "kind": "glb",
+          "url": "/api/media/products/aed9d8f7-7016-4ffc-8a9b-413a049a301d/b6eab99d-f6d2-447e-8f3f-51d15ebf2bcf.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "c5633964-1945-4a44-9988-3372db240a68",
+          "sku": "ORDER-KNIGHT-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 4900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 14
+        },
+        {
+          "id": "192c242c-01ab-4658-b6fc-4780e2ae15c9",
+          "sku": "ORDER-KNIGHT-28-P",
+          "scaleMm": 28,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 19900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "c5394123-5c72-4ad6-bf39-2f8f19407103",
+          "sku": "ORDER-KNIGHT-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 24
+        },
+        {
+          "id": "eeca3762-7df9-4127-8724-f6079cf26119",
+          "sku": "ORDER-KNIGHT-32-P",
+          "scaleMm": 32,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 20900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "5454a3ae-074f-45a8-bdc2-a772640ba327",
+          "sku": "ORDER-KNIGHT-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 12900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 24
+        },
+        {
+          "id": "23ea6de4-5e20-429b-b98d-5f9bec8ec11f",
+          "sku": "ORDER-KNIGHT-54-P",
+          "scaleMm": 54,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 27900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "medieval",
+        "name": "Medieval",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "4eef7556-be55-49bf-9510-6b37e171a510",
+      "slug": "longbow-archer",
+      "name": "Longbow archer",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 3920,
+          "currency": "PLN"
+        },
+        "compareAt": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "lowest30d": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        }
+      },
+      "poster": {
+        "id": "5a2342cb-d159-4978-b737-15bb2ffe39ac",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Longbow archer - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "5a2342cb-d159-4978-b737-15bb2ffe39ac",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Longbow archer - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "56bd1b8c-cf47-4ddb-9938-6625b8162a15",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Longbow archer - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "b7ac9049-c902-4332-b863-d33e36048ae7",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Longbow archer - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "c8bee658-72b6-48a9-a189-fa13ee2c8320",
+          "kind": "glb",
+          "url": "/api/media/products/4eef7556-be55-49bf-9510-6b37e171a510/c65c4264-aa25-48cd-8e3c-82ba120a8675.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "d21a755c-1d0f-4577-bee8-dcbea22df5d9",
+          "sku": "LONGBOW-ARCHER-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 3920,
+              "currency": "PLN"
+            },
+            "compareAt": {
+              "amountMinor": 4900,
+              "currency": "PLN"
+            },
+            "lowest30d": {
+              "amountMinor": 4900,
+              "currency": "PLN"
+            }
+          },
+          "available": 30
+        },
+        {
+          "id": "10b89ac0-85ae-4a74-9f66-42156b0e0d0e",
+          "sku": "LONGBOW-ARCHER-28-P",
+          "scaleMm": 28,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 19900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "09c1b16e-5d7b-401d-a0c2-7a32bdc8831d",
+          "sku": "LONGBOW-ARCHER-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 4720,
+              "currency": "PLN"
+            },
+            "compareAt": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "lowest30d": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            }
+          },
+          "available": 30
+        },
+        {
+          "id": "f342150a-531e-41a7-8bfc-cb5fa9e02459",
+          "sku": "LONGBOW-ARCHER-32-P",
+          "scaleMm": 32,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 20900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "medieval",
+        "name": "Medieval",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
+      "slug": "mounted-knight-kit",
+      "name": "Mounted knight kit",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "medieval",
+      "productType": "kit",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 7,
+      "assemblyRequired": true,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 17700,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "5a1933cb-4287-4a61-aa9b-c2411711071b",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Mounted knight kit - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "5a1933cb-4287-4a61-aa9b-c2411711071b",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mounted knight kit - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "55ae7e2d-88f9-42ca-bccb-41e23da3ebbf",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mounted knight kit - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "afc93d8f-0548-4bb9-8274-3e4a7085e005",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mounted knight kit - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "ead0b70e-9d97-4db3-9424-e9b8a7144ad8",
+          "kind": "glb",
+          "url": "/api/media/products/12a7e54b-49b1-48f1-a409-fc91e84c333b/74225f81-7008-4ec5-ad95-dfd23dd1e306.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "ba4a5120-ff85-4829-808f-14e3b7d6ef34",
+          "sku": "MOUNTED-KNIGHT-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 17700,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 8
+        },
+        {
+          "id": "749cfab6-984a-4b2c-9a92-c1ec9f0fecd3",
+          "sku": "MOUNTED-KNIGHT-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 38700,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 8
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "medieval",
+        "name": "Medieval",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "b4b5633f-c024-4ba7-a140-cba809f0ced9",
+      "slug": "cobblestone-base",
+      "name": "Cobblestone base",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "medieval",
+      "productType": "base",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 1470,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "1a9618ae-1f35-4762-a72d-c3d75a3fbe0d",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Cobblestone base - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "1a9618ae-1f35-4762-a72d-c3d75a3fbe0d",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Cobblestone base - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "cc10e7dd-a581-4606-9f26-6c04f37d7a23",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Cobblestone base - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "bb6fa99e-3224-4c2d-a1e0-94b5034532da",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Cobblestone base - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "9d28877f-5d31-4c95-91da-70d8c5f4e3d7",
+          "kind": "glb",
+          "url": "/api/media/products/b4b5633f-c024-4ba7-a140-cba809f0ced9/3db5de3b-657b-4724-99bc-0663f15aa83d.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "fbb1b899-6aa1-492a-ae5e-09850d87fbe9",
+          "sku": "COBBLESTONE-BASE-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 1470,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 120
+        },
+        {
+          "id": "41744c96-be0f-4907-8620-de46ff182572",
+          "sku": "COBBLESTONE-BASE-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 1770,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 120
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "medieval",
+        "name": "Medieval",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "131df405-3035-4ec6-b847-5a02666abcd4",
+      "slug": "storm-mage",
+      "name": "Storm mage",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "fantasy",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "36360854-9768-4e08-8c32-4d81a4bc1e87",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Storm mage - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "36360854-9768-4e08-8c32-4d81a4bc1e87",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Storm mage - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "304b1c22-a131-43d9-bf58-fa638bdd112e",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Storm mage - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "564beac8-a4c9-44cb-895b-c0e97d258d99",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Storm mage - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "812cac06-f089-4575-97eb-e6bf75363fef",
+          "kind": "glb",
+          "url": "/api/media/products/131df405-3035-4ec6-b847-5a02666abcd4/c6566b3d-3631-4607-a1b7-2dbd966c4e39.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "293d9020-1329-4aa4-9e04-69d11df9abbc",
+          "sku": "STORM-MAGE-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 4900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 18
+        },
+        {
+          "id": "66fcc4bb-ac39-44c5-b5b1-9e25b17591c8",
+          "sku": "STORM-MAGE-28-P",
+          "scaleMm": 28,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 19900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "94573a18-1b99-4918-96e1-7795cbb8848e",
+          "sku": "STORM-MAGE-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 18
+        },
+        {
+          "id": "6afe0026-d5dd-453e-81d4-d1661f6a5edb",
+          "sku": "STORM-MAGE-32-P",
+          "scaleMm": 32,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 20900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "3a81a1aa-2d6b-4aa3-915d-43d5b785d047",
+          "sku": "STORM-MAGE-75-U",
+          "scaleMm": 75,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 18900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 18
+        },
+        {
+          "id": "a5a1ac82-0af5-430e-84d3-7b56014c9fae",
+          "sku": "STORM-MAGE-75-P",
+          "scaleMm": 75,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 33900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "0e08b249-7c07-4976-9bdd-107f57ec47a8",
+        "key": "fantasy",
+        "slug": "fantasy",
+        "name": "Fantasy",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "0d06f813-9ac6-4979-bd6e-0991d2684cdf",
+      "slug": "rock-dragon",
+      "name": "Rock dragon",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "fantasy",
+      "productType": "kit",
+      "availability": "made_to_order",
+      "isLimited": false,
+      "partCount": 12,
+      "assemblyRequired": true,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 38700,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "8501c60b-0585-4631-93b0-5ff63e8ecaa1",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Rock dragon - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "8501c60b-0585-4631-93b0-5ff63e8ecaa1",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rock dragon - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "fdacbded-e409-4cc1-84f5-e81d943639a8",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rock dragon - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "aa7458ee-358d-4bf7-94b2-cfca3a19b46a",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Rock dragon - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "7bfa16d9-759b-4690-b250-4259efbca06d",
+          "kind": "glb",
+          "url": "/api/media/products/0d06f813-9ac6-4979-bd6e-0991d2684cdf/82ba6db6-70e7-4bce-ba1b-9762bdb6febe.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "a0c2241d-a478-4ef8-875b-d64978689c85",
+          "sku": "ROCK-DRAGON-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 38700,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 0
+        },
+        {
+          "id": "633ee271-22a5-4f8b-96c6-034715b4ada7",
+          "sku": "ROCK-DRAGON-75-U",
+          "scaleMm": 75,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 56700,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 0
+        }
+      ],
+      "category": {
+        "id": "0e08b249-7c07-4976-9bdd-107f57ec47a8",
+        "key": "fantasy",
+        "slug": "fantasy",
+        "name": "Fantasy",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "2ef64561-4e9d-4783-9854-fa14a2a3bff3",
+      "slug": "dwarf-squad",
+      "name": "Dwarf squad",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "fantasy",
+      "productType": "bundle",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 5,
+      "assemblyRequired": true,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 19600,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "d723f5d2-b85f-47ca-b0e8-3895d1a6b435",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Dwarf squad - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "d723f5d2-b85f-47ca-b0e8-3895d1a6b435",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Dwarf squad - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "c61587c2-d37b-401a-ae26-a5bae6a81106",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Dwarf squad - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "2403761b-3431-4a3f-b46e-88268dd80b77",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Dwarf squad - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "04146405-28a7-44ad-a4d0-c07f8f612390",
+          "kind": "glb",
+          "url": "/api/media/products/2ef64561-4e9d-4783-9854-fa14a2a3bff3/c24e6c6c-45e8-4050-b84a-60fe8e99a9e8.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "5099515c-5124-4231-9a98-ab836720e5da",
+          "sku": "DWARF-SQUAD-28-U",
+          "scaleMm": 28,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 19600,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 10
+        },
+        {
+          "id": "807ace4b-ddc4-4b37-ba1c-bb7df4346c4a",
+          "sku": "DWARF-SQUAD-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 23600,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 10
+        }
+      ],
+      "category": {
+        "id": "0e08b249-7c07-4976-9bdd-107f57ec47a8",
+        "key": "fantasy",
+        "slug": "fantasy",
+        "name": "Fantasy",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "9d846695-850a-4594-8bd6-5b86fbd1f712",
+      "slug": "mech-pilot",
+      "name": "Mech pilot",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "sci-fi",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 5900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "b8c0717b-2191-4506-8622-bb36abbb83f1",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Mech pilot - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "b8c0717b-2191-4506-8622-bb36abbb83f1",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mech pilot - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "9b048ff8-aca4-46e5-a034-aa932e35ec2f",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mech pilot - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "fde2ee99-427d-4255-96ec-d0a74a84fe4b",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Mech pilot - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "78c7109e-bfc0-4c8e-b284-f3705f04d660",
+          "kind": "glb",
+          "url": "/api/media/products/9d846695-850a-4594-8bd6-5b86fbd1f712/fd51349a-2883-43a4-a17e-b47c240ef8cd.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "f219c35a-860c-42d6-8e2d-a7ea0d0c884e",
+          "sku": "MECH-PILOT-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 14
+        },
+        {
+          "id": "00fa54fd-bf88-4a82-b6e8-0756a4e3ba20",
+          "sku": "MECH-PILOT-32-P",
+          "scaleMm": 32,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 20900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        },
+        {
+          "id": "3a3de0af-f0a2-4d9e-a9a8-d3ecf8bb0e3a",
+          "sku": "MECH-PILOT-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 12900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 14
+        },
+        {
+          "id": "ad69a0ba-8826-41cc-8361-c6b02270801c",
+          "sku": "MECH-PILOT-54-P",
+          "scaleMm": 54,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 27900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "15591089-9493-4f5e-ad55-16ecfcd15f34",
+        "key": "sci-fi",
+        "slug": "sci-fi",
+        "name": "Sci-fi",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "1ef466f1-051b-4680-8695-9f3aecfa881b",
+      "slug": "orbital-scout",
+      "name": "Orbital scout",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "sci-fi",
+      "productType": "single",
+      "availability": "preorder",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 5900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "c6e21f93-f632-461b-a13c-481dbf9dee28",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Orbital scout - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "c6e21f93-f632-461b-a13c-481dbf9dee28",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Orbital scout - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "6afc8214-68a2-4624-a689-f078a9137363",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Orbital scout - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "ef10d2dd-fa74-4b75-b12c-8a2655a4f16f",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Orbital scout - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "3d72b421-a6e4-4c33-ae54-18e531ac3109",
+          "kind": "glb",
+          "url": "/api/media/products/1ef466f1-051b-4680-8695-9f3aecfa881b/a187b27e-0f99-4407-91e4-e60e90697592.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "8ea762ce-4806-4151-9d76-66182eb71b60",
+          "sku": "ORBITAL-SCOUT-32-U",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 5900,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 0
+        }
+      ],
+      "category": {
+        "id": "15591089-9493-4f5e-ad55-16ecfcd15f34",
+        "key": "sci-fi",
+        "slug": "sci-fi",
+        "name": "Sci-fi",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    },
+    {
+      "id": "141e5fff-689c-4c8e-b1e8-7135ec82872f",
+      "slug": "captain-of-the-abyss",
+      "name": "Captain of the Abyss",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "categoryKey": "limited-drops",
+      "productType": "limited",
+      "availability": "in_stock",
+      "isLimited": true,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "resin": "[placeholder] ABS-like grey",
+        "printer": "[placeholder] MSLA 12K",
+        "postProcessing": ["IPA wash", "UV cure 2 min", "Support removal", "QA under magnifier"],
+        "layerHeightMicrons": 30
+      },
+      "isPlaceholder": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 25800,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "2433b937-0537-4786-a37e-4cebf6772679",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Captain of the Abyss - placeholder photo",
+        "isPlaceholder": true
+      },
+      "media": [
+        {
+          "id": "2433b937-0537-4786-a37e-4cebf6772679",
+          "kind": "poster",
+          "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20poster.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Captain of the Abyss - placeholder photo",
+          "isPlaceholder": true
+        },
+        {
+          "id": "9b574df2-0792-4a35-a3c9-6cb98ae22268",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20detail.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Captain of the Abyss - detail",
+          "isPlaceholder": true
+        },
+        {
+          "id": "497663fb-d981-4a1d-8f09-22678b70068e",
+          "kind": "image",
+          "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20scale.svg",
+          "width": 1600,
+          "height": 2000,
+          "alt": "Captain of the Abyss - scale",
+          "isPlaceholder": true
+        },
+        {
+          "id": "0d6b53f4-5769-4f85-9db2-e0b3fa363e8a",
+          "kind": "glb",
+          "url": "/api/media/products/141e5fff-689c-4c8e-b1e8-7135ec82872f/f8f957d1-e4d8-432d-b538-e4515a930841.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "3D model (placeholder)",
+          "isPlaceholder": true
+        }
+      ],
+      "variants": [
+        {
+          "id": "f2d6af28-ddf8-4f20-b92a-fd3e9e17320d",
+          "sku": "ABYSS-CAPTAIN-54-U",
+          "scaleMm": 54,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 25800,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 5
+        },
+        {
+          "id": "cff8d6d8-d8b8-4d21-9b43-f298593e7926",
+          "sku": "ABYSS-CAPTAIN-54-P",
+          "scaleMm": 54,
+          "finish": "painted",
+          "price": {
+            "current": {
+              "amountMinor": 40800,
+              "currency": "PLN"
+            },
+            "compareAt": null,
+            "lowest30d": null
+          },
+          "available": 3
+        }
+      ],
+      "category": {
+        "id": "4df1e87d-f0aa-46af-ab05-744a8cbdfac8",
+        "key": "limited-drops",
+        "slug": "limited-drops",
+        "name": "Limited drops",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": "forge",
+        "theme": {
+          "bg": "#0D0F1A",
+          "ink": "#F2F1F7",
+          "line": "#2A2F47",
+          "accent": "#7C3AED",
+          "surface": "#161A2B",
+          "ink-muted": "#A3A6BD",
+          "accent-ink": "#FFFFFF"
+        },
+        "isPlaceholder": true
+      },
+      "dropAt": null
+    }
+  ]
+}

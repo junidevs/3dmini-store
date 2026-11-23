@@ -21,6 +21,8 @@ const config: NextConfig = {
   // Monorepo: trace workspace packages from the repository root (Next.js output docs).
   outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
   poweredByHeader: false,
+  // AGENTS.md is maintained by hand (it already points to node_modules/next/dist/docs).
+  agentRules: false,
   reactStrictMode: true,
   headers: () => Promise.resolve([{ source: '/:path*', headers: securityHeaders }]),
 };

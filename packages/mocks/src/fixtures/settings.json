@@ -1,0 +1,28 @@
+{
+  "brand.name": "3dmini-store",
+  "tax.regime": "vat_active",
+  "inventory.reservation_ttl_minutes": 35,
+  "drops.max_units_per_customer": 2,
+  "cod.countries": ["PL"],
+  "cod.max_order_value": {
+    "PLN": 100000
+  },
+  "cod.fee": {
+    "PLN": 900
+  },
+  "shipping.free_threshold": {
+    "EUR": 6000,
+    "PLN": 25000
+  },
+  "fulfillment.daily_cutoff": "13:00",
+  "fulfillment.lead_time_days": {
+    "in_stock": 1,
+    "made_to_order": 7,
+    "painting": 21
+  },
+  "withdrawal.period_days": 14,
+  "maintenance.message": {
+    "pl": "",
+    "en": ""
+  }
+}

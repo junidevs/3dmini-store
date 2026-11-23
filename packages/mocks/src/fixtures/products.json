@@ -1,0 +1,558 @@
+{
+  "pl": [
+    {
+      "id": "aed9d8f7-7016-4ffc-8a9b-413a049a301d",
+      "slug": "rycerz-zakonny",
+      "name": "Rycerz zakonny",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "87e8266d-f013-439f-989b-a6044b3c77bf",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Rycerz zakonny - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "4eef7556-be55-49bf-9510-6b37e171a510",
+      "slug": "lucznik-z-dlugim-lukiem",
+      "name": "Łucznik z długim łukiem",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 3920,
+          "currency": "PLN"
+        },
+        "compareAt": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "lowest30d": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        }
+      },
+      "poster": {
+        "id": "5a2342cb-d159-4978-b737-15bb2ffe39ac",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Łucznik z długim łukiem - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
+      "slug": "rycerz-konny-zestaw",
+      "name": "Rycerz konny - zestaw",
+      "categoryKey": "medieval",
+      "productType": "kit",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 17700,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "5a1933cb-4287-4a61-aa9b-c2411711071b",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Rycerz konny - zestaw - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "b4b5633f-c024-4ba7-a140-cba809f0ced9",
+      "slug": "podstawka-bruk",
+      "name": "Podstawka - bruk",
+      "categoryKey": "medieval",
+      "productType": "base",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 1470,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "1a9618ae-1f35-4762-a72d-c3d75a3fbe0d",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Podstawka - bruk - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "131df405-3035-4ec6-b847-5a02666abcd4",
+      "slug": "mag-burzy",
+      "name": "Mag burzy",
+      "categoryKey": "fantasy",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "36360854-9768-4e08-8c32-4d81a4bc1e87",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Mag burzy - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "0d06f813-9ac6-4979-bd6e-0991d2684cdf",
+      "slug": "smok-skalny",
+      "name": "Smok skalny",
+      "categoryKey": "fantasy",
+      "productType": "kit",
+      "availability": "made_to_order",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 38700,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "8501c60b-0585-4631-93b0-5ff63e8ecaa1",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Smok skalny - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "2ef64561-4e9d-4783-9854-fa14a2a3bff3",
+      "slug": "oddzial-krasnoludow",
+      "name": "Oddział krasnoludów",
+      "categoryKey": "fantasy",
+      "productType": "bundle",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 19600,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "d723f5d2-b85f-47ca-b0e8-3895d1a6b435",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Oddział krasnoludów - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "9d846695-850a-4594-8bd6-5b86fbd1f712",
+      "slug": "pilot-mecha",
+      "name": "Pilot mecha",
+      "categoryKey": "sci-fi",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 5900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "b8c0717b-2191-4506-8622-bb36abbb83f1",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Pilot mecha - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "1ef466f1-051b-4680-8695-9f3aecfa881b",
+      "slug": "zwiadowca-orbitalny",
+      "name": "Zwiadowca orbitalny",
+      "categoryKey": "sci-fi",
+      "productType": "single",
+      "availability": "preorder",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 5900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "c6e21f93-f632-461b-a13c-481dbf9dee28",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Zwiadowca orbitalny - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "141e5fff-689c-4c8e-b1e8-7135ec82872f",
+      "slug": "kapitan-otchlani",
+      "name": "Kapitan Otchłani",
+      "categoryKey": "limited-drops",
+      "productType": "limited",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 25800,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "2433b937-0537-4786-a37e-4cebf6772679",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Kapitan Otchłani - zdjęcie poglądowe",
+        "isPlaceholder": true
+      }
+    }
+  ],
+  "en": [
+    {
+      "id": "aed9d8f7-7016-4ffc-8a9b-413a049a301d",
+      "slug": "knight-of-the-order",
+      "name": "Knight of the Order",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "87e8266d-f013-439f-989b-a6044b3c77bf",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Knight of the Order - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "4eef7556-be55-49bf-9510-6b37e171a510",
+      "slug": "longbow-archer",
+      "name": "Longbow archer",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 3920,
+          "currency": "PLN"
+        },
+        "compareAt": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "lowest30d": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        }
+      },
+      "poster": {
+        "id": "5a2342cb-d159-4978-b737-15bb2ffe39ac",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Longbow archer - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
+      "slug": "mounted-knight-kit",
+      "name": "Mounted knight kit",
+      "categoryKey": "medieval",
+      "productType": "kit",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 17700,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "5a1933cb-4287-4a61-aa9b-c2411711071b",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Mounted%20knight%20kit%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Mounted knight kit - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "b4b5633f-c024-4ba7-a140-cba809f0ced9",
+      "slug": "cobblestone-base",
+      "name": "Cobblestone base",
+      "categoryKey": "medieval",
+      "productType": "base",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 1470,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "1a9618ae-1f35-4762-a72d-c3d75a3fbe0d",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Cobblestone%20base%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Cobblestone base - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "131df405-3035-4ec6-b847-5a02666abcd4",
+      "slug": "storm-mage",
+      "name": "Storm mage",
+      "categoryKey": "fantasy",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 4900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "36360854-9768-4e08-8c32-4d81a4bc1e87",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Storm%20mage%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Storm mage - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "0d06f813-9ac6-4979-bd6e-0991d2684cdf",
+      "slug": "rock-dragon",
+      "name": "Rock dragon",
+      "categoryKey": "fantasy",
+      "productType": "kit",
+      "availability": "made_to_order",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 38700,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "8501c60b-0585-4631-93b0-5ff63e8ecaa1",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Rock%20dragon%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Rock dragon - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "2ef64561-4e9d-4783-9854-fa14a2a3bff3",
+      "slug": "dwarf-squad",
+      "name": "Dwarf squad",
+      "categoryKey": "fantasy",
+      "productType": "bundle",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 19600,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "d723f5d2-b85f-47ca-b0e8-3895d1a6b435",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Dwarf%20squad%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Dwarf squad - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "9d846695-850a-4594-8bd6-5b86fbd1f712",
+      "slug": "mech-pilot",
+      "name": "Mech pilot",
+      "categoryKey": "sci-fi",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 5900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "b8c0717b-2191-4506-8622-bb36abbb83f1",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Mech%20pilot%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Mech pilot - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "1ef466f1-051b-4680-8695-9f3aecfa881b",
+      "slug": "orbital-scout",
+      "name": "Orbital scout",
+      "categoryKey": "sci-fi",
+      "productType": "single",
+      "availability": "preorder",
+      "isPlaceholder": true,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 5900,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "c6e21f93-f632-461b-a13c-481dbf9dee28",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Orbital%20scout%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Orbital scout - placeholder photo",
+        "isPlaceholder": true
+      }
+    },
+    {
+      "id": "141e5fff-689c-4c8e-b1e8-7135ec82872f",
+      "slug": "captain-of-the-abyss",
+      "name": "Captain of the Abyss",
+      "categoryKey": "limited-drops",
+      "productType": "limited",
+      "availability": "in_stock",
+      "isPlaceholder": true,
+      "isLimited": true,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 25800,
+          "currency": "PLN"
+        },
+        "compareAt": null,
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "2433b937-0537-4786-a37e-4cebf6772679",
+        "kind": "poster",
+        "url": "/media/placeholder/1600x2000/Captain%20of%20the%20Abyss%20-%20poster.svg",
+        "width": 1600,
+        "height": 2000,
+        "alt": "Captain of the Abyss - placeholder photo",
+        "isPlaceholder": true
+      }
+    }
+  ]
+}

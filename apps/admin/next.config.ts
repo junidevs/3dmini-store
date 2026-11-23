@@ -5,6 +5,8 @@ const config: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
   poweredByHeader: false,
+  // AGENTS.md is maintained by hand (it already points to node_modules/next/dist/docs).
+  agentRules: false,
   reactStrictMode: true,
   // CSV imports, pack-out photos and new-product media (poster + gallery + GLB up to 25 MB)
   // go through Server Actions; the api validates and re-encodes every file. The request passes

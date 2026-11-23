@@ -1,0 +1,130 @@
+{
+  "currency": "PLN",
+  "countryCode": "PL",
+  "checkoutEnabled": true,
+  "shipping": [
+    {
+      "id": "inpost_locker",
+      "carrier": "inpost",
+      "label": {
+        "pl": "InPost Paczkomat 24/7",
+        "en": "InPost parcel locker"
+      },
+      "pickupPoint": true,
+      "priceMinor": 1499,
+      "codAllowed": true,
+      "eta": {
+        "dispatch": "2026-11-24",
+        "from": "2026-11-25",
+        "to": "2026-11-26"
+      }
+    },
+    {
+      "id": "inpost_courier",
+      "carrier": "inpost",
+      "label": {
+        "pl": "Kurier InPost",
+        "en": "InPost courier"
+      },
+      "pickupPoint": false,
+      "priceMinor": 1699,
+      "codAllowed": true,
+      "eta": {
+        "dispatch": "2026-11-24",
+        "from": "2026-11-25",
+        "to": "2026-11-26"
+      }
+    },
+    {
+      "id": "dpd_courier",
+      "carrier": "dpd",
+      "label": {
+        "pl": "Kurier DPD",
+        "en": "DPD courier"
+      },
+      "pickupPoint": false,
+      "priceMinor": 1799,
+      "codAllowed": true,
+      "eta": {
+        "dispatch": "2026-11-24",
+        "from": "2026-11-25",
+        "to": "2026-11-26"
+      }
+    },
+    {
+      "id": "dpd_pickup",
+      "carrier": "dpd",
+      "label": {
+        "pl": "DPD Pickup",
+        "en": "DPD Pickup point"
+      },
+      "pickupPoint": true,
+      "priceMinor": 1299,
+      "codAllowed": false,
+      "eta": {
+        "dispatch": "2026-11-24",
+        "from": "2026-11-25",
+        "to": "2026-11-27"
+      }
+    }
+  ],
+  "pickupPoints": [
+    {
+      "id": "WAW01M",
+      "carrier": "inpost",
+      "name": "WAW01M",
+      "address": "ul. Marszałkowska 104",
+      "city": "Warszawa"
+    },
+    {
+      "id": "WAW214A",
+      "carrier": "inpost",
+      "name": "WAW214A",
+      "address": "ul. Puławska 145",
+      "city": "Warszawa"
+    },
+    {
+      "id": "KRA08N",
+      "carrier": "inpost",
+      "name": "KRA08N",
+      "address": "ul. Dietla 50",
+      "city": "Kraków"
+    },
+    {
+      "id": "GDA33M",
+      "carrier": "inpost",
+      "name": "GDA33M",
+      "address": "ul. Grunwaldzka 82",
+      "city": "Gdańsk"
+    },
+    {
+      "id": "POZ12A",
+      "carrier": "inpost",
+      "name": "POZ12A",
+      "address": "ul. Głogowska 21",
+      "city": "Poznań"
+    },
+    {
+      "id": "PL11053",
+      "carrier": "dpd",
+      "name": "DPD Pickup Żabka",
+      "address": "ul. Nowy Świat 22",
+      "city": "Warszawa"
+    },
+    {
+      "id": "PL11821",
+      "carrier": "dpd",
+      "name": "DPD Pickup Lewiatan",
+      "address": "ul. Karmelicka 9",
+      "city": "Kraków"
+    }
+  ],
+  "payment": {
+    "card": true,
+    "blik": true,
+    "p24": true,
+    "cod": true,
+    "codFeeMinor": 900
+  },
+  "provider": "simulator"
+}

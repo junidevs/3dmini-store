@@ -1,0 +1,71 @@
+{
+  "id": "50ad412b-af24-4c3e-b346-f735624b2992",
+  "number": "3DM-2026-1035",
+  "email": "mock-recorder@example.com",
+  "status": "awaiting_cod",
+  "createdAt": "2026-11-23T16:05:06.338Z",
+  "currency": "PLN",
+  "locale": "pl",
+  "totals": {
+    "subtotalMinor": 4900,
+    "discountMinor": 0,
+    "shippingMinor": 1699,
+    "codFeeMinor": 900,
+    "vatMinor": 1402,
+    "totalMinor": 7499
+  },
+  "couponCode": null,
+  "taxRegime": "vat_active",
+  "shipping": {
+    "method": {
+      "pl": "Kurier InPost",
+      "en": "InPost courier"
+    },
+    "pickupPoint": null,
+    "address": {
+      "city": "Warszawa",
+      "name": "Jan Testowy",
+      "line1": "ul. Testowa 1",
+      "postalCode": "00-001",
+      "countryCode": "PL"
+    },
+    "etaFrom": "2026-11-25",
+    "etaTo": "2026-11-26"
+  },
+  "billing": null,
+  "paymentMethod": "cod",
+  "payment": {
+    "status": "pending",
+    "method": "cod"
+  },
+  "lines": [
+    {
+      "id": "cb03d21c-ec5c-4a1b-8ab1-a9e4b4380d25",
+      "name": "Rycerz zakonny",
+      "sku": "ORDER-KNIGHT-28-U",
+      "scaleMm": 28,
+      "finish": "unpainted",
+      "quantity": 1,
+      "totalMinor": 4900,
+      "status": "awaiting_cod",
+      "editionNumber": null,
+      "events": [
+        {
+          "to": "awaiting_cod",
+          "at": "2026-11-23T16:05:06.338Z"
+        }
+      ],
+      "canWithdraw": false,
+      "canClaim": false
+    }
+  ],
+  "shipments": [],
+  "withdrawals": [],
+  "claims": [],
+  "withdrawUntil": null,
+  "can": {
+    "pay": false,
+    "cancel": true,
+    "invoice": true
+  }
+}

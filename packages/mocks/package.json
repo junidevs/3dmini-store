@@ -1,0 +1,36 @@
+{
+  "name": "@3dmini/mocks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MSW handlers that mimic the public /v1 API (contracts-validated fixtures, problem+json errors, scenarios) for component tests and API-less frontend dev.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@3dmini/contracts": "workspace:*",
+    "msw": "3.0.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vitest": "5.1.1",
+    "@types/node": "24.19.2"
+  }
+}

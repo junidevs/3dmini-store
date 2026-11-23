@@ -1,0 +1,50 @@
+{
+  "currency": "PLN",
+  "countryCode": "PL",
+  "couponCode": null,
+  "freeShippingThresholdMinor": 25000,
+  "problems": [],
+  "pricing": {
+    "currency": "PLN",
+    "lines": [
+      {
+        "variantId": "c5633964-1945-4a44-9988-3372db240a68",
+        "quantity": 1,
+        "unitGrossMinor": 4900,
+        "lineGrossMinor": 4900,
+        "discountMinor": 0,
+        "totalMinor": 4900,
+        "vatRateBp": 2300,
+        "vatMinor": 916
+      }
+    ],
+    "subtotalMinor": 4900,
+    "discountMinor": 0,
+    "couponApplied": null,
+    "couponRejected": null,
+    "shippingMinor": 1499,
+    "freeShipping": false,
+    "remainingToFreeShippingMinor": 20100,
+    "codFeeMinor": 0,
+    "vatMinor": 1196,
+    "totalMinor": 6399
+  },
+  "lines": [
+    {
+      "variantId": "c5633964-1945-4a44-9988-3372db240a68",
+      "productId": "aed9d8f7-7016-4ffc-8a9b-413a049a301d",
+      "productSlug": "rycerz-zakonny",
+      "name": "Rycerz zakonny",
+      "sku": "ORDER-KNIGHT-28-U",
+      "scaleMm": 28,
+      "finish": "unpainted",
+      "availability": "in_stock",
+      "productType": "single",
+      "quantity": 1,
+      "available": 14,
+      "unitPriceMinor": 4900,
+      "lineTotalMinor": 4900,
+      "posterUrl": "/media/placeholder/1600x2000/Knight%20of%20the%20Order%20-%20poster.svg"
+    }
+  ]
+}

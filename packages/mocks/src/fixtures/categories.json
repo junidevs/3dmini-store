@@ -1,0 +1,102 @@
+{
+  "pl": [
+    {
+      "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+      "key": "medieval",
+      "slug": "sredniowiecze",
+      "name": "Średniowiecze",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "themeKey": null,
+      "theme": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": "0e08b249-7c07-4976-9bdd-107f57ec47a8",
+      "key": "fantasy",
+      "slug": "fantasy",
+      "name": "Fantasy",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "themeKey": null,
+      "theme": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": "15591089-9493-4f5e-ad55-16ecfcd15f34",
+      "key": "sci-fi",
+      "slug": "sci-fi",
+      "name": "Sci-fi",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "themeKey": null,
+      "theme": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": "4df1e87d-f0aa-46af-ab05-744a8cbdfac8",
+      "key": "limited-drops",
+      "slug": "limitowane-dropy",
+      "name": "Limitowane dropy",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+      "themeKey": "forge",
+      "theme": {
+        "bg": "#0D0F1A",
+        "ink": "#F2F1F7",
+        "line": "#2A2F47",
+        "accent": "#7C3AED",
+        "surface": "#161A2B",
+        "ink-muted": "#A3A6BD",
+        "accent-ink": "#FFFFFF"
+      },
+      "isPlaceholder": true
+    }
+  ],
+  "en": [
+    {
+      "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+      "key": "medieval",
+      "slug": "medieval",
+      "name": "Medieval",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "themeKey": null,
+      "theme": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": "0e08b249-7c07-4976-9bdd-107f57ec47a8",
+      "key": "fantasy",
+      "slug": "fantasy",
+      "name": "Fantasy",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "themeKey": null,
+      "theme": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": "15591089-9493-4f5e-ad55-16ecfcd15f34",
+      "key": "sci-fi",
+      "slug": "sci-fi",
+      "name": "Sci-fi",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "themeKey": null,
+      "theme": null,
+      "isPlaceholder": true
+    },
+    {
+      "id": "4df1e87d-f0aa-46af-ab05-744a8cbdfac8",
+      "key": "limited-drops",
+      "slug": "limited-drops",
+      "name": "Limited drops",
+      "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+      "themeKey": "forge",
+      "theme": {
+        "bg": "#0D0F1A",
+        "ink": "#F2F1F7",
+        "line": "#2A2F47",
+        "accent": "#7C3AED",
+        "surface": "#161A2B",
+        "ink-muted": "#A3A6BD",
+        "accent-ink": "#FFFFFF"
+      },
+      "isPlaceholder": true
+    }
+  ]
+}

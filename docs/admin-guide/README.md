@@ -172,3 +172,26 @@ klient dostaje e-mail z ostrzeżeniem.
 
 Panel działa na telefonie: menu otwiera przycisk ☰ w prawym górnym rogu, zamyka X, kliknięcie
 obok menu albo przejście na inną stronę. Tabele przewijają się w poziomie.
+
+## Powiadomienia
+
+Każdy zapis w panelu kończy się dymkiem w prawym dolnym rogu: zielony = zapisano, czerwony =
+nie zapisano (z powodem, np. „SKU jest już zajęte”). Jeśli formularz ma błędne pola, ich lista
+jest pod formularzem. Wgrywanie pliku pokazuje „Wysyłanie…”, a potem wynik.
+
+Gdy strona panelu nie może pobrać danych (np. kontener api się restartuje), zobaczysz ekran
+„Nie udało się wczytać strony” z przyciskiem „Spróbuj ponownie”. Jeśli błąd wraca, sprawdź
+`docker compose logs api`.
+
+Klienci sklepu widzą takie same dymki po polsku lub angielsku (dodanie do koszyka, kod rabatowy,
+błędy płatności), bez technicznych komunikatów.
+
+## Modele 3D
+
+Wgrywaj pliki `.glb` (glTF 2.0) do 25 MB. Najlepiej odchudzone poleceniem:
+
+```
+npx @gltf-transform/cli optimize model.glb model-opt.glb --compress meshopt --texture-compress webp --texture-size 2048
+```
+
+Cel to 1-3 MB. Podgląd 3D w zakładce „Media i model 3D” pokazuje model zaraz po wgraniu.

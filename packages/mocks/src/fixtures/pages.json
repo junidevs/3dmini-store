@@ -1,0 +1,278 @@
+{
+  "pl": [
+    {
+      "key": "home",
+      "locale": "pl",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Nowa kolekcja",
+          "title": "Miniatury, które zasługują na gablotę.",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+          "cta": {
+            "label": "Zobacz kolekcję",
+            "href": "/kategoria/sredniowiecze"
+          }
+        },
+        {
+          "type": "product-grid",
+          "title": "Nowości",
+          "query": {
+            "limit": 8,
+            "sort": "position"
+          }
+        },
+        {
+          "type": "countdown",
+          "title": "Kapitan Otchłani - limitowany drop kończy się za",
+          "endsAt": "2026-11-30T02:02:48.855Z"
+        },
+        {
+          "type": "story",
+          "title": "Jak powstają nasze figurki",
+          "paragraphs": [
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym."
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Najczęstsze pytania",
+          "items": [
+            {
+              "q": "Jakie skale oferujecie?",
+              "a": "28, 32, 54 i 75 mm. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym."
+            },
+            {
+              "q": "Czy figurki są pomalowane?",
+              "a": "Dostępne w wersji surowej i malowanej. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym."
+            }
+          ]
+        }
+      ],
+      "isPlaceholder": true
+    },
+    {
+      "key": "category:medieval",
+      "locale": "pl",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Kategoria",
+          "title": "Średniowiecze",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym."
+        },
+        {
+          "type": "product-grid",
+          "query": {
+            "categorySlug": "medieval",
+            "limit": 24,
+            "sort": "position"
+          }
+        }
+      ],
+      "isPlaceholder": true
+    },
+    {
+      "key": "category:fantasy",
+      "locale": "pl",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Kategoria",
+          "title": "Fantasy",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym."
+        },
+        {
+          "type": "product-grid",
+          "query": {
+            "categorySlug": "fantasy",
+            "limit": 24,
+            "sort": "position"
+          }
+        }
+      ],
+      "isPlaceholder": true
+    },
+    {
+      "key": "category:sci-fi",
+      "locale": "pl",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Kategoria",
+          "title": "Sci-fi",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym."
+        },
+        {
+          "type": "product-grid",
+          "query": {
+            "categorySlug": "sci-fi",
+            "limit": 24,
+            "sort": "position"
+          }
+        }
+      ],
+      "isPlaceholder": true
+    },
+    {
+      "key": "category:limited-drops",
+      "locale": "pl",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Kategoria",
+          "title": "Limitowane dropy",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym."
+        },
+        {
+          "type": "product-grid",
+          "query": {
+            "categorySlug": "limited-drops",
+            "limit": 24,
+            "sort": "position"
+          }
+        }
+      ],
+      "isPlaceholder": true
+    }
+  ],
+  "en": [
+    {
+      "key": "home",
+      "locale": "en",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "New collection",
+          "title": "Miniatures that deserve a display case.",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+          "cta": {
+            "label": "Browse the collection",
+            "href": "/en/category/medieval"
+          }
+        },
+        {
+          "type": "product-grid",
+          "title": "New arrivals",
+          "query": {
+            "limit": 8,
+            "sort": "position"
+          }
+        },
+        {
+          "type": "countdown",
+          "title": "Captain of the Abyss - limited drop ends in",
+          "endsAt": "2026-11-30T02:02:48.855Z"
+        },
+        {
+          "type": "story",
+          "title": "How our miniatures are made",
+          "paragraphs": [
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel."
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "FAQ",
+          "items": [
+            {
+              "q": "Which scales do you offer?",
+              "a": "28, 32, 54 and 75 mm. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel."
+            },
+            {
+              "q": "Are the miniatures painted?",
+              "a": "Available raw or painted. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel."
+            }
+          ]
+        }
+      ],
+      "isPlaceholder": true
+    },
+    {
+      "key": "category:medieval",
+      "locale": "en",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Category",
+          "title": "Medieval",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel."
+        },
+        {
+          "type": "product-grid",
+          "query": {
+            "categorySlug": "medieval",
+            "limit": 24,
+            "sort": "position"
+          }
+        }
+      ],
+      "isPlaceholder": true
+    },
+    {
+      "key": "category:fantasy",
+      "locale": "en",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Category",
+          "title": "Fantasy",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel."
+        },
+        {
+          "type": "product-grid",
+          "query": {
+            "categorySlug": "fantasy",
+            "limit": 24,
+            "sort": "position"
+          }
+        }
+      ],
+      "isPlaceholder": true
+    },
+    {
+      "key": "category:sci-fi",
+      "locale": "en",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Category",
+          "title": "Sci-fi",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel."
+        },
+        {
+          "type": "product-grid",
+          "query": {
+            "categorySlug": "sci-fi",
+            "limit": 24,
+            "sort": "position"
+          }
+        }
+      ],
+      "isPlaceholder": true
+    },
+    {
+      "key": "category:limited-drops",
+      "locale": "en",
+      "blocks": [
+        {
+          "type": "hero",
+          "eyebrow": "Category",
+          "title": "Limited drops",
+          "body": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel."
+        },
+        {
+          "type": "product-grid",
+          "query": {
+            "categorySlug": "limited-drops",
+            "limit": 24,
+            "sort": "position"
+          }
+        }
+      ],
+      "isPlaceholder": true
+    }
+  ]
+}

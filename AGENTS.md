@@ -44,6 +44,8 @@ If any of these files is missing, stop and tell the owner instead of guessing.
 | Lint + typecheck + unit tests | `pnpm verify:quick` |
 | Integration tests (needs Docker) | `pnpm test:integration` |
 | Build everything | `pnpm build` |
+| Storefront without backend (MSW mocks) | `pnpm dev:mock` |
+| Re-record MSW fixtures from the running stack | `pnpm mocks:record` |
 | Hot-reload dev (apps on host, db in Docker) | `docker compose up -d postgres mailpit && pnpm db:migrate && pnpm db:seed && pnpm dev` |
 | New migration after schema change | `pnpm db:generate` |
 | Regenerate OpenAPI from Zod | `pnpm openapi` |
@@ -63,6 +65,7 @@ Modular monolith, Turborepo + pnpm, TypeScript 6 strict, Node 24 (ADR-0003).
 | `packages/db` | Drizzle schema, SQL migrations (`drizzle/`), demo seed |
 | `packages/ui` | Tailwind v4 tokens (`tokens.css`) + Radix-based components |
 | `packages/blocks` | Server-driven page block renderers |
+| `packages/mocks` | MSW handlers + fixtures recorded from the real api (component tests, `dev:mock`) |
 | `packages/observability` | pino options with PII redaction, OpenTelemetry bootstrap |
 | `infra/terraform` | GitHub, Cloudflare, Hetzner stacks (state in R2) |
 | `infra/deploy` | Production compose + deploy script (run by `.github/workflows/deploy.yml`) |
@@ -72,7 +75,7 @@ Request path: browser -> Cloudflare -> Tunnel -> Next.js -> `/api/*` -> api (pri
 
 ## Pointers
 
-- Decisions: `docs/adr/` (0001-0026). Data model: `docs/architecture/erd.md`.
+- Decisions: `docs/adr/` (0001-0028). Data model: `docs/architecture/erd.md`.
 - Threat model: `docs/security/threat-model.md`; pentest checklist, cost drill: `docs/security/`.
 - Compliance register: `docs/compliance.md`. Runbooks: `docs/runbooks/`.
 - Agent skills: `.agents/skills/` (linked to `.claude/skills`, `.cursor/skills`); subagents and
