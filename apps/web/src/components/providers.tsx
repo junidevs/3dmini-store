@@ -1,6 +1,6 @@
 'use client';
 
-import { toast } from '@3dmini/ui';
+import { exposeNonce, toast } from '@3dmini/ui';
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type AbstractIntlMessages, NextIntlClientProvider, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -70,18 +70,6 @@ function FlashToast() {
     if (message) toast.success(message);
   }, []);
   return null;
-}
-
-declare global {
-  var __webpack_nonce__: string | undefined;
-}
-
-/**
- * Radix dialogs lock scrolling with a runtime <style> (react-remove-scroll / get-nonce); under the
- * nonce-based CSP that tag needs the request nonce, which get-nonce reads from this global.
- */
-function exposeNonce(nonce: string | undefined): void {
-  if (typeof window !== 'undefined' && nonce) globalThis.__webpack_nonce__ = nonce;
 }
 
 /** Client state: TanStack Query for interactive data (cart, checkout), i18n for client islands. */

@@ -1,6 +1,7 @@
 'use client';
 
 import { formatMoney } from '@3dmini/contracts';
+import { type SelectProps, Select as UiSelect } from '@3dmini/ui';
 import { useLocale } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -62,19 +63,21 @@ export function TextArea({
   );
 }
 
+/** Labelled dropdown in the shop style (Radix list instead of the OS popup). */
 export function Select({
   label,
-  children,
   className,
   ...props
-}: ComponentProps<'select'> & { label: string; children: ReactNode }) {
+}: Omit<SelectProps, 'className'> & { label: string; className?: string }) {
   const id = props.id ?? props.name;
   return (
-    <label className={`grid gap-1.5 text-sm ${className ?? ''}`} htmlFor={id}>
+    <label className={`relative grid gap-1.5 text-sm ${className ?? ''}`} htmlFor={id}>
       <span className="text-ink-muted">{label}</span>
-      <select id={id} className={inputClass} {...props}>
-        {children}
-      </select>
+      <UiSelect
+        {...props}
+        {...(id ? { id } : {})}
+        className="h-11 rounded-md px-3.5 text-[15px] aria-[invalid=true]:border-red-600"
+      />
     </label>
   );
 }

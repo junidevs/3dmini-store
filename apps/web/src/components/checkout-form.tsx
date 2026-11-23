@@ -283,9 +283,7 @@ export function CheckoutForm() {
               label={t('pickup')}
               name="pickupPointId"
               value={pickup}
-              onChange={(e) => {
-                setPickup(e.target.value);
-              }}
+              onValueChange={setPickup}
               aria-invalid={err('pickupPointId') ? true : undefined}
             >
               <option value="">{t('choosePickup')}</option>

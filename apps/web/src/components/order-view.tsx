@@ -550,14 +550,7 @@ function ClaimPanel({ order, q, onDone }: { order: OrderDto; q: string; onDone: 
   };
   return (
     <form onSubmit={onSubmit} className="border-line grid max-w-2xl gap-4 rounded-lg border p-6">
-      <Select
-        label={t('items')}
-        value={lineId}
-        onChange={(e) => {
-          setLineId(e.target.value);
-        }}
-        name="line"
-      >
+      <Select label={t('items')} value={lineId} onValueChange={setLineId} name="line">
         {lines.map((l) => (
           <option key={l.id} value={l.id}>
             {l.name} · {l.scaleMm} mm

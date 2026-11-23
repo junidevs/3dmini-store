@@ -9,3 +9,7 @@ export * from './color-mode.js';
 export * from './placeholder.js';
 export * from './theme-css.js';
 export * from './components/toaster.js';
+export * from './components/nonce.js';
+export * from './components/select.js';
+export * from './components/date-picker.js';
+export * from './components/tags-input.js';
