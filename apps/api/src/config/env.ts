@@ -16,6 +16,10 @@ const schema = z
     CF_ACCESS_AUD: z.string().optional(),
     /** Staff identity used in dev mode (local mocks; matches the seeded staff user). */
     ADMIN_DEV_EMAIL: z.string().min(3).max(254).default('seed@admin'),
+    /** Local file storage for uploads (StoragePort local adapter; R2 adapter in production). */
+    MEDIA_DIR: z.string().default('./.data/media'),
+    /** Max upload size for 3D models and images. */
+    UPLOAD_MAX_BYTES: z.coerce.number().int().min(1_000_000).max(100_000_000).default(25_000_000),
   })
   .superRefine((env, ctx) => {
     if (env.APP_ENV === 'production' && env.ADMIN_AUTH_MODE !== 'cloudflare-access') {

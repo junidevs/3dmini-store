@@ -64,6 +64,8 @@ export const products = pgTable(
       .notNull()
       .references(() => categories.id, { onDelete: 'restrict' }),
     productType: text().notNull(),
+    /** draft = admin only, active = sellable when inside the publish window, archived = hidden. */
+    status: text().notNull().default('active'),
     availability: text().notNull().default('in_stock'),
     partCount: integer().notNull().default(1),
     assemblyRequired: boolean().notNull().default(false),
@@ -86,6 +88,7 @@ export const products = pgTable(
       'products_availability_valid',
       sql`${t.availability} in ('in_stock','made_to_order','preorder')`,
     ),
+    check('products_status_valid', sql`${t.status} in ('draft','active','archived')`),
     check('products_part_count_positive', sql`${t.partCount} >= 1`),
     check('products_edition_size_positive', sql`${t.editionSize} is null or ${t.editionSize} > 0`),
   ],
@@ -136,6 +139,10 @@ export const mediaAssets = pgTable(
     height: integer().notNull(),
     altPl: text().notNull().default(''),
     altEn: text().notNull().default(''),
+    /** Key in the StoragePort (local volume / R2); null for generated placeholders. */
+    storageKey: text(),
+    mime: text(),
+    bytes: integer(),
     isPlaceholder: boolean().notNull().default(false),
     createdAt: createdAt(),
   },

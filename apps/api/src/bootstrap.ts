@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import fastifyCookie from '@fastify/cookie';
 import fastifyHelmet from '@fastify/helmet';
+import fastifyMultipart from '@fastify/multipart';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -45,5 +46,9 @@ export async function createApp(env: ApiEnv): Promise<NestFastifyApplication> {
     crossOriginResourcePolicy: { policy: 'same-origin' },
   });
   await app.register(fastifyCookie);
+  // Uploads only (admin media): one file per request, size-capped, few small fields.
+  await app.register(fastifyMultipart, {
+    limits: { fileSize: env.UPLOAD_MAX_BYTES, files: 1, fields: 5, fieldSize: 200, parts: 6 },
+  });
   return app;
 }

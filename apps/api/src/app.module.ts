@@ -3,7 +3,16 @@ import { LoggerModule } from 'nestjs-pino';
 import { loggerOptions } from '@3dmini/observability';
 import { API_ENV, type ApiEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { AdminCatalogController } from './modules/admin/admin-catalog.controller.js';
+import { AdminCatalogService } from './modules/admin/admin-catalog.service.js';
+import { AdminMediaController } from './modules/admin/admin-media.controller.js';
+import { AdminMediaService } from './modules/admin/admin-media.service.js';
+import { AdminPlatformController } from './modules/admin/admin-platform.controller.js';
+import { AdminPlatformService } from './modules/admin/admin-platform.service.js';
 import { AdminController } from './modules/admin/admin.controller.js';
+import { AuditService } from './modules/audit/audit.service.js';
+import { MediaController } from './modules/storage/media.controller.js';
+import { StorageService } from './modules/storage/storage.service.js';
 import { AdminGuard } from './modules/admin/admin.guard.js';
 import { CatalogController } from './modules/catalog/catalog.controller.js';
 import { CatalogRepository } from './modules/catalog/catalog.repository.js';
@@ -39,6 +48,11 @@ export class AppModule {
         MarketsService,
         CatalogRepository,
         AdminGuard,
+        AuditService,
+        StorageService,
+        AdminCatalogService,
+        AdminMediaService,
+        AdminPlatformService,
       ],
       exports: [API_ENV],
       controllers: [
@@ -48,6 +62,10 @@ export class AppModule {
         CatalogController,
         PagesController,
         AdminController,
+        AdminCatalogController,
+        AdminMediaController,
+        AdminPlatformController,
+        MediaController,
       ],
     };
   }

@@ -123,6 +123,7 @@ export class CatalogRepository {
   }): Promise<{ items: ProductListItemDto[]; total: number }> {
     const where = and(
       isPublished(products),
+      eq(products.status, 'active'),
       isPublished(categories),
       opts.categoryKey ? eq(categories.slug, opts.categoryKey) : undefined,
     );
@@ -203,7 +204,13 @@ export class CatalogRepository {
         productTranslations,
         and(eq(productTranslations.productId, products.id), eq(productTranslations.locale, locale)),
       )
-      .where(and(eq(productTranslations.slug, slug), isPublished(products)))
+      .where(
+        and(
+          eq(productTranslations.slug, slug),
+          isPublished(products),
+          eq(products.status, 'active'),
+        ),
+      )
       .limit(1);
     if (!row) return null;
     const category = await this.findCategory(locale, { id: row.categoryId });

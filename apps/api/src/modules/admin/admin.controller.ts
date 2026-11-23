@@ -5,10 +5,7 @@ import {
   inventoryLevels,
   markets,
   pageVersions,
-  productTranslations,
   products,
-  variantPrices,
-  variants,
 } from '@3dmini/db';
 import { Controller, Get, Header, Inject, Req, UseGuards } from '@nestjs/common';
 import { and, asc, eq, sql } from 'drizzle-orm';
@@ -69,40 +66,6 @@ export class AdminController {
         ready: placeholderProducts + placeholderCategories + placeholderPages === 0,
       },
     };
-  }
-
-  @Get('products')
-  @Header('cache-control', 'no-store')
-  productsList() {
-    return this.handle.db
-      .select({
-        id: products.id,
-        slug: products.slug,
-        name: productTranslations.name,
-        productType: products.productType,
-        availability: products.availability,
-        isPlaceholder: products.isPlaceholder,
-        variants: sql<number>`count(distinct ${variants.id})::int`,
-        onHand: sql<number>`coalesce(sum(${inventoryLevels.onHand}), 0)::int`,
-        reserved: sql<number>`coalesce(sum(${inventoryLevels.reserved}), 0)::int`,
-        // int8 comes back from pg as a string; map it to a number (minor units fit safely).
-        minPricePln: sql<
-          number | null
-        >`min(${variantPrices.amountMinor}) filter (where ${variantPrices.currency} = 'PLN')`.mapWith(
-          (v: string | null) => (v === null ? null : Number(v)),
-        ),
-      })
-      .from(products)
-      .innerJoin(
-        productTranslations,
-        and(eq(productTranslations.productId, products.id), eq(productTranslations.locale, 'pl')),
-      )
-      .leftJoin(variants, eq(variants.productId, products.id))
-      .leftJoin(inventoryLevels, eq(inventoryLevels.variantId, variants.id))
-      .leftJoin(variantPrices, eq(variantPrices.variantId, variants.id))
-      .groupBy(products.id, productTranslations.name)
-      .orderBy(asc(products.position))
-      .limit(100);
   }
 
   @Get('settings')

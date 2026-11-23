@@ -14,6 +14,11 @@ export class MarketsService {
 
   constructor(@Inject(DB) private readonly handle: DbHandle) {}
 
+  /** Called after admin changes so the next request sees them immediately. */
+  invalidate(): void {
+    this.cache = undefined;
+  }
+
   async enabled(): Promise<Market[]> {
     if (this.cache && Date.now() - this.cache.at < CACHE_MS) return this.cache.markets;
     const rows = await this.handle.db

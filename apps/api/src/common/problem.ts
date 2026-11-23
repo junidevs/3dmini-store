@@ -24,6 +24,37 @@ export class ProblemException extends HttpException {
     });
   }
 
+  static conflict(detail: string): ProblemException {
+    return new ProblemException({
+      type: `${PROBLEM_BASE}conflict`,
+      title: 'Conflict',
+      status: 409,
+      detail,
+    });
+  }
+
+  static forbidden(detail = 'Insufficient role'): ProblemException {
+    return new ProblemException({
+      type: `${PROBLEM_BASE}forbidden`,
+      title: 'Forbidden',
+      status: 403,
+      detail,
+    });
+  }
+
+  static unprocessable(
+    detail: string,
+    errors?: { path: string; message: string }[],
+  ): ProblemException {
+    return new ProblemException({
+      type: `${PROBLEM_BASE}unprocessable`,
+      title: 'Unprocessable',
+      status: 422,
+      detail,
+      ...(errors ? { errors } : {}),
+    });
+  }
+
   static validation(errors: { path: string; message: string }[]): ProblemException {
     return new ProblemException({
       type: `${PROBLEM_BASE}validation`,

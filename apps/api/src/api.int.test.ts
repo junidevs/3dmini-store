@@ -49,7 +49,7 @@ describe('api', () => {
     expect((await inject(app, '/v1/health/live')).statusCode).toBe(200);
     const ready = await inject(app, '/v1/health/ready');
     expect(ready.statusCode).toBe(200);
-    expect(ready.json()).toMatchObject({ status: 'ok', migrations: 2 });
+    expect(ready.json()).toMatchObject({ status: 'ok', migrations: 3 });
   });
 
   it('lists products priced in PLN for the default market', async () => {
@@ -131,8 +131,9 @@ describe('api', () => {
   });
 
   it('dev mode acts as the seeded staff user', async () => {
-    expect((await inject(app, '/v1/admin/me')).json()).toEqual({
+    expect((await inject(app, '/v1/admin/me')).json()).toMatchObject({
       email: 'seed@admin',
+      role: 'owner',
       authMode: 'dev',
     });
   });

@@ -9,3 +9,4 @@ export * from './blocks/index.js';
 export * from './catalog/index.js';
 export * from './events/index.js';
 export * from './analytics/index.js';
+export * from './admin/index.js';
