@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { accentColorFromPixels } from '@3dmini/contracts';
 import { type DbHandle, mediaAssets, productMedia, products } from '@3dmini/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
@@ -48,6 +49,7 @@ export class AdminMediaService {
         mime: 'model/gltf-binary',
         width: 0,
         height: 0,
+        dominantColor: null,
       };
     }
     let meta: Metadata;
@@ -69,12 +71,15 @@ export class AdminMediaService {
       })
       .webp({ quality: 85 })
       .toBuffer({ resolveWithObject: true });
+    // Atmosphere tint (ADR-0029): accent colour from a 24x24 thumbnail, computed once here.
+    const thumb = await sharp(out).resize(24, 24, { fit: 'fill' }).removeAlpha().raw().toBuffer();
     return {
       key: `products/${productId}/${id}.webp`,
       body: out,
       mime: 'image/webp',
       width: info.width,
       height: info.height,
+      dominantColor: accentColorFromPixels(new Uint8Array(thumb), 24),
     };
   }
 
@@ -110,6 +115,7 @@ export class AdminMediaService {
             storageKey: file.key,
             mime: file.mime,
             bytes: file.body.length,
+            dominantColor: file.dominantColor,
             isPlaceholder: false,
           })
           .returning({ id: mediaAssets.id });

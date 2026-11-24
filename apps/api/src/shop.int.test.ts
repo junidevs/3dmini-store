@@ -6,7 +6,10 @@ import {
   createDb,
   featureFlags,
   inventoryLevels,
+  orderLines,
+  orders,
   outboxEvents,
+  productTranslations,
   runMigrations,
   seedDemo,
   variants,
@@ -109,6 +112,7 @@ afterAll(async () => {
 });
 
 describe('commerce flow (S4-S9)', () => {
+  let sid = '';
   let orderNumber = '';
   let orderId = '';
   let lookupToken = '';
@@ -360,7 +364,7 @@ describe('commerce flow (S4-S9)', () => {
     const token = (evt!.payload as { token: string }).token;
     const verified = await call('POST', '/v1/auth/magic-link/verify', { body: { token } });
     expect(verified.statusCode).toBe(200);
-    const sid = cookieOf(verified);
+    sid = cookieOf(verified);
     expect((await call('POST', '/v1/auth/magic-link/verify', { body: { token } })).statusCode).toBe(
       422,
     ); // single use
@@ -371,6 +375,87 @@ describe('commerce flow (S4-S9)', () => {
     expect(account.customer.email).toBe('jan@example.com');
     expect(account.orders.map((o) => o.number)).toContain(orderNumber);
     expect((await call('GET', `/v1/orders/${orderNumber}`, { cookie: sid })).statusCode).toBe(200);
+  });
+
+  it('verified-purchase review: shipped line, moderation, rating on the product (ADR-0030)', async () => {
+    const v = await variantBySku('LONGBOW-ARCHER-28-U');
+    const productId = v.productId;
+    const review = {
+      productId,
+      rating: 5,
+      title: 'Świetny detal',
+      body: 'Ostre detale, łatwe składanie, polecam.',
+      displayName: 'Jan T.',
+      locale: 'pl',
+    };
+    expect((await call('POST', '/v1/account/reviews', { body: review })).statusCode).toBe(401);
+    const early = await call('POST', '/v1/account/reviews', { cookie: sid, body: review });
+    expect(early.json()).toMatchObject({ status: 403, code: 'review_not_allowed' });
+
+    const add = await call('POST', '/v1/cart/lines', { body: { variantId: v.id, quantity: 1 } });
+    const placed = (
+      await call('POST', '/v1/checkout', {
+        cookie: cookieOf(add),
+        body: checkoutBody('cod'),
+        headers: idem(),
+      })
+    ).json<{ number: string }>();
+    const [order] = await handle.db
+      .select({ id: orders.id })
+      .from(orders)
+      .where(eq(orders.number, placed.number));
+    await handle.db
+      .update(orderLines)
+      .set({ status: 'shipped' })
+      .where(eq(orderLines.orderId, order!.id));
+
+    const mine = (await call('GET', '/v1/account/reviews', { cookie: sid })).json<
+      { productId: string; review: unknown }[]
+    >();
+    expect(mine.find((m) => m.productId === productId)?.review).toBeNull();
+    const sent = await call('POST', '/v1/account/reviews', { cookie: sid, body: review });
+    expect(sent.json()).toMatchObject({ status: 'pending' });
+    const reviewId = sent.json<{ id: string }>().id;
+    // Not visible before moderation.
+    expect((await call('GET', `/v1/products/${productId}/reviews`)).json()).toMatchObject({
+      total: 0,
+      summary: null,
+    });
+    expect(
+      (
+        await call('POST', `/v1/admin/reviews/${reviewId}/moderate`, {
+          body: { status: 'published', reply: 'Dziękujemy!' },
+        })
+      ).statusCode,
+    ).toBe(200);
+    const list = (await call('GET', `/v1/products/${productId}/reviews`)).json<{
+      total: number;
+      summary: { average: number; count: number };
+      items: { verified: boolean; reply: string; variant: string }[];
+    }>();
+    expect(list.summary).toMatchObject({ average: 5, count: 1 });
+    expect(list.items[0]).toMatchObject({ verified: true, reply: 'Dziękujemy!' });
+    expect(list.items[0]?.variant).toContain('28 mm');
+    const [slug] = await handle.db
+      .select({ slug: productTranslations.slug })
+      .from(productTranslations)
+      .where(eq(productTranslations.productId, productId))
+      .limit(1);
+    const product = (await call('GET', `/v1/products/${slug!.slug}?locale=pl`)).json<{
+      rating: { count: number };
+      atmosphere: { preset: string };
+    }>();
+    expect(product.rating.count).toBe(1);
+    expect(product.atmosphere.preset).toBeTruthy();
+    // Editing sends it back to moderation (one review per customer and product).
+    const edited = await call('POST', '/v1/account/reviews', {
+      cookie: sid,
+      body: { ...review, rating: 4 },
+    });
+    expect(edited.json()).toMatchObject({ id: reviewId, status: 'pending' });
+    expect((await call('GET', `/v1/products/${productId}/reviews`)).json()).toMatchObject({
+      total: 0,
+    });
   });
 
   it('search index and rate limits', async () => {

@@ -37,6 +37,9 @@ import { PaymentsService } from './modules/payments/payments.service.js';
 import { WebhooksController } from './modules/payments/webhooks.controller.js';
 import { AdminLaunchController } from './modules/admin/admin-launch.controller.js';
 import { AdminLaunchService } from './modules/admin/admin-launch.service.js';
+import { AdminReviewsController } from './modules/admin/admin-reviews.controller.js';
+import { ReviewsController } from './modules/reviews/reviews.controller.js';
+import { ReviewsService } from './modules/reviews/reviews.service.js';
 
 @Module({})
 export class AppModule {
@@ -77,6 +80,7 @@ export class AppModule {
         PasskeysService,
         PaymentsService,
         AdminLaunchService,
+        ReviewsService,
       ],
       exports: [API_ENV],
       controllers: [
@@ -96,6 +100,8 @@ export class AppModule {
         AccountController,
         WebhooksController,
         AdminLaunchController,
+        ReviewsController,
+        AdminReviewsController,
       ],
     };
   }

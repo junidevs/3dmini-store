@@ -4,9 +4,13 @@ import {
   type Locale,
   type ProductDetailDto,
   type ProductListItemDto,
+  type RatingSummary,
   type ThemeTokens,
+  atmospherePresetIdSchema,
   lowestPriorPrice,
   money,
+  resolveAtmosphere,
+  roundRating,
 } from '@3dmini/contracts';
 import {
   type DbHandle,
@@ -17,6 +21,7 @@ import {
   mediaAssets,
   priceHistory,
   productMedia,
+  productReviews,
   productTranslations,
   productViewsDaily,
   products,
@@ -68,6 +73,7 @@ export class CatalogRepository {
       description: categoryTranslations.description,
       themeKey: categories.themeKey,
       theme: categoryThemes.tokens,
+      atmosphere: categories.atmospherePreset,
       isPlaceholder: categories.isPlaceholder,
     };
   }
@@ -80,9 +86,47 @@ export class CatalogRepository {
     description: string | null;
     themeKey: string | null;
     theme: ThemeTokens | null;
+    atmosphere: string | null;
     isPlaceholder: boolean;
   }): CategoryDto {
-    return { ...row };
+    const preset = atmospherePresetIdSchema.safeParse(row.atmosphere);
+    return { ...row, atmosphere: preset.success ? preset.data : null };
+  }
+
+  /** Published verified reviews: average, count and the 5..1 star distribution. */
+  async ratingSummary(productId: string): Promise<RatingSummary | null> {
+    const rows = await this.db
+      .select({ rating: productReviews.rating, count: sql<number>`count(*)::int` })
+      .from(productReviews)
+      .where(and(eq(productReviews.productId, productId), eq(productReviews.status, 'published')))
+      .groupBy(productReviews.rating);
+    const count = rows.reduce((n, r) => n + r.count, 0);
+    if (count === 0) return null;
+    const sum = rows.reduce((n, r) => n + r.rating * r.count, 0);
+    const at = (stars: number) => rows.find((r) => r.rating === stars)?.count ?? 0;
+    return {
+      average: roundRating(sum, count),
+      count,
+      distribution: [at(5), at(4), at(3), at(2), at(1)],
+    };
+  }
+
+  /** Dominant colour of the poster (else the first image), extracted on upload. */
+  private async dominantColor(productId: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ color: mediaAssets.dominantColor })
+      .from(productMedia)
+      .innerJoin(mediaAssets, eq(mediaAssets.id, productMedia.mediaId))
+      .where(
+        and(
+          eq(productMedia.productId, productId),
+          inArray(mediaAssets.kind, ['poster', 'image']),
+          sql`${mediaAssets.dominantColor} is not null`,
+        ),
+      )
+      .orderBy(sql`${mediaAssets.kind} = 'poster' desc`, asc(productMedia.position))
+      .limit(1);
+    return row?.color ?? null;
   }
 
   async listCategories(locale: Locale): Promise<CategoryDto[]> {
@@ -210,6 +254,9 @@ export class CatalogRepository {
         slug: productTranslations.slug,
         name: productTranslations.name,
         description: productTranslations.description,
+        series: productTranslations.series,
+        editionSize: products.editionSize,
+        atmosphere: products.atmosphere,
         categoryId: products.categoryId,
         productType: products.productType,
         availability: products.availability,
@@ -244,7 +291,7 @@ export class CatalogRepository {
     const category = await this.findCategory(locale, { id: row.categoryId });
     if (!category) return null;
 
-    const [variantRows, prices, media] = await Promise.all([
+    const [variantRows, prices, media, rating, dominant] = await Promise.all([
       this.db
         .select({
           id: variants.id,
@@ -261,6 +308,8 @@ export class CatalogRepository {
         .limit(100),
       this.pricesFor([row.id], currency),
       this.mediaFor(row.id, locale),
+      this.ratingSummary(row.id),
+      this.dominantColor(row.id),
     ]);
     const priceByVariant = new Map(prices.map((p) => [p.variantId, p.price]));
     const variantDtos = variantRows.map((v) => ({
@@ -294,6 +343,14 @@ export class CatalogRepository {
       category,
       dropAt:
         row.publishAt && row.publishAt.getTime() > Date.now() ? row.publishAt.toISOString() : null,
+      series: row.series?.trim() ? row.series.trim() : null,
+      editionSize: row.productType === 'limited' ? row.editionSize : null,
+      rating,
+      atmosphere: resolveAtmosphere({
+        categoryPreset: category.atmosphere,
+        product: row.atmosphere ?? null,
+        dominantColor: dominant,
+      }),
     };
   }
 

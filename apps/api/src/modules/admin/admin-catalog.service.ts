@@ -86,6 +86,7 @@ export class AdminCatalogService {
       position: row.position,
       themeKey: row.themeKey,
       theme: theme[0]?.tokens ?? null,
+      atmosphere: row.atmospherePreset,
       publishAt: row.publishAt,
       unpublishAt: row.unpublishAt,
       isPlaceholder: row.isPlaceholder,
@@ -135,6 +136,7 @@ export class AdminCatalogService {
             slug: input.key,
             position: input.position,
             themeKey: input.themeKey,
+            atmospherePreset: input.atmosphere,
             publishAt: toDate(input.publishAt),
             unpublishAt: toDate(input.unpublishAt),
             isPlaceholder: input.isPlaceholder,
@@ -166,6 +168,7 @@ export class AdminCatalogService {
             slug: input.key,
             position: input.position,
             themeKey: input.themeKey,
+            atmospherePreset: input.atmosphere,
             publishAt: toDate(input.publishAt),
             unpublishAt: toDate(input.unpublishAt),
             isPlaceholder: input.isPlaceholder,
@@ -330,6 +333,7 @@ export class AdminCatalogService {
       assemblyRequired: row.assemblyRequired,
       editionSize: row.editionSize,
       craftSpecs: row.craftSpecs,
+      atmosphere: row.atmosphere,
       position: row.position,
       publishAt: row.publishAt,
       unpublishAt: row.unpublishAt,
@@ -337,7 +341,7 @@ export class AdminCatalogService {
       translations: Object.fromEntries(
         translations.map((t) => [
           t.locale,
-          { name: t.name, slug: t.slug, description: t.description },
+          { name: t.name, slug: t.slug, description: t.description, series: t.series ?? '' },
         ]),
       ),
       variants: variantRows.map((v) => ({
@@ -366,6 +370,7 @@ export class AdminCatalogService {
         name: input.translations[locale].name,
         slug: input.translations[locale].slug,
         description: input.translations[locale].description,
+        series: input.translations[locale].series || null,
       })),
     );
   }
@@ -381,6 +386,7 @@ export class AdminCatalogService {
       assemblyRequired: input.assemblyRequired,
       editionSize: input.productType === 'limited' ? input.editionSize : null,
       craftSpecs: input.craftSpecs,
+      atmosphere: input.atmosphere,
       position: input.position,
       publishAt: toDate(input.publishAt),
       unpublishAt: toDate(input.unpublishAt),
