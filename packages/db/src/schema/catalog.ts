@@ -1,4 +1,4 @@
-import type { CraftSpecs, ThemeTokens } from '@3dmini/contracts';
+import type { CraftSpecs, ProductAtmosphere, ThemeTokens } from '@3dmini/contracts';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
@@ -25,6 +25,8 @@ export const categories = pgTable(
     parentId: uuid().references((): AnyPgColumn => categories.id, { onDelete: 'restrict' }),
     position: integer().notNull().default(0),
     themeKey: text(),
+    /** Atmosphere preset id (contracts ATMOSPHERE_PRESET_IDS, ADR-0029); null = neutral. */
+    atmospherePreset: text(),
     publishAt: tsNullable(),
     unpublishAt: tsNullable(),
     isPlaceholder: boolean().notNull().default(false),
@@ -72,6 +74,8 @@ export const products = pgTable(
     assemblyRequired: boolean().notNull().default(false),
     editionSize: integer(),
     craftSpecs: jsonb().$type<CraftSpecs>().notNull().default({}),
+    /** Atmosphere override (preset, colour, strength); null = category preset (ADR-0029). */
+    atmosphere: jsonb().$type<ProductAtmosphere>(),
     position: integer().notNull().default(0),
     publishAt: tsNullable(),
     unpublishAt: tsNullable(),
@@ -105,6 +109,8 @@ export const productTranslations = pgTable(
     name: text().notNull(),
     slug: text().notNull(),
     description: text().notNull().default(''),
+    /** Collection / series name shown under the product name. */
+    series: text(),
   },
   (t) => [primaryKey({ columns: [t.productId, t.locale] }), unique().on(t.locale, t.slug)],
 );
@@ -144,6 +150,8 @@ export const mediaAssets = pgTable(
     storageKey: text(),
     mime: text(),
     bytes: integer(),
+    /** Dominant colour of an image (#RRGGBB), extracted on upload for the atmosphere tint. */
+    dominantColor: text(),
     isPlaceholder: boolean().notNull().default(false),
     createdAt: createdAt(),
   },

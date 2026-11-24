@@ -13,3 +13,5 @@ export * from './analytics/index.js';
 export * from './admin/index.js';
 export * from './commerce/index.js';
 export * from './commerce/launch.js';
+export * from './atmosphere/index.js';
+export * from './reviews/index.js';

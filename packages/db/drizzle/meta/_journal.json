@@ -43,6 +43,13 @@
       "when": 1795425857592,
       "tag": "0005_trends_supplier_links",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795477769788,
+      "tag": "0006_reviews_atmosphere",
+      "breakpoints": true
     }
   ]
 }

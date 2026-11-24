@@ -9,6 +9,7 @@ import {
 } from '../catalog/index.js';
 import { countryCodeSchema } from '../market.js';
 import { currencySchema } from '../money.js';
+import { atmospherePresetIdSchema, productAtmosphereSchema } from '../atmosphere/index.js';
 import { themeTokensSchema } from '../theme.js';
 
 /**
@@ -41,12 +42,21 @@ const translation = z
 
 export const adminTranslationsSchema = z.object({ pl: translation, en: translation }).strict();
 
+const productTranslation = translation
+  .extend({ series: z.string().trim().max(80).default('') })
+  .strict();
+export const adminProductTranslationsSchema = z
+  .object({ pl: productTranslation, en: productTranslation })
+  .strict();
+
 export const adminCategoryInputSchema = z
   .object({
     key,
     position: z.number().int().min(0).max(10_000).default(0),
     themeKey: z.string().max(40).nullable().default(null),
     theme: themeTokensSchema.nullable().default(null),
+    /** Atmosphere preset of the category's product pages (ADR-0029). */
+    atmosphere: atmospherePresetIdSchema.nullable().default(null),
     publishAt: nullableDate.default(null),
     unpublishAt: nullableDate.default(null),
     isPlaceholder: z.boolean().default(false),
@@ -66,11 +76,13 @@ export const adminProductInputSchema = z
     assemblyRequired: z.boolean(),
     editionSize: z.number().int().min(1).max(100_000).nullable(),
     craftSpecs: craftSpecsSchema,
+    /** Per-product atmosphere override; null = the category preset. */
+    atmosphere: productAtmosphereSchema.nullable().default(null),
     position: z.number().int().min(0).max(100_000).default(0),
     publishAt: nullableDate.default(null),
     unpublishAt: nullableDate.default(null),
     isPlaceholder: z.boolean().default(false),
-    translations: adminTranslationsSchema,
+    translations: adminProductTranslationsSchema,
   })
   .strict()
   .superRefine((p, ctx) => {

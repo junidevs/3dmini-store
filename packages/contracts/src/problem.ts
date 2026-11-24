@@ -69,6 +69,9 @@ export const PROBLEM_CODES = [
   'claim_code_mismatch',
   'invalid_image',
   'invalid_file',
+  // reviews
+  'review_not_allowed',
+  'review_exists',
 ] as const;
 export const problemCodeSchema = z.enum(PROBLEM_CODES);
 export type ProblemCode = z.infer<typeof problemCodeSchema>;

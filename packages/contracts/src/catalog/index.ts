@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { atmospherePresetIdSchema, resolvedAtmosphereSchema } from '../atmosphere/index.js';
+import { ratingSummarySchema } from '../reviews/index.js';
 import { blockSchema } from '../blocks/index.js';
 import { localeSchema } from '../market.js';
 import { moneySchema } from '../money.js';
@@ -60,6 +62,8 @@ export const categoryDtoSchema = z.object({
   description: z.string().nullable(),
   theme: themeTokensSchema.nullable(),
   themeKey: z.string().nullable(),
+  /** Atmosphere preset of the category (ADR-0029); null = neutral studio. */
+  atmosphere: atmospherePresetIdSchema.nullable(),
   isPlaceholder: z.boolean(),
 });
 export type CategoryDto = z.infer<typeof categoryDtoSchema>;
@@ -114,6 +118,12 @@ export const productDetailDtoSchema = productListItemDtoSchema.extend({
   category: categoryDtoSchema,
   /** Upcoming limited drop: visible with a countdown + waitlist, not purchasable yet. */
   dropAt: z.string().nullable(),
+  /** Collection name ("Bestie Średniowiecza"), localized. */
+  series: z.string().nullable(),
+  editionSize: z.number().int().nullable(),
+  /** Published verified reviews; null until the first one. */
+  rating: ratingSummarySchema.nullable(),
+  atmosphere: resolvedAtmosphereSchema,
 });
 export type ProductDetailDto = z.infer<typeof productDetailDtoSchema>;
 

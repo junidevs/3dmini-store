@@ -293,10 +293,22 @@ export async function seedDemo(
     }
 
     const categoryIds = new Map<string, string>();
+    // Same defaults as migration 0006 for databases seeded before it.
+    const SEED_ATMOSPHERE: Record<string, string> = {
+      medieval: 'medieval-fire',
+      fantasy: 'arcane-magic',
+      'limited-drops': 'dark-fantasy-mist',
+    };
     for (const [position, c] of CATEGORIES.entries()) {
       const [row] = await tx
         .insert(s.categories)
-        .values({ slug: c.slug, position, themeKey: c.themeKey ?? null, isPlaceholder: true })
+        .values({
+          slug: c.slug,
+          position,
+          themeKey: c.themeKey ?? null,
+          atmospherePreset: SEED_ATMOSPHERE[c.slug] ?? 'neutral-studio',
+          isPlaceholder: true,
+        })
         .returning({ id: s.categories.id });
       if (!row) throw new Error('category insert failed');
       categoryIds.set(c.slug, row.id);

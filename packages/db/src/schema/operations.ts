@@ -317,3 +317,40 @@ export const creditNotes = pgTable('credit_notes', {
   currency: char({ length: 3 }).notNull(),
   issuedAt: createdAt(),
 });
+
+// ------------------------------------------------------------------ reviews (ADR-0030)
+/**
+ * Verified-purchase product reviews. Written only by the reviews module; one review per
+ * customer and product. `order_line_id` proves the purchase (line shipped or delivered).
+ */
+export const productReviews = pgTable(
+  'product_reviews',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    customerId: uuid().references(() => customers.id, { onDelete: 'set null' }),
+    orderLineId: uuid().notNull(),
+    rating: integer().notNull(),
+    title: text().notNull().default(''),
+    body: text().notNull(),
+    displayName: text().notNull(),
+    locale: text().notNull().default('pl'),
+    variantLabel: text(),
+    status: text().notNull().default('pending'),
+    reply: text(),
+    moderationNote: text(),
+    moderatedBy: text(),
+    moderatedAt: tsNullable(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('product_reviews_customer_product_uq').on(t.customerId, t.productId),
+    uniqueIndex('product_reviews_order_line_uq').on(t.orderLineId),
+    index('product_reviews_product_status_idx').on(t.productId, t.status, t.createdAt),
+    check('product_reviews_rating', sql`${t.rating} between 1 and 5`),
+    check('product_reviews_status', sql`${t.status} in ('pending','published','rejected')`),
+  ],
+);
