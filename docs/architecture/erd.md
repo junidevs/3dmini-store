@@ -13,6 +13,7 @@ erDiagram
   categories ||--o| category_themes : styled_by
   categories ||--o{ products : groups
   products ||--o{ product_translations : has
+  products ||--o{ product_reviews : reviewed_by
   products ||--o{ variants : has
   products ||--o{ product_media : shows
   media_assets ||--o{ product_media : used_in
@@ -50,7 +51,16 @@ erDiagram
     text locale PK
     text name
     text slug
-    text description }
+    text description
+    text series "ADR-0029" }
+  product_reviews { uuid id PK "ADR-0030"
+    uuid product_id FK
+    uuid customer_id FK "unique with product_id"
+    uuid order_line_id UK "proof of purchase"
+    int rating "1-5"
+    text body
+    text status "pending|published|rejected"
+    text reply }
   variants { uuid id PK "[F]"
     uuid product_id FK
     text sku UK

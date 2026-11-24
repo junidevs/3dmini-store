@@ -195,3 +195,30 @@ npx @gltf-transform/cli optimize model.glb model-opt.glb --compress meshopt --te
 ```
 
 Cel to 1-3 MB. Podgląd 3D w zakładce „Media i model 3D” pokazuje model zaraz po wgraniu.
+
+## Strona produktu i atmosfera
+
+Każda kategoria ma **atmosferę** (Kategorie i motywy → „Atmosfera stron produktów”):
+światło sceny 3D, efekt tła (żar, pył, mgła albo czyste studio) i żarzącą się etykietę
+kategorii. W produkcie, w karcie „Atmosfera strony produktu”, możesz wybrać inny preset,
+wpisać własny kolor (#RRGGBB) i ustawić jego siłę. Bez wpisu kolor liczymy automatycznie ze
+zdjęcia głównego w chwili wgrania. Starsze zdjęcia nie mają koloru, więc wgraj je ponownie,
+jeśli chcesz efekt.
+
+Pole **„Seria / kolekcja”** (w treści PL i EN) pokazuje się pod nazwą produktu.
+
+Na komputerach scena 3D ładuje się sama, a efekty tła się ruszają. Na telefonach klient stuka
+„Obróć w 3D”, a tło jest spokojne (oszczędza baterię). Klient może zmienić światło, przełączyć
+model na „Surowa żywica” albo „Siatka”, włączyć obracanie i tryb skupienia.
+
+## Opinie
+
+Opinię może dodać tylko zalogowany klient, którego zamówienie z tym produktem zostało wysłane
+(Konto → „Opinie o zakupach”). Każda opinia czeka w panelu **Opinie → Do sprawdzenia**:
+
+- **Opublikuj** - opinia trafia na stronę produktu; możesz dodać publiczną odpowiedź sklepu.
+- **Nie publikuj** - podaj powód (widzisz go tylko Ty).
+
+Nie odrzucaj opinii tylko dlatego, że jest negatywna (prawo UE). Odrzucaj treści niezgodne z
+regulaminem: dane osobowe, wulgaryzmy, spam. Gwiazdki przy nazwie produktu pojawiają się po
+pierwszej opublikowanej opinii. Edytowana opinia wraca do sprawdzenia.

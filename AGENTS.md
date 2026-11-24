@@ -75,7 +75,7 @@ Request path: browser -> Cloudflare -> Tunnel -> Next.js -> `/api/*` -> api (pri
 
 ## Pointers
 
-- Decisions: `docs/adr/` (0001-0028). Data model: `docs/architecture/erd.md`.
+- Decisions: `docs/adr/` (0001-0030). Data model: `docs/architecture/erd.md`.
 - Threat model: `docs/security/threat-model.md`; pentest checklist, cost drill: `docs/security/`.
 - Compliance register: `docs/compliance.md`. Runbooks: `docs/runbooks/`.
 - Agent skills: `.agents/skills/` (linked to `.claude/skills`, `.cursor/skills`); subagents and
