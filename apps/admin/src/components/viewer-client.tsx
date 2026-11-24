@@ -13,8 +13,6 @@ export const VIEWER_LABELS_PL: ModelViewerProps['labels'] = {
   show3d: 'Obróć w 3D',
   loading: 'Ładowanie modelu…',
   error: 'Nie udało się wyświetlić modelu 3D - pokazujemy zdjęcie.',
-  raw: 'Surowa żywica',
-  painted: 'Malowana',
   rotateLeft: 'Obróć w lewo',
   rotateRight: 'Obróć w prawo',
   zoomIn: 'Przybliż',

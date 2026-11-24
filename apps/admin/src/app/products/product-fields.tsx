@@ -1,4 +1,4 @@
-import { isoToWarsawLocal } from '@3dmini/contracts';
+import { ATMOSPHERE_PRESETS, ATMOSPHERE_PRESET_IDS, isoToWarsawLocal } from '@3dmini/contracts';
 import {
   Card,
   Checkbox,
@@ -180,6 +180,9 @@ export function ProductFields({
                   pattern="[a-z0-9]+(-[a-z0-9]+)*"
                 />
               </Field>
+              <Field label="Seria / kolekcja" hint="Np. Bestie Średniowiecza. Puste = bez serii.">
+                <Input name={`${l}.series`} defaultValue={t?.[l]?.series ?? ''} maxLength={80} />
+              </Field>
               <Field label="Opis">
                 <Textarea
                   name={`${l}.description`}
@@ -255,6 +258,43 @@ export function ProductFields({
               suggestions={POST_PROCESSING_STEPS}
               max={10}
               maxLength={120}
+            />
+          </Field>
+        </div>
+      </Card>
+
+      <Card
+        title="Atmosfera strony produktu"
+        description="Domyślnie z kategorii. Kolor produktu liczymy automatycznie ze zdjęcia głównego przy wgraniu; możesz go nadpisać."
+      >
+        <div className="grid gap-4 md:grid-cols-3">
+          <Field label="Preset">
+            <Select name="atmosphere.preset" defaultValue={product?.atmosphere?.preset ?? ''}>
+              <option value="">Jak w kategorii</option>
+              {ATMOSPHERE_PRESET_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {ATMOSPHERE_PRESETS[id].label.pl}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Kolor produktu (#RRGGBB)" hint="Puste = automatycznie ze zdjęcia.">
+            <Input
+              name="atmosphere.color"
+              defaultValue={product?.atmosphere?.color ?? ''}
+              pattern="#[0-9A-Fa-f]{6}"
+              placeholder="np. #B91C1C"
+              maxLength={7}
+              className="font-mono"
+            />
+          </Field>
+          <Field label="Siła koloru produktu (%)" hint="0 = tylko kolory presetu, 35 = domyślnie.">
+            <Input
+              name="atmosphere.strength"
+              type="number"
+              min={0}
+              max={100}
+              defaultValue={Math.round((product?.atmosphere?.strength ?? 0.35) * 100)}
             />
           </Field>
         </div>

@@ -165,6 +165,8 @@ export interface Translation {
   name: string;
   slug: string;
   description: string;
+  /** Products only: collection / series name. */
+  series?: string;
 }
 
 export interface AdminVariant {
@@ -211,6 +213,7 @@ export interface AdminProduct {
     layerHeightMicrons?: number;
     postProcessing?: string[];
   };
+  atmosphere: { preset: string | null; color: string | null; strength: number } | null;
   position: number;
   publishAt: string | null;
   unpublishAt: string | null;
@@ -236,6 +239,7 @@ export interface AdminCategory {
   position: number;
   themeKey: string | null;
   theme: Record<string, string> | null;
+  atmosphere: string | null;
   publishAt: string | null;
   unpublishAt: string | null;
   isPlaceholder: boolean;

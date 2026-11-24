@@ -18,6 +18,14 @@ function productInput(fd: FormData) {
     ),
   ].slice(0, 10);
   const layer = int(fd, 'craft.layerHeightMicrons', 0);
+  // Atmosphere override (ADR-0029): nothing set = follow the category preset.
+  const atmPreset = str(fd, 'atmosphere.preset');
+  const atmColor = str(fd, 'atmosphere.color').toUpperCase();
+  const atmStrength = Math.min(100, Math.max(0, int(fd, 'atmosphere.strength', 35))) / 100;
+  const atmosphere =
+    atmPreset || atmColor || atmStrength !== 0.35
+      ? { preset: atmPreset || null, color: atmColor || null, strength: atmStrength }
+      : null;
   const edition = int(fd, 'editionSize', 0);
   return {
     key: str(fd, 'key') || slugify(name('en') || name('pl')),
@@ -34,6 +42,7 @@ function productInput(fd: FormData) {
       ...(layer > 0 ? { layerHeightMicrons: layer } : {}),
       ...(postProcessing.length ? { postProcessing } : {}),
     },
+    atmosphere,
     position: int(fd, 'position', 0),
     publishAt: warsawLocalToIso(str(fd, 'publishAt')),
     unpublishAt: warsawLocalToIso(str(fd, 'unpublishAt')),
@@ -45,6 +54,7 @@ function productInput(fd: FormData) {
           name: name(l),
           slug: str(fd, `${l}.slug`) || slugify(name(l)),
           description: str(fd, `${l}.description`),
+          series: str(fd, `${l}.series`),
         },
       ]),
     ),

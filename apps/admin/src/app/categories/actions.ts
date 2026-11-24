@@ -17,6 +17,7 @@ function categoryInput(fd: FormData) {
     position: int(fd, 'position', 0),
     themeKey: str(fd, 'themeKey') || null,
     theme,
+    atmosphere: str(fd, 'atmosphere') || null,
     publishAt: warsawLocalToIso(str(fd, 'publishAt')),
     unpublishAt: warsawLocalToIso(str(fd, 'unpublishAt')),
     isPlaceholder: bool(fd, 'isPlaceholder'),

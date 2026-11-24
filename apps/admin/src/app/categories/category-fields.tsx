@@ -1,6 +1,11 @@
-import { type ThemeTokens, isoToWarsawLocal } from '@3dmini/contracts';
+import {
+  ATMOSPHERE_PRESETS,
+  ATMOSPHERE_PRESET_IDS,
+  type ThemeTokens,
+  isoToWarsawLocal,
+} from '@3dmini/contracts';
 import { ThemeEditor } from '../../components/theme-editor';
-import { Card, Checkbox, DatePicker, Field, Input, Textarea } from '../../components/ui';
+import { Card, Checkbox, DatePicker, Field, Input, Select, Textarea } from '../../components/ui';
 import type { AdminCategory } from '../../lib/api';
 
 export function CategoryFields({ category }: { category?: AdminCategory }) {
@@ -14,6 +19,18 @@ export function CategoryFields({ category }: { category?: AdminCategory }) {
           </Field>
           <Field label="Kolejność w menu">
             <Input name="position" type="number" min={0} defaultValue={category?.position ?? 0} />
+          </Field>
+          <Field
+            label="Atmosfera stron produktów"
+            hint="Światło sceny 3D, efekt tła i żarzące się etykiety kategorii."
+          >
+            <Select name="atmosphere" defaultValue={category?.atmosphere ?? 'neutral-studio'}>
+              {ATMOSPHERE_PRESET_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {ATMOSPHERE_PRESETS[id].label.pl}
+                </option>
+              ))}
+            </Select>
           </Field>
           <Field label="Krój nagłówków (opcjonalnie)" hint="forge = Big Shoulders">
             <Input name="themeKey" defaultValue={category?.themeKey ?? ''} maxLength={40} />
