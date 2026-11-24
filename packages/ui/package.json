@@ -10,7 +10,8 @@
       "default": "./dist/index.js"
     },
     "./tokens.css": "./src/styles/tokens.css",
-    "./toaster.css": "./src/styles/toaster.css"
+    "./toaster.css": "./src/styles/toaster.css",
+    "./atmosphere.css": "./src/styles/atmosphere.css"
   },
   "files": [
     "dist",

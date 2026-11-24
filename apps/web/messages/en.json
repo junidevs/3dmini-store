@@ -18,7 +18,8 @@
     "search": "Search",
     "searchPlaceholder": "Search miniatures, categories…",
     "searchEmpty": "No results.",
-    "orderLookup": "Track order"
+    "orderLookup": "Track order",
+    "home": "Shop"
   },
   "product": {
     "from": "from",
@@ -41,7 +42,7 @@
     "assembly": "Assembly required",
     "yes": "Yes",
     "no": "No",
-    "howMade": "How it's made",
+    "howMade": "How it is made",
     "printer": "Printer",
     "resin": "Resin",
     "layer": "Layer height",
@@ -64,7 +65,11 @@
     "days": "days",
     "hours": "hrs",
     "minutes": "min",
-    "seconds": "sec"
+    "seconds": "sec",
+    "limitedOf": "Limited edition · {n} numbered pieces",
+    "collectible": "Collectible miniature",
+    "series": "{name} series",
+    "about": "About the miniature"
   },
   "category": {
     "empty": "No products in this category."
@@ -102,7 +107,20 @@
     "description": "Interactive 3D model of the miniature. The same miniature is shown in the photos.",
     "arView": "View in your space (AR)",
     "arTrueSize": "AR - true size",
-    "arDisplay": "AR - enlarged"
+    "arDisplay": "AR - enlarged",
+    "lighting": "Light",
+    "lightCategory": "Category atmosphere",
+    "lightStudio": "Neutral studio",
+    "lightRim": "Dramatic rim light",
+    "lightTorch": "Torchlight",
+    "lightMoon": "Moonlight",
+    "material": "Material",
+    "materialPbr": "Original",
+    "materialClay": "Raw resin",
+    "materialWire": "Wireframe",
+    "turntable": "Rotate automatically",
+    "focus": "Focus mode (no backdrop effects)",
+    "keyboardHint": "Arrow keys rotate the model, + and - zoom, 0 resets the view."
   },
   "cart": {
     "title": "Cart",
@@ -358,7 +376,23 @@
     "export": "Download my data",
     "delete": "Delete account",
     "deleteConfirm": "Yes, delete my account permanently",
-    "deleteWarning": "This cannot be undone."
+    "deleteWarning": "This cannot be undone.",
+    "reviews": "Reviews of your purchases",
+    "reviewsEmpty": "Once your order ships you can review the miniatures here.",
+    "reviewWrite": "Review",
+    "reviewEdit": "Edit review",
+    "reviewRating": "Rating",
+    "reviewTitle": "Title (optional)",
+    "reviewBody": "Your review",
+    "reviewBodyHint": "Detail, print quality, assembly, painting - at least 10 characters.",
+    "reviewName": "Signed as",
+    "reviewSubmit": "Send review",
+    "reviewCancel": "Cancel",
+    "reviewStatus_pending": "Awaiting publication",
+    "reviewStatus_published": "Published",
+    "reviewStatus_rejected": "Not published",
+    "reviewOrder": "Order {number}",
+    "reviewStar": "{n, plural, one {# star} other {# stars}}"
   },
   "help": {
     "title": "Help",
@@ -456,7 +490,9 @@
       "invalid_image": "This file is not a supported image.",
       "invalid_file": "Invalid file.",
       "payload_too_large": "The file is too large.",
-      "rate_limited": "Too many attempts in a short time."
+      "rate_limited": "Too many attempts in a short time.",
+      "review_not_allowed": "You can review a product once your order with it has shipped.",
+      "review_exists": "You have already reviewed this product."
     }
   },
   "notify": {
@@ -485,6 +521,18 @@
     "ticketSent": "Message sent",
     "withdrawalSent": "Return request received",
     "claimSent": "Claim received",
-    "orderFound": "Order found"
+    "orderFound": "Order found",
+    "reviewSent": "Thank you! Your review will appear once checked."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "verification": "Only people who bought this miniature in our shop can review it - we check the order. We read every review before publishing; we never remove negative reviews or pay for reviews.",
+    "empty": "No one has reviewed this miniature yet.",
+    "write": "Write a review",
+    "averageOf": "{value} out of 5",
+    "count": "{n, plural, one {# review} other {# reviews}}",
+    "verified": "verified purchase",
+    "reply": "Reply from the shop",
+    "stars": "{n, plural, one {# star} other {# stars}}"
   }
 }

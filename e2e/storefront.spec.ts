@@ -30,6 +30,10 @@ test('home, category and product pages render and are accessible @mobile', async
   await product.click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expectAccessible(page);
+  // ADR-0029: the price and the tax note appear exactly once; reviews explain verification.
+  await expect(page.getByTestId('product-price')).toHaveCount(1);
+  await expect(page.getByText(/zawiera VAT|zawierają VAT|zwolniony z VAT/)).toHaveCount(1);
+  await expect(page.locator('#opinie')).toContainText('kupiły tę figurkę');
 });
 
 test('guest purchase: cart -> checkout -> simulator payment -> order page', async ({ page }) => {

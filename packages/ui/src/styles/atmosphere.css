@@ -1,0 +1,260 @@
+/*
+ * Atmosphere engine, CSS layer (ADR-0029). The server sets --atm-glow, --atm-glow-alt,
+ * --atm-op-light and --atm-op-dark on [data-atmosphere]; the colour mode picks the strength.
+ * Only opacity and a gradient angle animate (compositor-friendly); reduced motion = static.
+ */
+@property --igni-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+[data-atmosphere] {
+  --atm-op: var(--atm-op-light, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) [data-atmosphere] {
+    --atm-op: var(--atm-op-dark, 0.1);
+  }
+}
+:root[data-mode='dark'] [data-atmosphere] {
+  --atm-op: var(--atm-op-dark, 0.1);
+}
+
+/* Ambient wash behind the whole product section (the "Spotify" tint). */
+.atm-page {
+  position: relative;
+  isolation: isolate;
+}
+.atm-page::before {
+  content: '';
+  position: absolute;
+  inset: -2rem -50vw auto;
+  height: min(70vh, 720px);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      45% 60% at 30% 0%,
+      color-mix(in oklab, var(--atm-glow) calc(var(--atm-op) * 100%), transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      35% 50% at 80% 10%,
+      color-mix(in oklab, var(--atm-glow-alt) calc(var(--atm-op) * 80%), transparent) 0%,
+      transparent 70%
+    );
+}
+
+/* The stage: tonal tile of the current mode + breathing light from below the model. */
+.atm-stage {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-tile);
+}
+.atm-stage::before,
+.atm-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.atm-stage::before {
+  background:
+    radial-gradient(
+      55% 45% at 50% 72%,
+      color-mix(in oklab, var(--atm-glow) calc(var(--atm-op) * 160%), transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      120% 60% at 50% 115%,
+      color-mix(in oklab, var(--atm-glow-alt) calc(var(--atm-op) * 140%), transparent) 0%,
+      transparent 70%
+    );
+  animation: atm-breathe 11.3s cubic-bezier(0.37, 0, 0.21, 1) infinite;
+}
+/* Vignette keeps the edges calm so the miniature reads first. */
+.atm-stage::after {
+  background: radial-gradient(
+    120% 90% at 50% 45%,
+    transparent 55%,
+    color-mix(in oklab, var(--color-bg) 55%, transparent) 100%
+  );
+}
+.atm-stage[data-focus='true']::before {
+  animation: none;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out-soft);
+}
+
+@keyframes atm-breathe {
+  0% {
+    opacity: 0.82;
+  }
+  17% {
+    opacity: 1;
+  }
+  29% {
+    opacity: 0.88;
+  }
+  53% {
+    opacity: 0.97;
+  }
+  71% {
+    opacity: 0.8;
+  }
+  88% {
+    opacity: 0.93;
+  }
+  100% {
+    opacity: 0.82;
+  }
+}
+
+/*
+ * Elemental category pill ("Igni"): a smouldering 1 px edge that drifts around the pill, a glow
+ * that pulses on an irregular rhythm and 3 sparks that rise only on hover / focus.
+ */
+.igni {
+  --igni-c1: #f3a35b;
+  --igni-c2: #e0782f;
+  --igni-c3: #5a2a1a;
+  position: relative;
+  isolation: isolate;
+}
+.igni[data-effect='frost'] {
+  --igni-c1: #d6e6f5;
+  --igni-c2: #8fb4d9;
+  --igni-c3: #2b3542;
+}
+.igni[data-effect='arcane'] {
+  --igni-c1: #d4c8ff;
+  --igni-c2: #7fa8e8;
+  --igni-c3: #2e2a5a;
+}
+.igni::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--igni-angle),
+    var(--igni-c1) 0deg,
+    var(--igni-c2) 70deg,
+    var(--igni-c3) 150deg,
+    transparent 210deg,
+    var(--igni-c3) 290deg,
+    var(--igni-c1) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: igni-drift 13s linear infinite;
+}
+.igni::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 12px 1px color-mix(in oklab, var(--igni-c2) 55%, transparent);
+  opacity: 0.16;
+  pointer-events: none;
+  animation: igni-breathe 7.7s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+}
+.igni:hover::before,
+.igni:focus-visible::before {
+  opacity: 0.85;
+}
+.igni-spark {
+  position: absolute;
+  bottom: 30%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--igni-c1);
+  box-shadow: 0 0 4px var(--igni-c2);
+  opacity: 0;
+  pointer-events: none;
+}
+.igni-spark:nth-of-type(1) {
+  left: 22%;
+}
+.igni-spark:nth-of-type(2) {
+  left: 55%;
+}
+.igni-spark:nth-of-type(3) {
+  left: 78%;
+}
+.igni:hover .igni-spark,
+.igni:focus-visible .igni-spark {
+  animation: igni-rise 2.3s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.igni:hover .igni-spark:nth-of-type(2),
+.igni:focus-visible .igni-spark:nth-of-type(2) {
+  animation-duration: 2.9s;
+  animation-delay: 0.7s;
+}
+.igni:hover .igni-spark:nth-of-type(3),
+.igni:focus-visible .igni-spark:nth-of-type(3) {
+  animation-duration: 2.1s;
+  animation-delay: 1.3s;
+}
+
+@keyframes igni-drift {
+  to {
+    --igni-angle: 360deg;
+  }
+}
+@keyframes igni-breathe {
+  0% {
+    opacity: 0.12;
+  }
+  11% {
+    opacity: 0.24;
+  }
+  19% {
+    opacity: 0.15;
+  }
+  43% {
+    opacity: 0.3;
+  }
+  56% {
+    opacity: 0.13;
+  }
+  77% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0.12;
+  }
+}
+@keyframes igni-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -18px) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atm-stage::before,
+  .igni::before,
+  .igni::after,
+  .igni .igni-spark {
+    animation: none !important;
+  }
+}

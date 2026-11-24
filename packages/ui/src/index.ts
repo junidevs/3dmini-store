@@ -13,3 +13,4 @@ export * from './components/nonce.js';
 export * from './components/select.js';
 export * from './components/date-picker.js';
 export * from './components/tags-input.js';
+export * from './components/elemental-pill.js';

@@ -18,7 +18,8 @@
     "search": "Szukaj",
     "searchPlaceholder": "Szukaj figurek, kategorii…",
     "searchEmpty": "Brak wyników.",
-    "orderLookup": "Sprawdź zamówienie"
+    "orderLookup": "Sprawdź zamówienie",
+    "home": "Sklep"
   },
   "product": {
     "from": "od",
@@ -64,7 +65,11 @@
     "days": "dni",
     "hours": "godz.",
     "minutes": "min",
-    "seconds": "sek."
+    "seconds": "sek.",
+    "limitedOf": "Edycja limitowana · {n} numerowanych egz.",
+    "collectible": "Figurka kolekcjonerska",
+    "series": "Seria {name}",
+    "about": "O figurce"
   },
   "category": {
     "empty": "Brak produktów w tej kategorii."
@@ -102,7 +107,20 @@
     "description": "Interaktywny model 3D figurki. Ta sama figurka jest na zdjęciach powyżej.",
     "arView": "Zobacz u siebie (AR)",
     "arTrueSize": "AR - prawdziwy rozmiar",
-    "arDisplay": "AR - powiększony"
+    "arDisplay": "AR - powiększony",
+    "lighting": "Światło",
+    "lightCategory": "Atmosfera kategorii",
+    "lightStudio": "Studio neutralne",
+    "lightRim": "Dramatyczny kontur",
+    "lightTorch": "Pochodnia",
+    "lightMoon": "Światło księżyca",
+    "material": "Materiał",
+    "materialPbr": "Oryginał",
+    "materialClay": "Surowa żywica",
+    "materialWire": "Siatka",
+    "turntable": "Obracaj automatycznie",
+    "focus": "Tryb skupienia (bez efektów tła)",
+    "keyboardHint": "Strzałki obracają model, + i - przybliżają, 0 przywraca widok."
   },
   "cart": {
     "title": "Koszyk",
@@ -358,7 +376,23 @@
     "export": "Pobierz moje dane",
     "delete": "Usuń konto",
     "deleteConfirm": "Tak, usuń konto na stałe",
-    "deleteWarning": "Tej operacji nie można cofnąć."
+    "deleteWarning": "Tej operacji nie można cofnąć.",
+    "reviews": "Opinie o zakupach",
+    "reviewsEmpty": "Gdy wyślemy Twoje zamówienie, tu ocenisz kupione figurki.",
+    "reviewWrite": "Oceń",
+    "reviewEdit": "Edytuj opinię",
+    "reviewRating": "Ocena",
+    "reviewTitle": "Tytuł (opcjonalnie)",
+    "reviewBody": "Twoja opinia",
+    "reviewBodyHint": "Detal, jakość druku, składanie, malowanie - min. 10 znaków.",
+    "reviewName": "Podpis przy opinii",
+    "reviewSubmit": "Wyślij opinię",
+    "reviewCancel": "Anuluj",
+    "reviewStatus_pending": "Czeka na publikację",
+    "reviewStatus_published": "Opublikowana",
+    "reviewStatus_rejected": "Nieopublikowana",
+    "reviewOrder": "Zamówienie {number}",
+    "reviewStar": "{n, plural, one {# gwiazdka} few {# gwiazdki} other {# gwiazdek}}"
   },
   "help": {
     "title": "Pomoc",
@@ -455,6 +489,8 @@
       "claim_code_mismatch": "Kod weryfikacyjny się nie zgadza. Wygeneruj nowy i zrób zdjęcia ponownie.",
       "invalid_image": "Ten plik nie jest obsługiwanym zdjęciem.",
       "invalid_file": "Nieprawidłowy plik.",
+      "review_not_allowed": "Opinię możesz dodać po wysłaniu zamówienia z tym produktem.",
+      "review_exists": "Ten produkt ma już Twoją opinię.",
       "payload_too_large": "Plik jest za duży.",
       "rate_limited": "Za dużo prób w krótkim czasie."
     }
@@ -485,6 +521,18 @@
     "ticketSent": "Wiadomość wysłana",
     "withdrawalSent": "Zgłoszenie zwrotu przyjęte",
     "claimSent": "Reklamacja przyjęta",
-    "orderFound": "Znaleziono zamówienie"
+    "orderFound": "Znaleziono zamówienie",
+    "reviewSent": "Dziękujemy! Opinia pojawi się po sprawdzeniu."
+  },
+  "reviews": {
+    "title": "Opinie",
+    "verification": "Opinie mogą dodawać wyłącznie osoby, które kupiły tę figurkę w naszym sklepie - sprawdzamy to po numerze zamówienia. Każdą opinię czytamy przed publikacją; nie usuwamy negatywnych i nie płacimy za opinie.",
+    "empty": "Nikt jeszcze nie ocenił tej figurki.",
+    "write": "Napisz opinię",
+    "averageOf": "{value} na 5",
+    "count": "{n, plural, one {# opinia} few {# opinie} many {# opinii} other {# opinii}}",
+    "verified": "zweryfikowany zakup",
+    "reply": "Odpowiedź sklepu",
+    "stars": "{n, plural, one {# gwiazdka} few {# gwiazdki} other {# gwiazdek}}"
   }
 }

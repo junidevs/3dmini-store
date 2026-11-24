@@ -13,6 +13,7 @@ import { type AppLocale, hrefFor } from '../i18n/routing';
 import { api } from '../lib/client-api';
 import { type ErrorTranslator, describeError, flashNext } from '../lib/notify';
 import { useClientValue } from '../lib/use-client';
+import { AccountReviews } from './account-reviews';
 import { Check, Field, Notice, PageTitle, formText, useDate, useMoney } from './fields';
 
 interface Account {
@@ -660,6 +661,7 @@ export function AccountView() {
           <p className="text-ink-muted text-sm">{t('noOrders')}</p>
         )}
       </section>
+      <AccountReviews customerName={data.customer.name} />
       <Wishlist />
       <Addresses />
       <Passkeys />

@@ -1,5 +1,7 @@
-import { Badge, PriceTag, themeCss } from '@3dmini/ui';
+import type { ViewerLabels } from '@3dmini/three';
+import { ElementalCategoryPill, themeCss } from '@3dmini/ui';
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -13,6 +15,7 @@ import {
   StockAlertForm,
   WishlistButton,
 } from '../../../../components/product-extras';
+import { RatingLine, ReviewsSection } from '../../../../components/reviews';
 import { TrackView, ViewPing } from '../../../../components/track-view';
 
 type Params = Promise<{ locale: AppLocale; slug: string }>;
@@ -30,6 +33,17 @@ function productJsonLd(product: Awaited<ReturnType<typeof api.product>>, locale:
     sku: product.variants[0]?.sku,
     image: product.media.filter((m) => m.kind !== 'glb').map((m) => `${SITE}${m.url}`),
     category: product.category.name,
+    ...(product.rating
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: product.rating.average,
+            reviewCount: product.rating.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
     offers: product.variants
       .filter((v) => v.price)
       .map((v) => ({
@@ -98,29 +112,33 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ProductPage({ params }: { params: Params }) {
   const { locale, slug } = await params;
-  const [product, t, tv, settings, nonce] = await Promise.all([
-    load(locale, slug),
+  const product = await load(locale, slug);
+  const [t, tv, tr, tn, settings, reviews, nonce] = await Promise.all([
     getTranslations('product'),
     getTranslations('viewer'),
+    getTranslations('reviews'),
+    getTranslations('nav'),
     api.publicSettings(),
+    api.reviews(product.id).catch(() => ({ summary: null, items: [], total: 0 })),
     headers().then((h) => h.get('x-nonce') ?? undefined),
   ]);
   const intlLocale = locale === 'pl' ? 'pl-PL' : 'en-IE';
-  const priceLabels = { lowest30d: t('lowest30d'), regular: t('regular') };
   const css = product.category.theme
     ? themeCss(product.category.key, product.category.theme)
     : null;
+  const atm = product.atmosphere;
   const specs = product.craftSpecs;
   const gallery = product.media.filter((m) => m.kind === 'poster' || m.kind === 'image');
   const model = product.media.find((m) => m.kind === 'glb');
   const poster = product.media.find((m) => m.kind === 'poster') ?? gallery[0];
   const scales = [...new Set(product.variants.map((v) => v.scaleMm))].sort((a, b) => a - b);
-  const viewerLabels = {
+  const taxNote = settings['tax.regime'] === 'exempt' ? t('vatExemptNote') : t('vatNote');
+  const description = product.description.trim();
+  const dateFmt = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
+  const viewerLabels: ViewerLabels = {
     show3d: tv('show3d'),
     loading: tv('loading'),
     error: tv('error'),
-    raw: tv('raw'),
-    painted: tv('painted'),
     rotateLeft: tv('rotateLeft'),
     rotateRight: tv('rotateRight'),
     zoomIn: tv('zoomIn'),
@@ -129,12 +147,60 @@ export default async function ProductPage({ params }: { params: Params }) {
     height: tv('height'),
     quality: tv('quality'),
     description: tv('description'),
+    lighting: tv('lighting'),
+    lightCategory: tv('lightCategory'),
+    lightStudio: tv('lightStudio'),
+    lightRim: tv('lightRim'),
+    lightTorch: tv('lightTorch'),
+    lightMoon: tv('lightMoon'),
+    material: tv('material'),
+    materialPbr: tv('materialPbr'),
+    materialClay: tv('materialClay'),
+    materialWire: tv('materialWire'),
+    turntable: tv('turntable'),
+    focus: tv('focus'),
+    keyboardHint: tv('keyboardHint'),
   };
+
+  // Quiet typographic labels above the name (no shouting badges).
+  const kicker = [
+    product.isLimited
+      ? product.editionSize
+        ? t('limitedOf', { n: product.editionSize })
+        : t('limited')
+      : t('collectible'),
+    product.availability === 'preorder' ? t('preorder') : null,
+    product.availability === 'made_to_order' ? t('madeToOrder') : null,
+    product.isPlaceholder ? t('placeholder') : null,
+  ].filter(Boolean);
+
+  const specRows: { label: string; value: string; mono?: boolean }[] = [
+    { label: t('scale'), value: scales.map((s) => `${String(s)} mm`).join(' · '), mono: true },
+    { label: t('parts'), value: String(product.partCount), mono: true },
+    { label: t('assembly'), value: product.assemblyRequired ? t('yes') : t('no') },
+    ...(specs.layerHeightMicrons
+      ? [{ label: t('layer'), value: `${String(specs.layerHeightMicrons)} µm`, mono: true }]
+      : []),
+    ...(specs.printer ? [{ label: t('printer'), value: specs.printer }] : []),
+    ...(specs.resin ? [{ label: t('resin'), value: specs.resin }] : []),
+    ...(specs.postProcessing?.length
+      ? [{ label: t('postProcessing'), value: specs.postProcessing.join(' → ') }]
+      : []),
+  ];
 
   return (
     <div
       data-theme-id={css ? product.category.key : undefined}
-      className="bg-bg text-ink -mx-4 rounded-lg px-4 py-8 md:-mx-8 md:px-8"
+      data-atmosphere={atm.preset}
+      style={
+        {
+          '--atm-glow': atm.glow,
+          '--atm-glow-alt': atm.glowAlt,
+          '--atm-op-light': atm.glowOpacity.light,
+          '--atm-op-dark': atm.glowOpacity.dark,
+        } as CSSProperties
+      }
+      className="atm-page bg-bg text-ink -mx-4 px-4 pt-6 pb-16 md:-mx-8 md:px-8"
     >
       {css ? <style nonce={nonce}>{css}</style> : null}
       <script
@@ -151,154 +217,202 @@ export default async function ProductPage({ params }: { params: Params }) {
       <TrackView event="product_view" props={{ product: product.slug }} />
       <ViewPing slug={product.slug} />
       <nav aria-label="breadcrumb" className="text-ink-muted mb-6 text-sm">
-        <a href={hrefFor(locale, 'category', product.category.slug)} className="hover:underline">
-          {product.category.name}
-        </a>
+        <ol className="flex flex-wrap items-center gap-2">
+          <li>
+            <a href={hrefFor(locale, 'home')} className="hover:text-ink">
+              {tn('home')}
+            </a>
+          </li>
+          <li aria-hidden>/</li>
+          <li>
+            <a href={hrefFor(locale, 'category', product.category.slug)} className="hover:text-ink">
+              {product.category.name}
+            </a>
+          </li>
+          <li aria-hidden>/</li>
+          <li aria-current="page" className="text-ink truncate">
+            {product.name}
+          </li>
+        </ol>
       </nav>
-      <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
-        <div className="grid gap-4 sm:grid-cols-2">
+
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:gap-16">
+        {/* Stage: the hero, sticky while the purchase column scrolls. */}
+        <div className="grid content-start gap-3 lg:sticky lg:top-20 lg:self-start">
           {model ? (
-            <div className="sm:col-span-2">
-              <ProductViewer
-                src={model.url}
-                posterUrl={poster?.url}
-                posterAlt={poster?.alt ?? product.name}
-                scalesMm={scales}
-                labels={viewerLabels}
+            <ProductViewer
+              src={model.url}
+              posterUrl={poster?.url}
+              posterAlt={poster?.alt ?? product.name}
+              scalesMm={scales}
+              labels={viewerLabels}
+              atmosphere={atm}
+            />
+          ) : poster ? (
+            <figure className="atm-stage border-line overflow-hidden rounded-lg border">
+              {/* eslint-disable-next-line @next/next/no-img-element -- poster is the LCP element */}
+              <img
+                src={poster.url}
+                alt={poster.alt}
+                width={poster.width}
+                height={poster.height}
+                fetchPriority="high"
+                className="aspect-[4/5] w-full object-cover lg:aspect-auto lg:h-[min(78vh,820px)]"
               />
-              <div className="mt-3">
-                <ArButtons
-                  glbUrl={model.url}
-                  usdzUrl={product.media.find((m) => m.kind === 'usdz')?.url}
-                  posterUrl={poster?.url}
-                  title={product.name}
-                />
-              </div>
-            </div>
+            </figure>
+          ) : (
+            <div className="atm-stage border-line aspect-[4/5] rounded-lg border" />
+          )}
+          {gallery.length > 1 || (model && gallery.length > 0) ? (
+            <ul className="grid grid-cols-4 gap-3 sm:grid-cols-6">
+              {gallery.map((m) => (
+                <li key={m.id}>
+                  <a href={m.url} target="_blank" rel="noreferrer" className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- small gallery thumbs */}
+                    <img
+                      src={m.url}
+                      alt={m.alt}
+                      loading="lazy"
+                      className="bg-tile border-line hover:border-ink-muted aspect-square w-full rounded-md border object-cover transition-colors"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
           ) : null}
-          {gallery
-            .filter((m) => !model || m.id !== poster?.id)
-            .map((m, i) => (
-              <figure key={m.id} className={i === 0 && !model ? 'sm:col-span-2' : undefined}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- poster is the LCP element; 3D tiers replace it in S2 */}
-                <img
-                  src={m.url}
-                  alt={m.alt}
-                  width={m.width}
-                  height={m.height}
-                  loading={i === 0 && !model ? 'eager' : 'lazy'}
-                  fetchPriority={i === 0 && !model ? 'high' : 'auto'}
-                  className="bg-tile aspect-[4/5] w-full rounded-lg object-cover"
-                />
-              </figure>
-            ))}
+          {model ? (
+            <ArButtons
+              glbUrl={model.url}
+              usdzUrl={product.media.find((m) => m.kind === 'usdz')?.url}
+              posterUrl={poster?.url}
+              title={product.name}
+            />
+          ) : null}
         </div>
 
-        <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
-          <div className="flex flex-wrap gap-2">
-            {product.isLimited ? <Badge tone="highlight">{t('limited')}</Badge> : null}
-            {product.availability === 'preorder' ? (
-              <Badge tone="highlight">{t('preorder')}</Badge>
+        <div className="grid content-start gap-8">
+          <header className="grid gap-3">
+            <p className="text-ink-muted text-sm">{kicker.join(' · ')}</p>
+            <h1 className="font-display text-4xl leading-[1.05] font-medium tracking-tight md:text-5xl">
+              {product.name}
+            </h1>
+            {product.series ? (
+              <p className="text-ink-muted">{t('series', { name: product.series })}</p>
             ) : null}
-            {product.availability === 'made_to_order' ? (
-              <Badge tone="outline">{t('madeToOrder')}</Badge>
-            ) : null}
-            {product.isPlaceholder ? <Badge tone="outline">{t('placeholder')}</Badge> : null}
-          </div>
-          <h1 className="font-display text-4xl font-medium tracking-tight md:text-5xl">
-            {product.name}
-          </h1>
-          {product.priceFrom ? (
-            <div>
-              <PriceTag
-                locale={intlLocale}
-                current={product.priceFrom.current}
-                compareAt={product.priceFrom.compareAt}
-                lowest30d={product.priceFrom.lowest30d}
-                prefix={product.variants.length > 1 ? t('from') : undefined}
-                labels={priceLabels}
-                className="text-2xl"
+            {product.rating ? (
+              <RatingLine
+                summary={product.rating}
+                label={{
+                  average: tr('averageOf', {
+                    value: product.rating.average.toLocaleString(intlLocale),
+                  }),
+                  count: tr('count', { n: product.rating.count }),
+                }}
               />
-              <p className="text-ink-muted mt-1 text-xs">
-                {settings['tax.regime'] === 'exempt' ? t('vatExemptNote') : t('vatNote')}
-              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <ElementalCategoryPill
+                href={hrefFor(locale, 'category', product.category.slug)}
+                effect={atm.pill}
+              >
+                {product.category.name}
+              </ElementalCategoryPill>
             </div>
-          ) : null}
-          <p className="text-ink-muted">{product.description}</p>
+          </header>
 
-          {product.dropAt ? (
-            <>
-              <DropCountdown at={product.dropAt} />
-              <StockAlertForm productId={product.id} kind="drop" />
-            </>
-          ) : (
-            <AddToCart
-              variants={product.variants.map((v) => ({
-                id: v.id,
-                scaleMm: v.scaleMm,
-                finish: v.finish,
-                priceMinor: v.price?.current.amountMinor ?? null,
-                compareAtMinor: v.price?.compareAt?.amountMinor ?? null,
-                available: v.available,
-              }))}
-              currency={product.priceFrom?.current.currency ?? 'PLN'}
-              availability={product.availability}
-              limitedCap={
-                product.isLimited ? Number(settings['drops.max_units_per_customer'] ?? 2) : null
-              }
-              labels={{ painted: t('painted'), unpainted: t('unpainted'), add: t('addToCart') }}
-            />
-          )}
-          {!product.dropAt &&
-          product.availability === 'in_stock' &&
-          product.variants.every((v) => v.available === 0) ? (
-            <StockAlertForm productId={product.id} kind="back_in_stock" />
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            <WishlistButton productId={product.id} />
+          <div className="border-line grid gap-6 border-t pt-8">
+            {product.dropAt ? (
+              <>
+                <DropCountdown at={product.dropAt} />
+                <StockAlertForm productId={product.id} kind="drop" />
+              </>
+            ) : (
+              <AddToCart
+                variants={product.variants.map((v) => ({
+                  id: v.id,
+                  scaleMm: v.scaleMm,
+                  finish: v.finish,
+                  priceMinor: v.price?.current.amountMinor ?? null,
+                  compareAtMinor: v.price?.compareAt?.amountMinor ?? null,
+                  lowest30dMinor: v.price?.lowest30d?.amountMinor ?? null,
+                  available: v.available,
+                }))}
+                currency={product.priceFrom?.current.currency ?? 'PLN'}
+                availability={product.availability}
+                limitedCap={
+                  product.isLimited ? Number(settings['drops.max_units_per_customer'] ?? 2) : null
+                }
+                labels={{
+                  painted: t('painted'),
+                  unpainted: t('unpainted'),
+                  add: t('addToCart'),
+                  scale: t('scale'),
+                  finish: t('finish'),
+                  lowest30d: t('lowest30d'),
+                  regular: t('regular'),
+                  taxNote,
+                }}
+              />
+            )}
+            {!product.dropAt &&
+            product.availability === 'in_stock' &&
+            product.variants.every((v) => v.available === 0) ? (
+              <StockAlertForm productId={product.id} kind="back_in_stock" />
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              <WishlistButton productId={product.id} />
+            </div>
           </div>
 
-          <dl className="tabular border-line grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-4 text-sm">
-            <dt className="text-ink-muted">{t('parts')}</dt>
-            <dd className="font-mono">{product.partCount}</dd>
-            <dt className="text-ink-muted">{t('assembly')}</dt>
-            <dd>{product.assemblyRequired ? t('yes') : t('no')}</dd>
-          </dl>
-
-          <section aria-labelledby="craft-heading" className="bg-surface grid gap-3 rounded-lg p-5">
-            <h2 id="craft-heading" className="font-display text-xl font-medium">
+          <section aria-labelledby="specs-h" className="border-line grid gap-4 border-t pt-8">
+            <h2 id="specs-h" className="text-ink-muted text-sm">
               {t('howMade')}
             </h2>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              {specs.printer ? (
-                <>
-                  <dt className="text-ink-muted">{t('printer')}</dt>
-                  <dd>{specs.printer}</dd>
-                </>
-              ) : null}
-              {specs.resin ? (
-                <>
-                  <dt className="text-ink-muted">{t('resin')}</dt>
-                  <dd>{specs.resin}</dd>
-                </>
-              ) : null}
-              {specs.layerHeightMicrons ? (
-                <>
-                  <dt className="text-ink-muted">{t('layer')}</dt>
-                  <dd className="font-mono">{specs.layerHeightMicrons} µm</dd>
-                </>
-              ) : null}
-              {specs.postProcessing?.length ? (
-                <>
-                  <dt className="text-ink-muted">{t('postProcessing')}</dt>
-                  <dd>{specs.postProcessing.join(', ')}</dd>
-                </>
-              ) : null}
+            <dl className="divide-line grid divide-y text-sm">
+              {specRows.map((row) => (
+                <div
+                  key={row.label}
+                  className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-2.5"
+                >
+                  <dt className="text-ink-muted">{row.label}</dt>
+                  <dd className={row.mono ? 'tabular font-mono' : undefined}>{row.value}</dd>
+                </div>
+              ))}
             </dl>
           </section>
 
-          <p className="border-line text-ink-muted rounded-md border p-3 text-xs">{t('safety')}</p>
+          {description ? (
+            <section aria-labelledby="desc-h" className="border-line grid gap-3 border-t pt-8">
+              <h2 id="desc-h" className="text-ink-muted text-sm">
+                {t('about')}
+              </h2>
+              <p className="max-w-prose leading-relaxed whitespace-pre-line">{description}</p>
+            </section>
+          ) : null}
+
+          <p className="text-ink-muted text-xs leading-relaxed">{t('safety')}</p>
         </div>
+      </div>
+
+      <div className="mt-16">
+        <ReviewsSection
+          list={reviews}
+          labels={{
+            title: tr('title'),
+            verification: tr('verification'),
+            empty: tr('empty'),
+            write: tr('write'),
+            writeHref: `${hrefFor(locale, 'account')}#opinie`,
+            average: reviews.summary
+              ? tr('averageOf', { value: reviews.summary.average.toLocaleString(intlLocale) })
+              : '',
+            count: tr('count', { n: reviews.summary?.count ?? 0 }),
+            verified: tr('verified'),
+            reply: tr('reply'),
+            stars: (n) => tr('stars', { n }),
+            date: (iso) => dateFmt.format(new Date(iso)),
+          }}
+        />
       </div>
     </div>
   );

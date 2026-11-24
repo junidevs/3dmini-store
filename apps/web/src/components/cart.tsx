@@ -276,10 +276,28 @@ export interface VariantOption {
   finish: 'unpainted' | 'painted';
   priceMinor: number | null;
   compareAtMinor: number | null;
+  /** Omnibus: lowest price of the 30 days before the reduction (shown with compareAt). */
+  lowest30dMinor?: number | null;
   available: number;
 }
 
-/** Variant picker (scale + finish chips) and add-to-cart with stock and drop-cap feedback. */
+export interface AddToCartLabels {
+  painted: string;
+  unpainted: string;
+  add: string;
+  scale?: string;
+  finish?: string;
+  lowest30d?: string;
+  regular?: string;
+  /** VAT / VAT-exempt note for the market (the only price note on the page). */
+  taxNote?: string;
+}
+
+/**
+ * The purchase block of the product page and the only place its price is shown: scale and
+ * finish chips, the selected variant's price (with the Omnibus note when reduced), the tax note
+ * and add-to-cart with stock and drop-cap feedback.
+ */
 export function AddToCart({
   variants,
   currency,
@@ -291,7 +309,7 @@ export function AddToCart({
   currency: Cart['currency'];
   availability: string;
   limitedCap: number | null;
-  labels: { painted: string; unpainted: string; add: string };
+  labels: AddToCartLabels;
 }) {
   const t = useTranslations('cart');
   const tn = useTranslations('notify');
@@ -315,53 +333,90 @@ export function AddToCart({
     meta: { success: tn('cartAdded') },
   });
   const chip = (active: boolean) =>
-    `rounded-pill border px-3.5 py-1.5 text-sm ${active ? 'border-ink bg-ink text-bg' : 'border-line hover:border-ink'}`;
+    `rounded-pill border px-4 py-2 text-sm transition-colors ${active ? 'border-ink bg-ink text-bg' : 'border-line hover:border-ink-muted'}`;
+  const reduced =
+    variant?.compareAtMinor != null &&
+    variant.priceMinor != null &&
+    variant.compareAtMinor > variant.priceMinor;
+  const notes = [
+    stocked && variant && variant.available > 0 && variant.available <= 5
+      ? t('left', { n: variant.available })
+      : null,
+    stocked ? null : t('madeToOrder'),
+    limitedCap ? t('limited', { n: limitedCap }) : null,
+  ].filter(Boolean);
   return (
-    <div className="grid gap-5">
-      <div className="grid gap-2">
-        <p className="text-ink-muted text-xs font-medium">{t('choose')}</p>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Skala">
-          {scales.map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="radio"
-              aria-checked={scale === s}
-              className={`${chip(scale === s)} font-mono`}
-              onClick={() => {
-                setScale(s);
-              }}
-            >
-              {s} mm
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Wykończenie">
-          {finishes.map((v) => (
-            <button
-              key={v.finish}
-              type="button"
-              role="radio"
-              aria-checked={finish === v.finish}
-              className={chip(finish === v.finish)}
-              onClick={() => {
-                setFinish(v.finish);
-              }}
-            >
-              {v.finish === 'painted' ? labels.painted : labels.unpainted}
-            </button>
-          ))}
-        </div>
+    <div className="grid gap-6">
+      <div className="grid gap-4">
+        <fieldset className="grid gap-2">
+          <legend className="text-ink-muted mb-2 text-xs">{labels.scale ?? t('choose')}</legend>
+          <div
+            className="flex flex-wrap gap-2"
+            role="radiogroup"
+            aria-label={labels.scale ?? 'Skala'}
+          >
+            {scales.map((s) => (
+              <button
+                key={s}
+                type="button"
+                role="radio"
+                aria-checked={scale === s}
+                className={`${chip(scale === s)} tabular font-mono`}
+                onClick={() => {
+                  setScale(s);
+                }}
+              >
+                {s} mm
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="grid gap-2">
+          <legend className="text-ink-muted mb-2 text-xs">{labels.finish ?? ''}</legend>
+          <div
+            className="flex flex-wrap gap-2"
+            role="radiogroup"
+            aria-label={labels.finish ?? 'Wykończenie'}
+          >
+            {finishes.map((v) => (
+              <button
+                key={v.finish}
+                type="button"
+                role="radio"
+                aria-checked={finish === v.finish}
+                className={chip(finish === v.finish)}
+                onClick={() => {
+                  setFinish(v.finish);
+                }}
+              >
+                {v.finish === 'painted' ? labels.painted : labels.unpainted}
+              </button>
+            ))}
+          </div>
+        </fieldset>
       </div>
-      {variant?.priceMinor !== null && variant ? (
-        <p className="tabular flex items-baseline gap-2 text-2xl">
-          <span className={variant.compareAtMinor ? 'text-highlight' : ''}>
-            {money(variant.priceMinor, currency)}
-          </span>
-          {variant.compareAtMinor ? (
-            <s className="text-ink-muted text-base">{money(variant.compareAtMinor, currency)}</s>
+      {variant && variant.priceMinor !== null ? (
+        <div className="grid gap-1" data-testid="product-price">
+          <p className="tabular flex items-baseline gap-3">
+            <span
+              className={`text-3xl font-medium tracking-tight ${reduced ? 'text-highlight' : ''}`}
+            >
+              {money(variant.priceMinor, currency)}
+            </span>
+            {reduced && variant.compareAtMinor != null ? (
+              <s className="text-ink-muted text-base">
+                <span className="sr-only">{labels.regular ?? ''}: </span>
+                {money(variant.compareAtMinor, currency)}
+              </s>
+            ) : null}
+          </p>
+          {reduced && variant.lowest30dMinor != null && labels.lowest30d ? (
+            <p className="tabular text-ink-muted text-xs">
+              {labels.lowest30d}: {money(variant.lowest30dMinor, currency)}
+            </p>
           ) : null}
-        </p>
+          {labels.taxNote ? <p className="text-ink-muted text-xs">{labels.taxNote}</p> : null}
+        </div>
       ) : null}
       <button
         type="button"
@@ -373,13 +428,7 @@ export function AddToCart({
       >
         {soldOut ? t('outOfStock') : add.isPending ? '…' : labels.add}
       </button>
-      <p className="text-ink-muted text-xs">
-        {stocked && variant && variant.available > 0 && variant.available <= 5
-          ? `${t('left', { n: variant.available })} · `
-          : ''}
-        {!stocked ? `${t('madeToOrder')} · ` : ''}
-        {limitedCap ? t('limited', { n: limitedCap }) : t('vatIncl')}
-      </p>
+      {notes.length ? <p className="text-ink-muted -mt-2 text-xs">{notes.join(' · ')}</p> : null}
     </div>
   );
 }

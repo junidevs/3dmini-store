@@ -5,10 +5,12 @@ import {
   type PageDto,
   type ProductDetailDto,
   type ProductListItemDto,
+  type ReviewList,
   categoryDtoSchema,
   pageDtoSchema,
   productDetailDtoSchema,
   productListItemDtoSchema,
+  reviewListSchema,
 } from '@3dmini/contracts';
 import { cookies, headers } from 'next/headers';
 import { z } from 'zod';
@@ -61,6 +63,8 @@ export const api = {
   },
   product: (locale: string, slug: string): Promise<ProductDetailDto> =>
     get(`/products/${encodeURIComponent(slug)}?locale=${locale}`, productDetailDtoSchema),
+  reviews: (productId: string, limit = 10): Promise<ReviewList> =>
+    get(`/products/${productId}/reviews?limit=${String(limit)}`, reviewListSchema),
   page: (locale: string, key: string): Promise<PageDto> =>
     get(`/pages/${encodeURIComponent(key)}?locale=${locale}`, pageDtoSchema),
   publicSettings: (): Promise<Record<string, unknown>> =>
