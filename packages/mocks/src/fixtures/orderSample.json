@@ -1,9 +1,9 @@
 {
-  "id": "50ad412b-af24-4c3e-b346-f735624b2992",
-  "number": "3DM-2026-1035",
+  "id": "d44c7a55-761b-439d-91cf-ac12910ff649",
+  "number": "3DM-2026-1040",
   "email": "mock-recorder@example.com",
   "status": "awaiting_cod",
-  "createdAt": "2026-11-23T16:05:06.338Z",
+  "createdAt": "2026-11-24T00:05:56.764Z",
   "currency": "PLN",
   "locale": "pl",
   "totals": {
@@ -40,7 +40,7 @@
   },
   "lines": [
     {
-      "id": "cb03d21c-ec5c-4a1b-8ab1-a9e4b4380d25",
+      "id": "e8dbbe23-811c-46e8-bcc1-045f0f0e4855",
       "name": "Rycerz zakonny",
       "sku": "ORDER-KNIGHT-28-U",
       "scaleMm": 28,
@@ -52,7 +52,7 @@
       "events": [
         {
           "to": "awaiting_cod",
-          "at": "2026-11-23T16:05:06.338Z"
+          "at": "2026-11-24T00:05:56.764Z"
         }
       ],
       "canWithdraw": false,

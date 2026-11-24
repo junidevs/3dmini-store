@@ -55,6 +55,9 @@ for (const locale of LOCALES) {
   }
   fixtures.searchIndex[locale] = await get(`/search/index?locale=${locale}`);
 }
+fixtures.reviews = {};
+for (const p of fixtures.productDetails.pl)
+  if (p.rating) fixtures.reviews[p.id] = await get(`/products/${p.id}/reviews?limit=10`);
 
 // Dynamic endpoints: one real sample each, used as the shape reference for the simulation.
 fixtures.checkoutOptions = await get('/checkout/options');

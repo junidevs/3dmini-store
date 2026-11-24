@@ -61,6 +61,36 @@
       }
     },
     {
+      "id": "278f71c3-46da-4941-96d0-774cdc9e634f",
+      "slug": "dragon-bale",
+      "name": "Dragon Bale",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": false,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 50000,
+          "currency": "PLN"
+        },
+        "compareAt": {
+          "amountMinor": 65000,
+          "currency": "PLN"
+        },
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "aa915e06-c712-4395-bf5b-aa2f4923463f",
+        "kind": "poster",
+        "url": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp",
+        "width": 736,
+        "height": 780,
+        "alt": "",
+        "isPlaceholder": false
+      }
+    },
+    {
       "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
       "slug": "rycerz-konny-zestaw",
       "name": "Rycerz konny - zestaw",
@@ -336,6 +366,36 @@
         "height": 2000,
         "alt": "Longbow archer - placeholder photo",
         "isPlaceholder": true
+      }
+    },
+    {
+      "id": "278f71c3-46da-4941-96d0-774cdc9e634f",
+      "slug": "dragon-bale",
+      "name": "Dragon Bale",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isPlaceholder": false,
+      "isLimited": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 50000,
+          "currency": "PLN"
+        },
+        "compareAt": {
+          "amountMinor": 65000,
+          "currency": "PLN"
+        },
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "aa915e06-c712-4395-bf5b-aa2f4923463f",
+        "kind": "poster",
+        "url": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp",
+        "width": 736,
+        "height": 780,
+        "alt": "",
+        "isPlaceholder": false
       }
     },
     {

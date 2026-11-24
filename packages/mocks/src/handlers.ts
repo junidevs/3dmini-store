@@ -316,6 +316,13 @@ export function createHandlers(options: MockOptions): HttpHandler[] {
             });
       }),
     ),
+    http.get(
+      `${base}/products/:id/reviews`,
+      wrap(({ params }) => {
+        const list = fixtures.reviews[String(params.id)];
+        return json(list ?? { summary: null, items: [], total: 0 });
+      }),
+    ),
     http.post(
       `${base}/products/:slug/view`,
       wrap(() => new HttpResponse(null, { status: 204 })),
@@ -569,6 +576,14 @@ export function createHandlers(options: MockOptions): HttpHandler[] {
     http.get(
       `${base}/account`,
       wrap(() => json({ customer: null })),
+    ),
+    http.get(
+      `${base}/account/reviews`,
+      wrap(() => problem(401, { code: 'sign_in_required', detail: 'Sign in first' })),
+    ),
+    http.post(
+      `${base}/account/reviews`,
+      wrap(() => problem(401, { code: 'sign_in_required', detail: 'Sign in first' })),
     ),
     http.get(
       `${base}/account/wishlist/ids`,

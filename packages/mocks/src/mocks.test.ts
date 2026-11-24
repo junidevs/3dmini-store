@@ -4,6 +4,7 @@ import {
   problemSchema,
   productDetailDtoSchema,
   productListItemDtoSchema,
+  reviewListSchema,
 } from '@3dmini/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -35,6 +36,7 @@ describe('fixtures match the contracts (re-record with scripts/record-mocks.mjs)
     z.array(productListItemDtoSchema).parse(fixtures.products[locale]);
     z.array(productDetailDtoSchema).parse(fixtures.productDetails[locale]);
     z.array(pageDtoSchema).parse(fixtures.pages[locale]);
+    for (const list of Object.values(fixtures.reviews)) reviewListSchema.parse(list);
     expect(fixtures.pages[locale].some((p) => p.key === 'home')).toBe(true);
   });
 

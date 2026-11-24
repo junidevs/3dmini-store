@@ -1,7 +1,7 @@
 {
   "pl": {
     "currency": "PLN",
-    "generatedAt": "2026-11-23T16:05:06.245Z",
+    "generatedAt": "2026-11-24T00:05:56.589Z",
     "documents": [
       {
         "id": "aed9d8f7-7016-4ffc-8a9b-413a049a301d",
@@ -22,6 +22,16 @@
         "availability": "in_stock",
         "priceMinor": 3920,
         "poster": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg"
+      },
+      {
+        "id": "278f71c3-46da-4941-96d0-774cdc9e634f",
+        "slug": "dragon-bale",
+        "name": "Dragon Bale",
+        "category": "Średniowiecze",
+        "type": "single",
+        "availability": "in_stock",
+        "priceMinor": 50000,
+        "poster": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp"
       },
       {
         "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
@@ -107,7 +117,7 @@
   },
   "en": {
     "currency": "PLN",
-    "generatedAt": "2026-11-23T16:05:06.301Z",
+    "generatedAt": "2026-11-24T00:05:56.651Z",
     "documents": [
       {
         "id": "aed9d8f7-7016-4ffc-8a9b-413a049a301d",
@@ -128,6 +138,16 @@
         "availability": "in_stock",
         "priceMinor": 3920,
         "poster": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg"
+      },
+      {
+        "id": "278f71c3-46da-4941-96d0-774cdc9e634f",
+        "slug": "dragon-bale",
+        "name": "Dragon Bale",
+        "category": "Medieval",
+        "type": "single",
+        "availability": "in_stock",
+        "priceMinor": 50000,
+        "poster": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp"
       },
       {
         "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",

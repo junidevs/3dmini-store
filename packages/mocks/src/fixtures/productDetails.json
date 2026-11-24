@@ -87,7 +87,7 @@
             "compareAt": null,
             "lowest30d": null
           },
-          "available": 14
+          "available": 13
         },
         {
           "id": "192c242c-01ab-4658-b6fc-4780e2ae15c9",
@@ -173,9 +173,37 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "medieval-fire",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
     },
     {
       "id": "4eef7556-be55-49bf-9510-6b37e171a510",
@@ -338,9 +366,152 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "medieval-fire",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
+    },
+    {
+      "id": "278f71c3-46da-4941-96d0-774cdc9e634f",
+      "slug": "dragon-bale",
+      "name": "Dragon Bale",
+      "description": "dragon-bale",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "layerHeightMicrons": 12
+      },
+      "isPlaceholder": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 50000,
+          "currency": "PLN"
+        },
+        "compareAt": {
+          "amountMinor": 65000,
+          "currency": "PLN"
+        },
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "aa915e06-c712-4395-bf5b-aa2f4923463f",
+        "kind": "poster",
+        "url": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp",
+        "width": 736,
+        "height": 780,
+        "alt": "",
+        "isPlaceholder": false
+      },
+      "media": [
+        {
+          "id": "2363b2ab-1ba6-4a31-acb8-2de376ddbd85",
+          "kind": "glb",
+          "url": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/2d1a5381-d26f-4bfa-846d-8cef9496460b.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "dragon-bale",
+          "isPlaceholder": false
+        },
+        {
+          "id": "aa915e06-c712-4395-bf5b-aa2f4923463f",
+          "kind": "poster",
+          "url": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp",
+          "width": 736,
+          "height": 780,
+          "alt": "",
+          "isPlaceholder": false
+        }
+      ],
+      "variants": [
+        {
+          "id": "62bb434d-8f7b-49e4-8304-5f07f6e40169",
+          "sku": "DSADSASASD",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 50000,
+              "currency": "PLN"
+            },
+            "compareAt": {
+              "amountMinor": 65000,
+              "currency": "PLN"
+            },
+            "lowest30d": null
+          },
+          "available": 0
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "sredniowiecze",
+        "name": "Średniowiecze",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
+        "themeKey": null,
+        "theme": null,
+        "atmosphere": "medieval-fire",
+        "isPlaceholder": true
+      },
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
     },
     {
       "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
@@ -455,9 +626,37 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "medieval-fire",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
     },
     {
       "id": "b4b5633f-c024-4ba7-a140-cba809f0ced9",
@@ -572,9 +771,37 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "medieval-fire",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
     },
     {
       "id": "131df405-3035-4ec6-b847-5a02666abcd4",
@@ -749,9 +976,36 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "arcane-magic",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "arcane-magic",
+        "glow": "#7FA8E8",
+        "glowAlt": "#3B3F8F",
+        "glowOpacity": {
+          "light": 0.07,
+          "dark": 0.12
+        },
+        "rig": {
+          "key": "#EAF0FF",
+          "keyIntensity": 1.8,
+          "rim": "#8FB4FF",
+          "rimIntensity": 3.4,
+          "ambient": "#1C2238",
+          "ambientIntensity": 0.6
+        },
+        "backdrop": {
+          "kind": "dust",
+          "count": 56
+        },
+        "pill": "arcane",
+        "tint": null
+      }
     },
     {
       "id": "0d06f813-9ac6-4979-bd6e-0991d2684cdf",
@@ -866,9 +1120,36 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "arcane-magic",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "arcane-magic",
+        "glow": "#7FA8E8",
+        "glowAlt": "#3B3F8F",
+        "glowOpacity": {
+          "light": 0.07,
+          "dark": 0.12
+        },
+        "rig": {
+          "key": "#EAF0FF",
+          "keyIntensity": 1.8,
+          "rim": "#8FB4FF",
+          "rimIntensity": 3.4,
+          "ambient": "#1C2238",
+          "ambientIntensity": 0.6
+        },
+        "backdrop": {
+          "kind": "dust",
+          "count": 56
+        },
+        "pill": "arcane",
+        "tint": null
+      }
     },
     {
       "id": "2ef64561-4e9d-4783-9854-fa14a2a3bff3",
@@ -983,9 +1264,36 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "arcane-magic",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "arcane-magic",
+        "glow": "#7FA8E8",
+        "glowAlt": "#3B3F8F",
+        "glowOpacity": {
+          "light": 0.07,
+          "dark": 0.12
+        },
+        "rig": {
+          "key": "#EAF0FF",
+          "keyIntensity": 1.8,
+          "rim": "#8FB4FF",
+          "rimIntensity": 3.4,
+          "ambient": "#1C2238",
+          "ambientIntensity": 0.6
+        },
+        "backdrop": {
+          "kind": "dust",
+          "count": 56
+        },
+        "pill": "arcane",
+        "tint": null
+      }
     },
     {
       "id": "9d846695-850a-4594-8bd6-5b86fbd1f712",
@@ -1130,9 +1438,35 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "neutral-studio",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "neutral-studio",
+        "glow": "#9A958C",
+        "glowAlt": "#5E5B55",
+        "glowOpacity": {
+          "light": 0.05,
+          "dark": 0.08
+        },
+        "rig": {
+          "key": "#FFFFFF",
+          "keyIntensity": 2.2,
+          "rim": "#E8EEF5",
+          "rimIntensity": 1.2,
+          "ambient": "#F2F0EC",
+          "ambientIntensity": 0.9
+        },
+        "backdrop": {
+          "kind": "gradient"
+        },
+        "pill": "none",
+        "tint": null
+      }
     },
     {
       "id": "1ef466f1-051b-4680-8695-9f3aecfa881b",
@@ -1232,9 +1566,35 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Treść demonstracyjna - zostanie zastąpiona w panelu administracyjnym.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "neutral-studio",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "neutral-studio",
+        "glow": "#9A958C",
+        "glowAlt": "#5E5B55",
+        "glowOpacity": {
+          "light": 0.05,
+          "dark": 0.08
+        },
+        "rig": {
+          "key": "#FFFFFF",
+          "keyIntensity": 2.2,
+          "rim": "#E8EEF5",
+          "rimIntensity": 1.2,
+          "ambient": "#F2F0EC",
+          "ambientIntensity": 0.9
+        },
+        "backdrop": {
+          "kind": "gradient"
+        },
+        "pill": "none",
+        "tint": null
+      }
     },
     {
       "id": "141e5fff-689c-4c8e-b1e8-7135ec82872f",
@@ -1357,9 +1717,36 @@
           "ink-muted": "#A3A6BD",
           "accent-ink": "#FFFFFF"
         },
+        "atmosphere": "dark-fantasy-mist",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": 150,
+      "rating": null,
+      "atmosphere": {
+        "preset": "dark-fantasy-mist",
+        "glow": "#8FA3B5",
+        "glowAlt": "#2A3340",
+        "glowOpacity": {
+          "light": 0.06,
+          "dark": 0.11
+        },
+        "rig": {
+          "key": "#D8E4F0",
+          "keyIntensity": 1.5,
+          "rim": "#A9C4E0",
+          "rimIntensity": 3,
+          "ambient": "#161C24",
+          "ambientIntensity": 0.5
+        },
+        "backdrop": {
+          "kind": "mist",
+          "height": 0.25
+        },
+        "pill": "frost",
+        "tint": null
+      }
     }
   ],
   "en": [
@@ -1450,7 +1837,7 @@
             "compareAt": null,
             "lowest30d": null
           },
-          "available": 14
+          "available": 13
         },
         {
           "id": "192c242c-01ab-4658-b6fc-4780e2ae15c9",
@@ -1536,9 +1923,37 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "medieval-fire",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
     },
     {
       "id": "4eef7556-be55-49bf-9510-6b37e171a510",
@@ -1701,9 +2116,152 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "medieval-fire",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
+    },
+    {
+      "id": "278f71c3-46da-4941-96d0-774cdc9e634f",
+      "slug": "dragon-bale",
+      "name": "Dragon Bale",
+      "description": "dragon-bale",
+      "categoryKey": "medieval",
+      "productType": "single",
+      "availability": "in_stock",
+      "isLimited": false,
+      "partCount": 1,
+      "assemblyRequired": false,
+      "craftSpecs": {
+        "layerHeightMicrons": 12
+      },
+      "isPlaceholder": false,
+      "priceFrom": {
+        "current": {
+          "amountMinor": 50000,
+          "currency": "PLN"
+        },
+        "compareAt": {
+          "amountMinor": 65000,
+          "currency": "PLN"
+        },
+        "lowest30d": null
+      },
+      "poster": {
+        "id": "aa915e06-c712-4395-bf5b-aa2f4923463f",
+        "kind": "poster",
+        "url": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp",
+        "width": 736,
+        "height": 780,
+        "alt": "",
+        "isPlaceholder": false
+      },
+      "media": [
+        {
+          "id": "2363b2ab-1ba6-4a31-acb8-2de376ddbd85",
+          "kind": "glb",
+          "url": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/2d1a5381-d26f-4bfa-846d-8cef9496460b.glb",
+          "width": 0,
+          "height": 0,
+          "alt": "dragon-bale",
+          "isPlaceholder": false
+        },
+        {
+          "id": "aa915e06-c712-4395-bf5b-aa2f4923463f",
+          "kind": "poster",
+          "url": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp",
+          "width": 736,
+          "height": 780,
+          "alt": "",
+          "isPlaceholder": false
+        }
+      ],
+      "variants": [
+        {
+          "id": "62bb434d-8f7b-49e4-8304-5f07f6e40169",
+          "sku": "DSADSASASD",
+          "scaleMm": 32,
+          "finish": "unpainted",
+          "price": {
+            "current": {
+              "amountMinor": 50000,
+              "currency": "PLN"
+            },
+            "compareAt": {
+              "amountMinor": 65000,
+              "currency": "PLN"
+            },
+            "lowest30d": null
+          },
+          "available": 0
+        }
+      ],
+      "category": {
+        "id": "f244c602-1b7a-4549-9a4c-a9a9665dd79c",
+        "key": "medieval",
+        "slug": "medieval",
+        "name": "Medieval",
+        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
+        "themeKey": null,
+        "theme": null,
+        "atmosphere": "medieval-fire",
+        "isPlaceholder": true
+      },
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
     },
     {
       "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
@@ -1818,9 +2376,37 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "medieval-fire",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
     },
     {
       "id": "b4b5633f-c024-4ba7-a140-cba809f0ced9",
@@ -1935,9 +2521,37 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "medieval-fire",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "medieval-fire",
+        "glow": "#E0782F",
+        "glowAlt": "#7A2A10",
+        "glowOpacity": {
+          "light": 0.08,
+          "dark": 0.14
+        },
+        "rig": {
+          "key": "#FFE2C4",
+          "keyIntensity": 1.9,
+          "rim": "#FF8A3D",
+          "rimIntensity": 4.2,
+          "ambient": "#3A2218",
+          "ambientIntensity": 0.55
+        },
+        "backdrop": {
+          "kind": "embers",
+          "count": 36,
+          "rise": 0.08
+        },
+        "pill": "ember",
+        "tint": null
+      }
     },
     {
       "id": "131df405-3035-4ec6-b847-5a02666abcd4",
@@ -2112,9 +2726,36 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "arcane-magic",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "arcane-magic",
+        "glow": "#7FA8E8",
+        "glowAlt": "#3B3F8F",
+        "glowOpacity": {
+          "light": 0.07,
+          "dark": 0.12
+        },
+        "rig": {
+          "key": "#EAF0FF",
+          "keyIntensity": 1.8,
+          "rim": "#8FB4FF",
+          "rimIntensity": 3.4,
+          "ambient": "#1C2238",
+          "ambientIntensity": 0.6
+        },
+        "backdrop": {
+          "kind": "dust",
+          "count": 56
+        },
+        "pill": "arcane",
+        "tint": null
+      }
     },
     {
       "id": "0d06f813-9ac6-4979-bd6e-0991d2684cdf",
@@ -2229,9 +2870,36 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "arcane-magic",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "arcane-magic",
+        "glow": "#7FA8E8",
+        "glowAlt": "#3B3F8F",
+        "glowOpacity": {
+          "light": 0.07,
+          "dark": 0.12
+        },
+        "rig": {
+          "key": "#EAF0FF",
+          "keyIntensity": 1.8,
+          "rim": "#8FB4FF",
+          "rimIntensity": 3.4,
+          "ambient": "#1C2238",
+          "ambientIntensity": 0.6
+        },
+        "backdrop": {
+          "kind": "dust",
+          "count": 56
+        },
+        "pill": "arcane",
+        "tint": null
+      }
     },
     {
       "id": "2ef64561-4e9d-4783-9854-fa14a2a3bff3",
@@ -2346,9 +3014,36 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "arcane-magic",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "arcane-magic",
+        "glow": "#7FA8E8",
+        "glowAlt": "#3B3F8F",
+        "glowOpacity": {
+          "light": 0.07,
+          "dark": 0.12
+        },
+        "rig": {
+          "key": "#EAF0FF",
+          "keyIntensity": 1.8,
+          "rim": "#8FB4FF",
+          "rimIntensity": 3.4,
+          "ambient": "#1C2238",
+          "ambientIntensity": 0.6
+        },
+        "backdrop": {
+          "kind": "dust",
+          "count": 56
+        },
+        "pill": "arcane",
+        "tint": null
+      }
     },
     {
       "id": "9d846695-850a-4594-8bd6-5b86fbd1f712",
@@ -2493,9 +3188,35 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "neutral-studio",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "neutral-studio",
+        "glow": "#9A958C",
+        "glowAlt": "#5E5B55",
+        "glowOpacity": {
+          "light": 0.05,
+          "dark": 0.08
+        },
+        "rig": {
+          "key": "#FFFFFF",
+          "keyIntensity": 2.2,
+          "rim": "#E8EEF5",
+          "rimIntensity": 1.2,
+          "ambient": "#F2F0EC",
+          "ambientIntensity": 0.9
+        },
+        "backdrop": {
+          "kind": "gradient"
+        },
+        "pill": "none",
+        "tint": null
+      }
     },
     {
       "id": "1ef466f1-051b-4680-8695-9f3aecfa881b",
@@ -2595,9 +3316,35 @@
         "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Demo copy - replaced later in the admin panel.",
         "themeKey": null,
         "theme": null,
+        "atmosphere": "neutral-studio",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": null,
+      "rating": null,
+      "atmosphere": {
+        "preset": "neutral-studio",
+        "glow": "#9A958C",
+        "glowAlt": "#5E5B55",
+        "glowOpacity": {
+          "light": 0.05,
+          "dark": 0.08
+        },
+        "rig": {
+          "key": "#FFFFFF",
+          "keyIntensity": 2.2,
+          "rim": "#E8EEF5",
+          "rimIntensity": 1.2,
+          "ambient": "#F2F0EC",
+          "ambientIntensity": 0.9
+        },
+        "backdrop": {
+          "kind": "gradient"
+        },
+        "pill": "none",
+        "tint": null
+      }
     },
     {
       "id": "141e5fff-689c-4c8e-b1e8-7135ec82872f",
@@ -2720,9 +3467,36 @@
           "ink-muted": "#A3A6BD",
           "accent-ink": "#FFFFFF"
         },
+        "atmosphere": "dark-fantasy-mist",
         "isPlaceholder": true
       },
-      "dropAt": null
+      "dropAt": null,
+      "series": null,
+      "editionSize": 150,
+      "rating": null,
+      "atmosphere": {
+        "preset": "dark-fantasy-mist",
+        "glow": "#8FA3B5",
+        "glowAlt": "#2A3340",
+        "glowOpacity": {
+          "light": 0.06,
+          "dark": 0.11
+        },
+        "rig": {
+          "key": "#D8E4F0",
+          "keyIntensity": 1.5,
+          "rim": "#A9C4E0",
+          "rimIntensity": 3,
+          "ambient": "#161C24",
+          "ambientIntensity": 0.5
+        },
+        "backdrop": {
+          "kind": "mist",
+          "height": 0.25
+        },
+        "pill": "frost",
+        "tint": null
+      }
     }
   ]
 }
