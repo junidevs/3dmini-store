@@ -4,5 +4,6 @@
 @import '@3dmini/ui/toaster.css';
 
 @source '../../../../packages/ui/src';
+@source '../../../../packages/three/src';
 
 /* Admin uses the same light/dark tokens as the storefront (ADR-0024, ElevenLabs style). */

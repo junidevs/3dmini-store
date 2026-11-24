@@ -13,6 +13,8 @@ export function proxy(request: NextRequest): NextResponse {
     "font-src 'self'",
     // blob: - textures embedded in GLB files are decoded through object URLs.
     "connect-src 'self' blob:",
+    // Draco decoder worker (self-hosted in /draco, created from a blob URL by DRACOLoader).
+    "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -18,6 +18,8 @@ export default tseslint.config(
       'infra/**',
       '**/*.config.{js,mjs,cjs,ts}',
       '**/scripts/**',
+      // Vendored decoders served as static files (three.js Draco).
+      'apps/*/public/**',
     ],
   },
   js.configs.recommended,

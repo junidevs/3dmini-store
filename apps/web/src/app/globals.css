@@ -2,7 +2,9 @@
 @import '@3dmini/ui/tokens.css';
 @import 'sonner/dist/styles.css';
 @import '@3dmini/ui/toaster.css';
+@import '@3dmini/ui/atmosphere.css';
 
 /* Tailwind v4 scans this app automatically; shared packages are added explicitly. */
 @source '../../../../packages/ui/src';
 @source '../../../../packages/blocks/src';
+@source '../../../../packages/three/src';

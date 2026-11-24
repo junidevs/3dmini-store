@@ -9,3 +9,6 @@ docs/design/references/**
 infra/terraform/**/.terraform/**
 **/*.md
 docs/**
+
+# Vendored three.js Draco decoder (served as is)
+apps/*/public/draco
