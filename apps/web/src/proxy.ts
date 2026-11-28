@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
+import { env } from './env';
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -15,10 +16,10 @@ export function proxy(request: NextRequest): NextResponse {
   const isDev = process.env.NODE_ENV === 'development';
   // Analytics origins are allowed only when configured (scripts still load only after consent).
   const ga4 =
-    process.env.GA4_MEASUREMENT_ID || process.env.GTM_CONTAINER_ID
+    env.GA4_MEASUREMENT_ID || env.GTM_CONTAINER_ID
       ? ' https://www.googletagmanager.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com'
       : '';
-  const posthog = process.env.POSTHOG_HOST ? ` ${new URL(process.env.POSTHOG_HOST).origin}` : '';
+  const posthog = env.POSTHOG_HOST ? ` ${new URL(env.POSTHOG_HOST).origin}` : '';
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval' https://js.stripe.com${isDev ? " 'unsafe-eval'" : ''}`,

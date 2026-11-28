@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { hrefFor } from '../i18n/routing';
 import { api } from '../lib/api';
+import { env } from '../env';
 
-const SITE = process.env.APP_URL ?? 'http://localhost:3000';
+const SITE = env.APP_URL;
 
 /** Product and category URLs for both locales with hreflang alternates. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

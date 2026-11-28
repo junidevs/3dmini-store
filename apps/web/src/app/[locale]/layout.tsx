@@ -14,6 +14,7 @@ import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
 import { routing } from '../../i18n/routing';
 import '../globals.css';
+import { env } from '../../env';
 
 // Self-hosted OFL fonts committed in src/fonts (licenses next to the files): no build-time or
 // runtime request to a font CDN. Geist + Geist Mono variable fonts include the Polish glyphs
@@ -55,19 +56,17 @@ export async function generateMetadata({
     description: t('description'),
     // Demo content is never indexed; production sets SITE_INDEXABLE=true at launch (S11).
     robots:
-      process.env.SITE_INDEXABLE === 'true'
+      env.SITE_INDEXABLE === 'true'
         ? { index: true, follow: true }
         : { index: false, follow: false },
     alternates: { languages: { pl: '/', en: '/en' } },
     // Search Console / Bing ownership tokens (public values, set at launch).
-    ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+    ...(env.GOOGLE_SITE_VERIFICATION || env.BING_SITE_VERIFICATION
       ? {
           verification: {
-            ...(process.env.GOOGLE_SITE_VERIFICATION
-              ? { google: process.env.GOOGLE_SITE_VERIFICATION }
-              : {}),
-            ...(process.env.BING_SITE_VERIFICATION
-              ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }
+            ...(env.GOOGLE_SITE_VERIFICATION ? { google: env.GOOGLE_SITE_VERIFICATION } : {}),
+            ...(env.BING_SITE_VERIFICATION
+              ? { other: { 'msvalidate.01': env.BING_SITE_VERIFICATION } }
               : {}),
           },
         }
@@ -91,11 +90,11 @@ export default async function LocaleLayout({
     getMessages(),
     headers().then((h) => h.get('x-nonce') ?? undefined),
   ]);
-  const site = process.env.APP_URL ?? 'http://localhost:3000';
+  const site = env.APP_URL;
   const organization = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: process.env.BRAND_NAME ?? '3dmini-store',
+    name: env.BRAND_NAME,
     url: site,
   };
   // Only the namespaces used by client islands are shipped to the browser.
@@ -148,10 +147,10 @@ export default async function LocaleLayout({
           <Toaster label={te('notifications')} position="top-center" />
           <ConsentBanner initial={consent === 'all' || consent === 'necessary' ? consent : null} />
           <Analytics
-            gtmId={process.env.GTM_CONTAINER_ID}
-            ga4Id={process.env.GA4_MEASUREMENT_ID}
-            posthogKey={process.env.POSTHOG_KEY}
-            posthogHost={process.env.POSTHOG_HOST}
+            gtmId={env.GTM_CONTAINER_ID}
+            ga4Id={env.GA4_MEASUREMENT_ID}
+            posthogKey={env.POSTHOG_KEY}
+            posthogHost={env.POSTHOG_HOST}
             nonce={nonce}
           />
         </Providers>

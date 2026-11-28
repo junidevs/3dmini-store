@@ -1,11 +1,12 @@
 import type { NextRequest } from 'next/server';
+import { env } from '../../../env';
 
 /**
  * Same-origin proxy /api/* -> api /v1/* on the private network (MASTER_PROMPT <architecture>).
  * Implemented as a route handler (not next.config rewrites) so the target is read at runtime.
  * Admin routes are never reachable through the storefront hostname.
  */
-const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
+const API = env.API_INTERNAL_URL;
 const MAX_BODY_BYTES = 64 * 1024;
 /** Claim photos are the only public upload (re-encoded by the api, max 10 MB each). */
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;

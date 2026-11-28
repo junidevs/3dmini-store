@@ -5,8 +5,9 @@ import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 import { type AppLocale, hrefFor } from '../../../../i18n/routing';
+import { env } from '../../../../env';
 
-const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
+const API = env.API_INTERNAL_URL;
 
 export const metadata: Metadata = { robots: { index: false }, referrer: 'no-referrer' };
 

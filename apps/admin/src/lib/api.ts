@@ -1,7 +1,8 @@
 import 'server-only';
 import { headers } from 'next/headers';
+import { env } from '../env';
 
-const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
+const API = env.API_INTERNAL_URL;
 
 export interface ProblemBody {
   title?: string;
@@ -194,6 +195,16 @@ export interface AdminMedia {
   bytes: number | null;
   mime: string | null;
   isPlaceholder: boolean;
+  /** 3D pipeline (ADR-0031): processing -> ready | failed. */
+  status: 'processing' | 'ready' | 'failed';
+  lowUrl: string | null;
+  processing: {
+    sourceTriangles: number;
+    sourceBytes: number;
+    high: { triangles: number; bytes: number; textureSize: number };
+    low: { triangles: number; bytes: number; textureSize: number };
+  } | null;
+  processingError: string | null;
   position: number;
 }
 

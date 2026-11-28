@@ -1,8 +1,9 @@
 import { api } from '../../../lib/api';
+import { env } from '../../../env';
 
 export const dynamic = 'force-dynamic';
 
-const SITE = process.env.APP_URL ?? 'http://localhost:3000';
+const SITE = env.APP_URL;
 
 const esc = (s: string) =>
   s.replace(

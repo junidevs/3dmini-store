@@ -18,6 +18,7 @@
     "@3dmini/ui": "workspace:*",
     "@simplewebauthn/browser": "14.0.0",
     "@stripe/stripe-js": "10.3.0",
+    "@t3-oss/env-nextjs": "0.13.11",
     "@tanstack/react-query": "5.108.1",
     "minisearch": "7.2.0",
     "next": "16.4.6",

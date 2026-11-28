@@ -67,7 +67,7 @@ services:
   admin:
     <<: *node
     image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-admin:${IMAGE_TAG:?set IMAGE_TAG}
-    env_file: [env/web.env]
+    env_file: [env/admin.env]
     depends_on:
       api: { condition: service_healthy }
 

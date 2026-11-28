@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { env } from '../env';
 
-const SITE = process.env.APP_URL ?? 'http://localhost:3000';
+const SITE = env.APP_URL;
 
 /** Demo stays out of search engines; production sets SITE_INDEXABLE=true at launch. */
 export default function robots(): MetadataRoute.Robots {
-  if (process.env.SITE_INDEXABLE !== 'true') return { rules: [{ userAgent: '*', disallow: '/' }] };
+  if (env.SITE_INDEXABLE !== 'true') return { rules: [{ userAgent: '*', disallow: '/' }] };
   return {
     rules: [
       {

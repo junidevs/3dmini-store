@@ -1,20 +1,12 @@
 import { Controller, Get, Inject, NotFoundException, Req, Res } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { STORAGE_KEY_PATTERN, StorageService } from './storage.service.js';
-
-const MIME: Record<string, string> = {
-  webp: 'image/webp',
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  glb: 'model/gltf-binary',
-  pdf: 'application/pdf',
-  json: 'application/json',
-  csv: 'text/csv; charset=utf-8',
-};
+import { contentTypeFor } from '@3dmini/storage';
+import { StorageService, isPublicKey } from './storage.service.js';
 
 /**
- * Public media delivery for the local StoragePort (production: Cloudflare R2 + CDN with short
- * signed URLs for 3D assets). Keys are unguessable UUID paths and immutable.
+ * Public media delivery for every StoragePort adapter (local volume or private R2 bucket,
+ * ADR-0031). Keys are unguessable UUID paths and immutable, so Cloudflare caches the responses
+ * for a year; `private/` keys (model sources, exports) are never served.
  */
 @Controller('media')
 export class MediaController {
@@ -23,12 +15,11 @@ export class MediaController {
   @Get('*')
   async get(@Req() req: FastifyRequest, @Res() reply: FastifyReply): Promise<void> {
     const key = (req.params as Record<string, string | undefined>)['*'] ?? '';
-    if (!STORAGE_KEY_PATTERN.test(key) || key.startsWith('private/')) throw new NotFoundException();
+    if (!isPublicKey(key)) throw new NotFoundException();
     const file = await this.storage.open(key);
     if (!file) throw new NotFoundException();
-    const ext = key.slice(key.lastIndexOf('.') + 1);
     await reply
-      .header('content-type', MIME[ext] ?? 'application/octet-stream')
+      .header('content-type', contentTypeFor(key))
       .header('content-length', String(file.size))
       .header('cache-control', 'public, max-age=31536000, immutable')
       .header('x-content-type-options', 'nosniff')

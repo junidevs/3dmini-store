@@ -14,8 +14,9 @@ import {
 } from '@3dmini/contracts';
 import { cookies, headers } from 'next/headers';
 import { z } from 'zod';
+import { env } from '../env';
 
-const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
+const API = env.API_INTERNAL_URL;
 
 export class ApiNotFound extends Error {}
 

@@ -4,10 +4,11 @@ import { TrendBadge } from '../../components/trend-badge';
 import { EmptyState, PageHeader, Pill, Table, Td, Th } from '../../components/ui';
 import { type TrendItem, adminGet } from '../../lib/api';
 import { pln } from '../../lib/format';
+import { env } from '../../env';
 
 export const metadata = { title: 'Trendy' };
 
-const SHOP_URL = process.env.SHOP_PUBLIC_URL ?? 'http://localhost:3000';
+const SHOP_URL = env.SHOP_PUBLIC_URL;
 const PERIODS = [7, 30] as const;
 
 function Delta({ now, before }: { now: number; before: number }) {

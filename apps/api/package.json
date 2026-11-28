@@ -17,6 +17,7 @@
     "@3dmini/contracts": "workspace:*",
     "@3dmini/db": "workspace:*",
     "@3dmini/observability": "workspace:*",
+    "@3dmini/storage": "workspace:*",
     "@fastify/cookie": "11.1.5",
     "@fastify/helmet": "13.2.0",
     "@fastify/multipart": "10.1.9",
