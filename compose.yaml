@@ -3,6 +3,8 @@
 # Storefront http://localhost:3000 · Admin http://localhost:3001 · API http://localhost:4000/v1
 # Mailpit http://localhost:58025 · PostgreSQL localhost:55432 (app/app)
 # Optional overrides go to a local .env file (see .env.example); no secrets are needed locally.
+# CI on main runs the exact images it publishes (ADR-0031):
+#   IMAGE_PREFIX=ghcr.io/<owner>/3dmini- IMAGE_TAG=sha-<commit> docker compose up -d --no-build
 
 name: 3dmini
 
@@ -31,7 +33,7 @@ services:
 
   migrate:
     build: { context: ., target: migrate }
-    image: 3dmini/migrate:local
+    image: ${IMAGE_PREFIX:-3dmini/}migrate:${IMAGE_TAG:-local}
     environment:
       <<: *node-env
       SEED_DEMO: ${SEED_DEMO:-true}
@@ -44,7 +46,7 @@ services:
 
   api:
     build: { context: ., target: api }
-    image: 3dmini/api:local
+    image: ${IMAGE_PREFIX:-3dmini/}api:${IMAGE_TAG:-local}
     environment:
       <<: *node-env
       ADMIN_AUTH_MODE: dev
@@ -59,7 +61,7 @@ services:
 
   worker:
     build: { context: ., target: worker }
-    image: 3dmini/worker:local
+    image: ${IMAGE_PREFIX:-3dmini/}worker:${IMAGE_TAG:-local}
     environment:
       <<: *node-env
       SMTP_URL: smtp://mailpit:1025
@@ -74,7 +76,7 @@ services:
 
   web:
     build: { context: ., target: web }
-    image: 3dmini/web:local
+    image: ${IMAGE_PREFIX:-3dmini/}web:${IMAGE_TAG:-local}
     environment:
       API_INTERNAL_URL: http://api:4000
     ports:
@@ -85,7 +87,7 @@ services:
 
   admin:
     build: { context: ., target: admin }
-    image: 3dmini/admin:local
+    image: ${IMAGE_PREFIX:-3dmini/}admin:${IMAGE_TAG:-local}
     environment:
       API_INTERNAL_URL: http://api:4000
     ports:
