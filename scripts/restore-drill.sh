@@ -8,7 +8,11 @@ set -euo pipefail
 DUMP="${1:-}"
 NAME="restore-drill-$$"
 PORT="${RESTORE_PORT:-55499}"
-cleanup() { docker rm -f "${NAME}" >/dev/null 2>&1 || true; [ -n "${TMP_DUMP:-}" ] && rm -f "${TMP_DUMP}"; }
+# The trap's last status becomes the script's exit code: it must always succeed.
+cleanup() {
+  docker rm -f "${NAME}" >/dev/null 2>&1 || true
+  if [ -n "${TMP_DUMP:-}" ]; then rm -f "${TMP_DUMP}"; fi
+}
 trap cleanup EXIT
 
 if [ -z "${DUMP}" ]; then

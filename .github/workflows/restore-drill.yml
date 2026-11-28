@@ -1,7 +1,10 @@
-# Weekly restore drill (ADR-0017): newest encrypted dump from R2 -> decrypt (age) -> restore into a
-# throwaway PostgreSQL 17 container -> sanity queries (scripts/restore-drill.sh).
+# Weekly restore drills (ADR-0017, ADR-0031, docs/runbooks/backups.md):
+#   1. newest encrypted dump from R2 -> decrypt (age) -> throwaway PostgreSQL 17 -> sanity queries;
+#   2. newest WAL-G base backup + WAL replay (PGP) -> throwaway PostgreSQL 17 -> same queries.
+# A failed drill fails the workflow and pings the Better Stack heartbeat with /fail.
 # Disabled until the owner sets BACKUPS_ENABLED=true and the secrets below (docs/setup/deploy.md):
-#   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (read-only token), R2_ENDPOINT, R2_BUCKET, AGE_SECRET_KEY.
+#   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (read-only token), R2_ENDPOINT, R2_BUCKET,
+#   AGE_SECRET_KEY, WALG_PGP_PRIVATE_KEY, RESTORE_DRILL_HEARTBEAT_URL.
 name: Restore drill
 
 on:
@@ -54,3 +57,23 @@ jobs:
       - name: Remove the decrypted dump
         if: always()
         run: rm -f backup.dump key.txt
+      - name: Build the PostgreSQL + WAL-G image (Dockerfile target postgres)
+        run: docker build --target postgres -t 3dmini/postgres:drill .
+      - name: WAL-G point-in-time restore and sanity queries
+        env:
+          PITR_IMAGE: 3dmini/postgres:drill
+          WALG_S3_PREFIX: s3://${{ secrets.R2_BUCKET }}/wal-g
+          AWS_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          WALG_PGP_PRIVATE_KEY: ${{ secrets.WALG_PGP_PRIVATE_KEY }}
+        run: bash scripts/walg-restore-drill.sh
+      - name: Report to Better Stack (restore-test result alert)
+        if: always()
+        env:
+          HEARTBEAT: ${{ secrets.RESTORE_DRILL_HEARTBEAT_URL }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          [ -n "${HEARTBEAT}" ] || exit 0
+          if [ "${OUTCOME}" = "success" ]; then curl -fsS -m 10 --retry 3 "${HEARTBEAT}";
+          else curl -fsS -m 10 --retry 3 "${HEARTBEAT}/fail"; fi

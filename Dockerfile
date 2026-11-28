@@ -77,3 +77,28 @@ EXPOSE 3001
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
   CMD wget -qO- http://127.0.0.1:3001/healthz || exit 1
 CMD ["node", "apps/admin/server.js"]
+
+# Production PostgreSQL with WAL-G for continuous WAL archiving and base backups (ADR-0017,
+# ADR-0031). Debian (glibc) because WAL-G ships glibc builds; the binary is pinned and its
+# SHA-256 verified. Archiving is switched on by compose.prod.yaml, not by the image.
+FROM postgres:17.12-bookworm AS postgres
+ARG TARGETARCH
+ARG WALG_VERSION=v3.0.10
+ARG WALG_SHA256_AMD64=5dac31ca337fda10a0e22cf722ee751cd64d4b972fb99fe3cedac1f73f5a2fa4
+ARG WALG_SHA256_ARM64=d1b720fc1f6f716939fbf29c32b755994dd96a9b374de03cdab607d036bfaea7
+RUN set -eu; \
+    case "${TARGETARCH:-amd64}" in \
+      amd64) arch=amd64; sum="${WALG_SHA256_AMD64}" ;; \
+      arm64) arch=aarch64; sum="${WALG_SHA256_ARM64}" ;; \
+      *) echo "unsupported arch ${TARGETARCH}"; exit 1 ;; \
+    esac; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl; \
+    file="wal-g-pg-22.04-${arch}.tar.gz"; \
+    curl -fsSLo "/tmp/${file}" "https://github.com/wal-g/wal-g/releases/download/${WALG_VERSION}/${file}"; \
+    echo "${sum}  /tmp/${file}" | sha256sum -c -; \
+    tar -xzf "/tmp/${file}" -C /tmp; \
+    install -m 0755 "/tmp/wal-g-pg-22.04-${arch}" /usr/local/bin/wal-g; \
+    rm -rf /tmp/wal-g* /var/lib/apt/lists/*; \
+    apt-get purge -y --auto-remove curl; \
+    wal-g --version

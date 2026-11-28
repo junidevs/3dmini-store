@@ -14,11 +14,29 @@ x-node: &node
 
 services:
   postgres:
-    image: postgres:17-alpine
+    # PostgreSQL 17 + WAL-G (Dockerfile target `postgres`). Continuous WAL archiving to R2,
+    # encrypted with the PUBLIC PGP key only (ADR-0017, ADR-0031); RPO <= archive_timeout.
+    # Proven end to end by scripts/pitr-drill.sh (CI) with the same settings.
+    # Own tag, not IMAGE_TAG: app deploys must not restart the database. Bump it (deploy.env)
+    # only when the Dockerfile `postgres` target changes; CI publishes this tag.
+    image: ${GHCR_IMAGE_PREFIX:-ghcr.io/${GHCR_OWNER}/3dmini}-postgres:${POSTGRES_IMAGE_TAG:-pg17-walg-v3.0.10}
     restart: unless-stopped
-    env_file: [env/postgres.env]
+    env_file: [env/postgres.env, env/walg.env]
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=wal-g wal-push %p
+      - -c
+      - archive_timeout=300
+      - -c
+      - wal_compression=zstd
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./env/walg-public.asc:/etc/wal-g/public.asc:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s

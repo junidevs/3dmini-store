@@ -199,6 +199,59 @@ resource "cloudflare_r2_bucket" "buckets" {
   jurisdiction = "eu"
 }
 
+# Backups bucket (ADR-0017, ADR-0031): objects cannot be deleted or overwritten for 30 days,
+# even with a leaked server token (R2 tokens cannot be write-only); lifecycle removes them
+# after 35 days. WAL-G base backups and WAL age together, so every kept base backup still has
+# the WAL it needs. Incomplete multipart uploads are cleaned up after a day.
+locals {
+  backup_prefixes = ["db/", "wal-g/"]
+}
+
+resource "cloudflare_r2_bucket_lock" "backups" {
+  account_id   = var.account_id
+  bucket_name  = cloudflare_r2_bucket.buckets["backups"].name
+  jurisdiction = "eu"
+  rules = [for p in local.backup_prefixes : {
+    id        = "retain-${trimsuffix(p, "/")}"
+    enabled   = true
+    prefix    = p
+    condition = { type = "Age", max_age_seconds = 30 * 24 * 3600 }
+  }]
+}
+
+resource "cloudflare_r2_bucket_lifecycle" "backups" {
+  account_id   = var.account_id
+  bucket_name  = cloudflare_r2_bucket.buckets["backups"].name
+  jurisdiction = "eu"
+  rules = concat(
+    [for p in local.backup_prefixes : {
+      id                        = "expire-${trimsuffix(p, "/")}"
+      enabled                   = true
+      conditions                = { prefix = p }
+      delete_objects_transition = { condition = { type = "Age", max_age = 35 * 24 * 3600 } }
+    }],
+    [{
+      id                                 = "abort-multipart"
+      enabled                            = true
+      conditions                         = { prefix = "" }
+      abort_multipart_uploads_transition = { condition = { type = "Age", max_age = 24 * 3600 } }
+    }],
+  )
+}
+
+resource "cloudflare_r2_bucket_lifecycle" "media" {
+  for_each     = toset(["media", "private"])
+  account_id   = var.account_id
+  bucket_name  = cloudflare_r2_bucket.buckets[each.key].name
+  jurisdiction = "eu"
+  rules = [{
+    id                                 = "abort-multipart"
+    enabled                            = true
+    conditions                         = { prefix = "" }
+    abort_multipart_uploads_transition = { condition = { type = "Age", max_age = 24 * 3600 } }
+  }]
+}
+
 # --- Turnstile ---------------------------------------------------------------------------------
 resource "cloudflare_turnstile_widget" "storefront" {
   account_id = var.account_id

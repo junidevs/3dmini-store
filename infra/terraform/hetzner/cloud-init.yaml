@@ -26,17 +26,28 @@ write_files:
       KbdInteractiveAuthentication no
       PermitRootLogin prohibit-password
       AllowUsers deploy root
-  # Nightly encrypted backup (ADR-0017, infra/deploy/backup.sh copied by deploy.sh).
+  # Nightly backups (ADR-0017, ADR-0031): WAL-G base backup, encrypted dump, media copy, heartbeat.
+  # WAL is archived continuously by PostgreSQL itself (compose.prod.yaml).
   - path: /etc/cron.d/3dmini-backup
     content: |
       CRON_TZ=Europe/Warsaw
-      30 2 * * * deploy /bin/bash /opt/3dmini/backup.sh >> /var/log/3dmini-backup.log 2>&1
+      30 2 * * * deploy /bin/bash /opt/3dmini/backup.sh >> /var/log/3dmini/backup.log 2>&1
+  - path: /etc/logrotate.d/3dmini
+    content: |
+      /var/log/3dmini/*.log {
+        weekly
+        rotate 8
+        compress
+        missingok
+        notifempty
+      }
 
 runcmd:
   - curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
   - sh /tmp/get-docker.sh
   - usermod -aG docker deploy
-  - mkdir -p /opt/3dmini/env
+  - mkdir -p /opt/3dmini/env /var/log/3dmini
+  - chown deploy:deploy /var/log/3dmini
   - chown -R deploy:deploy /opt/3dmini
   - chmod 700 /opt/3dmini/env
   - systemctl enable --now docker unattended-upgrades fail2ban
