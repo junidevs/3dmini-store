@@ -9,6 +9,7 @@ Events are published through the transactional outbox (ADR-0011). Payload schema
 | `catalog.product_published` | catalog | productId, locales | search (rebuild index), seo (IndexNow), cache revalidation |
 | `catalog.product_unpublished` | catalog | productId | search, cache revalidation |
 | `catalog.back_in_stock` | admin (drop release) | productId | stock alert / waitlist e-mails |
+| `media.model_uploaded` | admin (3D upload) / migration 0007 | mediaId | worker optimises the model into high and low variants (ADR-0031) |
 | `identity.signed_in` | identity | customerId, method, device | login alert e-mail (new device) |
 | `pages.page_published` | themes-and-pages | pageId, key | cache revalidation |
 | `pricing.price_changed` | pricing | variantId, currency, old, new | price_history (same tx), search, Merchant feed |

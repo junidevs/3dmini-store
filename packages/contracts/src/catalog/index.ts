@@ -46,6 +46,8 @@ export const mediaDtoSchema = z.object({
   id: z.uuid(),
   kind: z.enum(['image', 'poster', 'turntable', 'glb', 'usdz']),
   url: z.string(),
+  /** 3D models: lighter variant for phones / SD quality (ADR-0031); null when not optimised. */
+  lowUrl: z.string().nullable().optional(),
   width: z.number().int(),
   height: z.number().int(),
   alt: z.string(),

@@ -58,6 +58,7 @@ export async function PageBlocks({ blocks, locale }: { blocks: Block[]; locale: 
             <div className="grid gap-3">
               <ProductViewer
                 src={model.url}
+                lowSrc={model.lowUrl ?? null}
                 posterUrl={poster?.url}
                 posterAlt={poster?.alt ?? product.name}
                 scalesMm={[...new Set(product.variants.map((v) => v.scaleMm))].sort(

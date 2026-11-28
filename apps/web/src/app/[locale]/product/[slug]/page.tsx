@@ -17,10 +17,11 @@ import {
 } from '../../../../components/product-extras';
 import { RatingLine, ReviewsSection } from '../../../../components/reviews';
 import { TrackView, ViewPing } from '../../../../components/track-view';
+import { env } from '../../../../env';
 
 type Params = Promise<{ locale: AppLocale; slug: string }>;
 
-const SITE = process.env.APP_URL ?? 'http://localhost:3000';
+const SITE = env.APP_URL;
 
 /** schema.org Product + Offer per variant (MASTER_PROMPT <seo_and_analytics>). */
 function productJsonLd(product: Awaited<ReturnType<typeof api.product>>, locale: AppLocale) {
@@ -242,6 +243,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           {model ? (
             <ProductViewer
               src={model.url}
+              lowSrc={model.lowUrl ?? null}
               posterUrl={poster?.url}
               posterAlt={poster?.alt ?? product.name}
               scalesMm={scales}

@@ -311,6 +311,10 @@ export class AdminCatalogService {
           bytes: mediaAssets.bytes,
           mime: mediaAssets.mime,
           isPlaceholder: mediaAssets.isPlaceholder,
+          status: mediaAssets.status,
+          lowUrl: mediaAssets.lowUrl,
+          processing: mediaAssets.processing,
+          processingError: mediaAssets.processingError,
           position: productMedia.position,
         })
         .from(productMedia)

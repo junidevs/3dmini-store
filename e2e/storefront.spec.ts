@@ -143,3 +143,82 @@ test('admin navigation on a phone: drawer opens and closes', async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expectAccessible(page);
 });
+
+// ADR-0031 performance budget of the 3D stage: an idle product page must not keep the main
+// thread busy (the render-loop regression of 2026-11-25 pegged it at 100 %), and orbiting must
+// not leak event listeners. JS time comes from Chrome DevTools Protocol metrics; listeners are
+// counted exactly by wrapping add/removeEventListener (CDP's count includes detached nodes
+// awaiting GC and is too noisy to assert on).
+test('3D stage stays idle and leak-free while orbiting', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'CDP metrics are Chromium-only');
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    // CI renders WebGL on the CPU (SwiftShader): use the SD tier, i.e. the light model variant.
+    sessionStorage.setItem('3dmini-viewer-tier', '2');
+    const add = EventTarget.prototype.addEventListener;
+    const remove = EventTarget.prototype.removeEventListener;
+    const w = window as unknown as { __listeners: number };
+    w.__listeners = 0;
+    EventTarget.prototype.addEventListener = function (...args) {
+      w.__listeners += 1;
+      add.apply(this, args);
+    };
+    EventTarget.prototype.removeEventListener = function (...args) {
+      w.__listeners -= 1;
+      remove.apply(this, args);
+    };
+  });
+  const glbs: string[] = [];
+  page.on('response', (r) => {
+    if (r.url().endsWith('.glb')) glbs.push(r.url());
+  });
+  await page.goto('/produkt/dragon-bale');
+  await acceptCookies(page);
+  const canvas = page.locator('figure canvas');
+  const hasWebgl = await canvas
+    .waitFor({ timeout: 20_000 })
+    .then(() => true)
+    .catch(() => false);
+  test.skip(!hasWebgl, 'no WebGL in this browser build');
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const metrics = async () => {
+    const { metrics: list } = await cdp.send('Performance.getMetrics');
+    const script = list.find((x) => x.name === 'ScriptDuration')?.value ?? 0;
+    const listeners = await page.evaluate(
+      () => (window as unknown as { __listeners: number }).__listeners,
+    );
+    return { script, listeners };
+  };
+  await page.waitForTimeout(4000); // model in, framing done, degrade ladder settled
+  // Only optimised variants are public (worker output under products/, never private/).
+  expect(glbs.length).toBeGreaterThan(0);
+  for (const url of glbs) expect(url).not.toContain('/private/');
+  const before = await metrics();
+  await page.waitForTimeout(4000);
+  const idle = await metrics();
+  expect(idle.script - before.script, 'JS time in 4 s of idle').toBeLessThan(1);
+
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('canvas has no box');
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const orbit = async () => {
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let i = 0; i < 12; i++) await page.mouse.move(cx + Math.sin(i / 2) * 200, cy);
+    await page.mouse.up();
+  };
+  // Warm-up: Playwright installs its own global input listeners on the first mouse action.
+  await orbit();
+  await page.waitForTimeout(1000);
+  const warm = await metrics();
+  for (let round = 0; round < 3; round++) await orbit();
+  await page.waitForTimeout(1500);
+  const after = await metrics();
+  expect(after.listeners - warm.listeners, 'listeners added by orbiting').toBeLessThanOrEqual(0);
+  await page.waitForTimeout(4000);
+  const settled = await metrics();
+  expect(settled.script - after.script, 'JS time in 4 s after orbiting').toBeLessThan(1);
+});

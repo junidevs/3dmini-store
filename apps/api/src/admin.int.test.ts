@@ -316,6 +316,15 @@ describe('admin catalog CRUD (S1)', () => {
         headers: { 'content-type': glb.contentType },
       });
     expect(model.statusCode).toBe(201);
+    // ADR-0031: the source is private, the asset waits for the worker and is not public yet.
+    const uploaded = model.json<{ id: string; url: string }>();
+    const pending = await call(app, 'GET', uploaded.url.replace('/api/', '/v1/'));
+    expect(pending.statusCode).toBe(404);
+    const events = await handle.db
+      .select()
+      .from(outboxEvents)
+      .where(eq(outboxEvents.aggregateId, uploaded.id));
+    expect(events.map((e) => e.type)).toEqual(['media.model_uploaded']);
     const fake = multipart(
       'glb',
       'model.glb',
@@ -332,9 +341,10 @@ describe('admin catalog CRUD (S1)', () => {
       });
     expect(rejected.statusCode).toBe(422);
     const detail = (await call(app, 'GET', `/v1/admin/products/${id}`)).json<{
-      media: { kind: string }[];
+      media: { kind: string; status: string }[];
     }>();
     expect(detail.media.map((m) => m.kind).sort()).toEqual(['glb', 'poster']);
+    expect(detail.media.find((m) => m.kind === 'glb')?.status).toBe('processing');
   });
 });
 

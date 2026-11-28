@@ -1,6 +1,14 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { LocalStorage } from '@3dmini/storage';
 import {
   createDb,
   inboxEvents,
+  mediaAssets,
+  productMedia,
+  products,
+  publishEvent,
   inventoryLevels,
   orderLines,
   orders,
@@ -18,12 +26,14 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testconta
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadEnv } from './env.js';
+import { denseModel } from './assets/dense-model.test-util.js';
 import { OutboxRelayService } from './outbox-relay.service.js';
 import { startWorker } from './run.js';
 
 let container: StartedPostgreSqlContainer;
 let handle: DbHandle;
 let worker: INestApplicationContext;
+let mediaDir: string;
 
 const waitFor = async (check: () => Promise<boolean>, timeoutMs = 30_000): Promise<void> => {
   const started = Date.now();
@@ -37,11 +47,13 @@ beforeAll(async () => {
   container = await new PostgreSqlContainer('postgres:17-alpine').start();
   handle = createDb(container.getConnectionUri(), { max: 5 });
   await runMigrations(handle.db);
+  mediaDir = await mkdtemp(join(tmpdir(), 'worker-media-'));
   worker = await startWorker(
     loadEnv({
       DATABASE_URL: container.getConnectionUri(),
       LOG_LEVEL: 'warn',
       HEARTBEAT_FILE: 'worker-alive.tmp',
+      MEDIA_DIR: mediaDir,
     }),
     { relayLoop: false },
   );
@@ -51,6 +63,7 @@ afterAll(async () => {
   await worker.close();
   await handle.close();
   await container.stop();
+  await rm(mediaDir, { recursive: true, force: true });
 });
 
 describe('outbox relay + consumers', () => {
@@ -157,4 +170,83 @@ describe('reservation sweeper (ADR-0010 safety net)', () => {
     expect(after!.status).toBe('cancelled');
     expect(await worker.get(SchedulesService).sweepReservations()).toBe(0);
   });
+});
+
+describe('3D asset pipeline (ADR-0031)', () => {
+  it('optimises an uploaded model into public high and low variants', async () => {
+    if ((await handle.db.$count(products)) === 0) await seedDemo(handle.db);
+    const [product] = await handle.db.select({ id: products.id }).from(products).limit(1);
+    if (!product) throw new Error('no product');
+    const storage = new LocalStorage(mediaDir);
+    const sourceKey = `private/models/${product.id}/source-test.glb`;
+    await storage.put(sourceKey, await denseModel(400)); // 320 000 triangles
+    const mediaId = await handle.db.transaction(async (tx) => {
+      const [asset] = await tx
+        .insert(mediaAssets)
+        .values({
+          kind: 'glb',
+          url: '/api/media/pending.glb',
+          width: 0,
+          height: 0,
+          status: 'processing',
+          sourceKey,
+          storageKey: `products/${product.id}/pending.glb`,
+        })
+        .returning({ id: mediaAssets.id });
+      if (!asset) throw new Error('insert failed');
+      await tx
+        .insert(productMedia)
+        .values({ productId: product.id, mediaId: asset.id, position: 9 });
+      await publishEvent(tx, 'media.model_uploaded', asset.id, { mediaId: asset.id });
+      return asset.id;
+    });
+    const relay = worker.get(OutboxRelayService);
+    await waitFor(async () => {
+      await relay.relayOnce();
+      const [row] = await handle.db
+        .select({ status: mediaAssets.status })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, mediaId));
+      return row?.status === 'ready';
+    }, 90_000);
+    const [row] = await handle.db.select().from(mediaAssets).where(eq(mediaAssets.id, mediaId));
+    expect(row?.processing?.sourceTriangles).toBe(320_000);
+    expect(row?.processing?.high.triangles).toBeLessThanOrEqual(330_000);
+    expect(row?.processing?.low.triangles).toBeLessThanOrEqual(66_000);
+    expect(row?.storageKey).toMatch(/^products\//);
+    expect(row?.lowStorageKey).toMatch(/^products\//);
+    expect(row?.url).toBe(`/api/media/${row?.storageKey ?? ''}`);
+    expect(await storage.read(row?.storageKey ?? '')).not.toBeNull();
+    expect(await storage.read(row?.lowStorageKey ?? '')).not.toBeNull();
+    // The source stays private for re-processing.
+    expect(await storage.read(sourceKey)).not.toBeNull();
+  }, 120_000);
+
+  it('marks unusable models as failed without retrying', async () => {
+    const [product] = await handle.db.select({ id: products.id }).from(products).limit(1);
+    if (!product) throw new Error('no product');
+    const storage = new LocalStorage(mediaDir);
+    const sourceKey = `private/models/${product.id}/broken.glb`;
+    await storage.put(sourceKey, Buffer.from('definitely not a model'));
+    const [asset] = await handle.db
+      .insert(mediaAssets)
+      .values({ kind: 'glb', url: '/x', width: 0, height: 0, status: 'processing', sourceKey })
+      .returning({ id: mediaAssets.id });
+    if (!asset) throw new Error('insert failed');
+    await handle.db
+      .insert(productMedia)
+      .values({ productId: product.id, mediaId: asset.id, position: 10 });
+    await publishEvent(handle.db, 'media.model_uploaded', asset.id, { mediaId: asset.id });
+    const relay = worker.get(OutboxRelayService);
+    await waitFor(async () => {
+      await relay.relayOnce();
+      const [row] = await handle.db
+        .select({ status: mediaAssets.status })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, asset.id));
+      return row?.status === 'failed';
+    });
+    const [row] = await handle.db.select().from(mediaAssets).where(eq(mediaAssets.id, asset.id));
+    expect(row?.processingError).toMatch(/not a readable glTF/);
+  }, 60_000);
 });

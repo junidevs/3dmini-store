@@ -15,6 +15,8 @@ import {
   Td,
   Th,
 } from '../../../components/ui';
+import { AutoRefresh } from '../../../components/auto-refresh';
+import { formatMb, formatTriangles, modelErrorPl } from '../../../lib/format';
 import { ViewerClient } from '../../../components/viewer-client';
 import {
   AdminApiError,
@@ -35,6 +37,7 @@ import {
   updateVariant,
 } from '../actions';
 import { type CraftCatalog, ProductFields } from '../product-fields';
+import { env } from '../../../env';
 
 export const metadata = { title: 'Edycja produktu' };
 
@@ -59,7 +62,7 @@ const KIND_PL: Record<string, string> = {
   image: 'Galeria',
   glb: 'Model 3D',
 };
-const SHOP_URL = process.env.SHOP_PUBLIC_URL ?? 'http://localhost:3000';
+const SHOP_URL = env.SHOP_PUBLIC_URL;
 
 export default async function ProductPage({
   params,
@@ -80,7 +83,8 @@ export default async function ProductPage({
   }
   const tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as (typeof TABS)[number][0]) : 'general';
   const name = product.translations.pl?.name ?? product.key;
-  const model = product.media.find((m) => m.kind === 'glb');
+  const model = product.media.find((m) => m.kind === 'glb' && m.status === 'ready');
+  const modelProcessing = product.media.some((m) => m.kind === 'glb' && m.status === 'processing');
   const poster = product.media.find((m) => m.kind === 'poster');
   const shopUrl = product.translations.pl
     ? `${SHOP_URL}/produkt/${product.translations.pl.slug}`
@@ -163,9 +167,31 @@ export default async function ProductPage({
                             {KIND_PL[m.kind] ?? m.kind}
                           </Pill>
                           {m.isPlaceholder ? <Pill tone="demo">placeholder</Pill> : null}
+                          {m.kind === 'glb' && m.status === 'processing' ? (
+                            <Pill tone="warn">optymalizacja...</Pill>
+                          ) : null}
+                          {m.kind === 'glb' && m.status === 'failed' ? (
+                            <Pill tone="danger">odrzucony</Pill>
+                          ) : null}
                           {m.width ? `${m.width}×${m.height}px` : null}
                           {m.bytes ? ` · ${(m.bytes / 1024).toFixed(0)} kB` : null}
                         </p>
+                        {m.kind === 'glb' && m.processing ? (
+                          <p className="text-ink-muted text-xs">
+                            Oryginał {formatTriangles(m.processing.sourceTriangles)} trójkątów (
+                            {formatMb(m.processing.sourceBytes)}) → komputer{' '}
+                            {formatTriangles(m.processing.high.triangles)} (
+                            {formatMb(m.processing.high.bytes)}), telefon{' '}
+                            {formatTriangles(m.processing.low.triangles)} (
+                            {formatMb(m.processing.low.bytes)}).
+                          </p>
+                        ) : null}
+                        {m.kind === 'glb' && m.status === 'failed' ? (
+                          <p className="text-danger text-xs">
+                            Model nie przeszedł optymalizacji: {modelErrorPl(m.processingError)}.
+                            Popraw plik źródłowy i wgraj go ponownie.
+                          </p>
+                        ) : null}
                         <ActionForm
                           action={updateMedia.bind(null, id, m.id)}
                           submitLabel="Zapisz"
@@ -214,6 +240,7 @@ export default async function ProductPage({
             {model ? (
               <ViewerClient
                 src={model.url}
+                lowSrc={model.lowUrl}
                 posterUrl={poster?.url}
                 posterAlt={poster?.altPl ?? name}
                 scalesMm={[...new Set(product.variants.map((v) => v.scaleMm))].sort(
@@ -223,9 +250,12 @@ export default async function ProductPage({
               />
             ) : (
               <div className="border-line text-ink-muted grid aspect-[4/5] place-items-center rounded-lg border border-dashed p-6 text-center text-sm">
-                Brak modelu 3D. Wgraj plik .glb, aby zobaczyć podgląd.
+                {modelProcessing
+                  ? 'Optymalizujemy model 3D (zwykle kilka sekund)...'
+                  : 'Brak modelu 3D. Wgraj plik .glb, aby zobaczyć podgląd.'}
               </div>
             )}
+            {modelProcessing ? <AutoRefresh everyMs={3000} /> : null}
           </div>
         </div>
       ) : null}

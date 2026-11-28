@@ -43,6 +43,8 @@ export const eventPayloads = {
     })
     .strict(),
   'catalog.back_in_stock': z.object({ productId: z.uuid() }).strict(),
+  /** A 3D model was uploaded (or needs re-processing): the worker optimises it (ADR-0031). */
+  'media.model_uploaded': z.object({ mediaId: z.uuid() }).strict(),
   'identity.magic_link_requested': z
     .object({ email: z.email(), token: z.string(), locale: z.enum(['pl', 'en']) })
     .strict(),

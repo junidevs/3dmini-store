@@ -153,9 +153,31 @@ export const mediaAssets = pgTable(
     /** Dominant colour of an image (#RRGGBB), extracted on upload for the atmosphere tint. */
     dominantColor: text(),
     isPlaceholder: boolean().notNull().default(false),
+    /**
+     * 3D pipeline state (ADR-0031): uploads start `processing`, the worker writes the optimised
+     * variants and sets `ready` (or `failed` with a reason). Only `ready` media are public.
+     */
+    status: text().notNull().default('ready'),
+    /** Private original (never served); kept for re-processing with new budgets. */
+    sourceKey: text(),
+    /** Phone / SD variant of a 3D model (lower triangle and texture budget). */
+    lowUrl: text(),
+    lowStorageKey: text(),
+    /** Optimisation report: triangles and bytes per variant (admin display only). */
+    processing: jsonb().$type<{
+      sourceTriangles: number;
+      sourceBytes: number;
+      high: { triangles: number; bytes: number; textureSize: number };
+      low: { triangles: number; bytes: number; textureSize: number };
+      finishedAt: string;
+    }>(),
+    processingError: text(),
     createdAt: createdAt(),
   },
-  (t) => [check('media_kind_valid', sql`${t.kind} in ('image','poster','turntable','glb','usdz')`)],
+  (t) => [
+    check('media_kind_valid', sql`${t.kind} in ('image','poster','turntable','glb','usdz')`),
+    check('media_status_valid', sql`${t.status} in ('processing','ready','failed')`),
+  ],
 );
 
 export const productMedia = pgTable(

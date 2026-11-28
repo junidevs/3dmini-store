@@ -15,6 +15,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -101,7 +102,10 @@ const DEFAULT_LABELS: Required<
 };
 
 export interface ModelViewerProps {
+  /** Optimised desktop variant (ADR-0031). */
   src: string;
+  /** Phone / SD variant (lower triangle and texture budget); falls back to `src`. */
+  lowSrc?: string | null | undefined;
   posterUrl?: string | null | undefined;
   posterAlt: string;
   /** Available scales of the product in millimetres (for the scale comparison). */
@@ -122,6 +126,26 @@ const TIER_KEY = '3dmini-viewer-tier';
 const DRACO_PATH = '/draco/';
 const FOV = 30;
 const ANIMATED_FPS = 30;
+/** FPS bounds for the 30 fps ticker: below 24 on average = the device cannot keep up. */
+const PERF_BOUNDS = (): [number, number] => [24, 50];
+
+/*
+ * Model cache release (no leak across product pages in one session): drei caches every loaded
+ * GLB forever. A per-URL ref count clears the cache entry once no viewer uses it; the deferred
+ * check survives React StrictMode's synchronous unmount/remount in development.
+ */
+const modelUsers = new Map<string, number>();
+function retainModel(src: string): () => void {
+  modelUsers.set(src, (modelUsers.get(src) ?? 0) + 1);
+  return () => {
+    modelUsers.set(src, (modelUsers.get(src) ?? 1) - 1);
+    window.setTimeout(() => {
+      if ((modelUsers.get(src) ?? 0) > 0) return;
+      modelUsers.delete(src);
+      useGLTF.clear(src);
+    }, 0);
+  };
+}
 const LIGHT_RIGS: LightingRig[] = ['category', 'studio', 'rim', 'torch', 'moon'];
 const NEUTRAL = resolveAtmosphere({ categoryPreset: null, product: null, dominantColor: null });
 
@@ -223,6 +247,7 @@ function StageModel({
   onFramed: (size: [number, number, number]) => void;
 }) {
   const gltf = useGLTF(src, DRACO_PATH, true) as unknown as { scene: Object3D };
+  useEffect(() => retainModel(src), [src]);
   const { root, size, originals } = useMemo(() => {
     const clone = gltf.scene.clone(true);
     const box = new Box3().setFromObject(clone);
@@ -258,6 +283,13 @@ function StageModel({
     [wireColor],
   );
   const invalidate = useThree((s) => s.invalidate);
+  // Latest callback in a ref: the framing must be reported once per loaded model, never per
+  // parent render (an unstable callback here re-rendered the page in a loop and reset the
+  // camera on every cycle, freezing the orbit).
+  const framed = useRef(onFramed);
+  useEffect(() => {
+    framed.current = onFramed;
+  });
 
   useEffect(() => {
     for (const [mesh, original] of originals)
@@ -266,8 +298,8 @@ function StageModel({
   }, [mode, originals, clay, wire, invalidate]);
 
   useEffect(() => {
-    onFramed(size);
-  }, [size, onFramed]);
+    framed.current(size);
+  }, [size]);
 
   useEffect(
     () => () => {
@@ -443,7 +475,8 @@ const ICONS = {
  * context-loss and crash guards fall back to the poster.
  */
 export function ModelViewer({
-  src,
+  src: highSrc,
+  lowSrc,
   posterUrl,
   posterAlt,
   scalesMm,
@@ -471,10 +504,22 @@ export function ModelViewer({
   const [framing, setFraming] = useState<Framing | null>(null);
   const [scale, setScale] = useState(scalesMm[0] ?? 32);
   const [wireColor, setWireColor] = useState('#888888');
+  const [lowDpr, setLowDpr] = useState(false);
+  const [desktopClass] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: fine) and (min-width: 1024px)').matches,
+  );
+  const [hdChosen, setHdChosen] = useState(
+    () => typeof window !== 'undefined' && sessionGet(TIER_KEY) === '3',
+  );
   const controls = useRef<ControlsHandle | null>(null);
   const figure = useRef<HTMLElement>(null);
   const pointer = useRef(new Vector2());
   const aspect = useRef(0.8);
+  const onFramed = useCallback((size: [number, number, number]) => {
+    setFraming(frame(size, FOV, aspect.current));
+  }, []);
 
   useEffect(() => {
     if (!active) return;
@@ -519,8 +564,15 @@ export function ModelViewer({
   );
 
   const canRender = tier !== null && tier > 0 && active && !failed;
+  // Phones and SD get the light variant; the full optimised model only on desktop-class
+  // devices at HD, or when the visitor explicitly picked HD (ADR-0031).
+  const src =
+    tier !== null && tier >= 3 && (desktopClass || hdChosen) ? highSrc : (lowSrc ?? highSrc);
   const effects = animate && !focus && atmosphere.backdrop.kind !== 'gradient';
-  const ticking = visible && canRender && ((animate && !focus) || turntable);
+  // The 30 fps ticker runs only when something actually moves (backdrop, torch, turntable);
+  // otherwise frames are rendered on demand (orbit input, state changes) only.
+  const ticking =
+    visible && canRender && (effects || (animate && !focus && rig === 'torch') || turntable);
 
   const orbit = (delta: number) => {
     const c = controls.current;
@@ -621,7 +673,7 @@ export function ModelViewer({
             >
               <Canvas
                 frameloop={visible ? 'demand' : 'never'}
-                dpr={dprForTier(tier)}
+                dpr={lowDpr ? 1 : dprForTier(tier)}
                 camera={{ fov: FOV, position: [0.9, 0.7, 2.4], near: 0.01, far: 50 }}
                 gl={{ antialias: tier >= 3, alpha: true, powerPreference: 'low-power' }}
                 onCreated={({ gl, size }) => {
@@ -634,22 +686,23 @@ export function ModelViewer({
                 }}
                 aria-hidden
               >
-                <PerformanceMonitor
-                  onDecline={() => {
-                    // Sustained frame drops: drop the backdrop animation first.
-                    setAnimate(false);
-                  }}
-                />
+                {ticking ? (
+                  // Measured only while the 30 fps ticker drives frames: on demand the frame
+                  // rate reflects user input, not the device. Bounds match the 30 fps cap
+                  // (drei's defaults expect 60 and always declined). Degrade ladder: first
+                  // the pixel ratio, then the backdrop animation.
+                  <PerformanceMonitor
+                    bounds={PERF_BOUNDS}
+                    onDecline={() => {
+                      if (document.visibilityState !== 'visible') return;
+                      if (!lowDpr) setLowDpr(true);
+                      else setAnimate(false);
+                    }}
+                  />
+                ) : null}
                 <Lights rig={rig} atmosphere={atmosphere} animate={ticking} />
                 {effects ? <Backdrop atmosphere={atmosphere} pointer={pointer} /> : null}
-                <StageModel
-                  src={src}
-                  mode={mode}
-                  wireColor={wireColor}
-                  onFramed={(size) => {
-                    setFraming(frame(size, FOV, aspect.current));
-                  }}
-                />
+                <StageModel src={src} mode={mode} wireColor={wireColor} onFramed={onFramed} />
                 <ContactShadows
                   position={[0, 0.001, 0]}
                   opacity={0.5}
@@ -850,6 +903,8 @@ export function ModelViewer({
                       sessionSet(TIER_KEY, String(q));
                       setTier(q);
                       setAnimate(canAnimate(q));
+                      setLowDpr(false);
+                      setHdChosen(q === 3);
                     }}
                     className="rounded-pill aria-pressed:text-ink px-1.5 py-0.5 font-mono"
                   >

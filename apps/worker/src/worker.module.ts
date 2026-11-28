@@ -2,6 +2,7 @@ import { type DbHandle, createDb } from '@3dmini/db';
 import { loggerOptions } from '@3dmini/observability';
 import { type DynamicModule, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { pino } from 'pino';
+import { AssetsService } from './assets/assets.service.js';
 import { BossService } from './boss.service.js';
 import { ConsumersService } from './consumers.service.js';
 import { DB, LOGGER, WORKER_ENV, type WorkerEnv } from './env.js';
@@ -40,6 +41,7 @@ export class WorkerModule implements OnApplicationShutdown {
         SchedulesService,
         NotificationsService,
         LaunchService,
+        AssetsService,
       ],
     };
   }

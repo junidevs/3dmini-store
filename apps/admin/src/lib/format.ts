@@ -61,3 +61,28 @@ export function statusTone(status: string): 'active' | 'draft' | 'warn' | 'dange
 export function requestTime(): number {
   return Date.now();
 }
+
+/** 1 425 554 -> "1,43 mln", 299 994 -> "300 tys." (3D optimisation report). */
+export function formatTriangles(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2).replace('.', ',')} mln`;
+  if (n >= 1000) return `${String(Math.round(n / 1000))} tys.`;
+  return String(n);
+}
+
+export function formatMb(bytes: number): string {
+  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+}
+
+/** Polish text for the worker's 3D rejection reasons (ADR-0031); unknown ones pass through. */
+export function modelErrorPl(reason: string | null): string {
+  if (!reason) return 'nieznany błąd';
+  if (reason.includes('no triangle meshes'))
+    return 'plik nie zawiera siatki trójkątów (np. sama chmura punktów)';
+  if (reason.includes('not a readable glTF')) return 'plik nie jest poprawnym modelem glTF 2.0';
+  if (reason.includes('source has')) return 'model ma ponad 8 mln trójkątów';
+  if (reason.includes('triangle budget')) return 'nie da się uprościć modelu do budżetu';
+  if (reason.includes('bytes, budget'))
+    return 'po optymalizacji plik jest nadal za duży (tekstury)';
+  if (reason.includes('missing in storage')) return 'brak pliku źródłowego w magazynie';
+  return reason;
+}

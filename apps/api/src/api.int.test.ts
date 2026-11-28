@@ -31,7 +31,7 @@ beforeAll(async () => {
       LOG_LEVEL: 'warn',
       ADMIN_AUTH_MODE: 'cloudflare-access',
       CF_ACCESS_TEAM_DOMAIN: 'team.cloudflareaccess.com',
-      CF_ACCESS_AUD: 'aud',
+      CF_ACCESS_AUD: 'a1'.repeat(32),
     }),
   );
   await accessApp.init();
@@ -49,7 +49,7 @@ describe('api', () => {
     expect((await inject(app, '/v1/health/live')).statusCode).toBe(200);
     const ready = await inject(app, '/v1/health/ready');
     expect(ready.statusCode).toBe(200);
-    expect(ready.json()).toMatchObject({ status: 'ok', migrations: 7 });
+    expect(ready.json()).toMatchObject({ status: 'ok', migrations: 8 });
   });
 
   it('lists products priced in PLN for the default market', async () => {

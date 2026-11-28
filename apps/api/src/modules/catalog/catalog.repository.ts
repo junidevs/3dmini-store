@@ -411,6 +411,7 @@ export class CatalogRepository {
       id: mediaAssets.id,
       kind: mediaAssets.kind,
       url: mediaAssets.url,
+      lowUrl: mediaAssets.lowUrl,
       width: mediaAssets.width,
       height: mediaAssets.height,
       alt: locale === 'pl' ? mediaAssets.altPl : mediaAssets.altEn,
@@ -435,7 +436,8 @@ export class CatalogRepository {
       .select(this.mediaColumns(locale))
       .from(productMedia)
       .innerJoin(mediaAssets, eq(mediaAssets.id, productMedia.mediaId))
-      .where(eq(productMedia.productId, productId))
+      // Models still being optimised (or failed) are never public (ADR-0031).
+      .where(and(eq(productMedia.productId, productId), eq(mediaAssets.status, 'ready')))
       .orderBy(asc(productMedia.position))
       .limit(50);
     return rows.map(({ productId: _p, ...m }) => ({ ...m, kind: m.kind as Media['kind'] }));
