@@ -2,12 +2,6 @@
 /* eslint-disable react-hooks/immutability -- three.js meshes, cameras and controls are mutated
    imperatively by design; they are not React state. */
 
-import {
-  ATMOSPHERE_PRESETS,
-  type LightingRig,
-  type ResolvedAtmosphere,
-  resolveAtmosphere,
-} from '@3dmini/contracts';
 import { ContactShadows, OrbitControls, PerformanceMonitor, useGLTF } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import {
@@ -35,6 +29,12 @@ import {
   SRGBColorSpace,
   Vector2,
 } from 'three';
+import {
+  LIGHTING_RIGS,
+  type LightingRig,
+  NEUTRAL_ATMOSPHERE,
+  type StageAtmosphere,
+} from './stage/atmosphere.js';
 import { NoisePlane, ParticleField } from './stage/effects.js';
 import { Lights } from './stage/lighting.js';
 import { type Framing, frame, normalise } from './stage/normalize.js';
@@ -52,7 +52,7 @@ export interface ViewerLabels {
   height: string;
   quality: string;
   description: string;
-  /** Lighting Studio bar (optional: older callers get Polish defaults). */
+  /** Lighting Studio bar (optional: English defaults). */
   lighting?: string;
   lightCategory?: string;
   lightStudio?: string;
@@ -86,19 +86,19 @@ const DEFAULT_LABELS: Required<
     | 'keyboardHint'
   >
 > = {
-  lighting: 'Światło',
-  lightCategory: 'Atmosfera kategorii',
-  lightStudio: 'Studio neutralne',
-  lightRim: 'Dramatyczny kontur',
-  lightTorch: 'Pochodnia',
-  lightMoon: 'Światło księżyca',
-  material: 'Materiał',
-  materialPbr: 'Oryginał',
-  materialClay: 'Surowa żywica',
-  materialWire: 'Siatka',
-  turntable: 'Obracaj automatycznie',
-  focus: 'Tryb skupienia (bez efektów tła)',
-  keyboardHint: 'Strzałki obracają model, + i - przybliżają, 0 przywraca widok.',
+  lighting: 'Lighting',
+  lightCategory: 'Category mood',
+  lightStudio: 'Neutral studio',
+  lightRim: 'Dramatic rim',
+  lightTorch: 'Torch',
+  lightMoon: 'Moonlight',
+  material: 'Material',
+  materialPbr: 'Original',
+  materialClay: 'Raw resin',
+  materialWire: 'Wireframe',
+  turntable: 'Auto-rotate',
+  focus: 'Focus mode (no backdrop effects)',
+  keyboardHint: 'Arrow keys rotate the model, + and - zoom, 0 resets the view.',
 };
 
 export interface ModelViewerProps {
@@ -115,7 +115,7 @@ export interface ModelViewerProps {
   autoLoad?: boolean;
   className?: string;
   /** Resolved atmosphere of the product (light rig + backdrop); neutral studio by default. */
-  atmosphere?: ResolvedAtmosphere;
+  atmosphere?: StageAtmosphere;
 }
 
 type MaterialMode = 'pbr' | 'clay' | 'wire';
@@ -146,8 +146,6 @@ function retainModel(src: string): () => void {
     }, 0);
   };
 }
-const LIGHT_RIGS: LightingRig[] = ['category', 'studio', 'rim', 'torch', 'moon'];
-const NEUTRAL = resolveAtmosphere({ categoryPreset: null, product: null, dominantColor: null });
 
 function sessionGet(key: string): string | null {
   try {
@@ -367,11 +365,10 @@ function Backdrop({
   atmosphere,
   pointer,
 }: {
-  atmosphere: ResolvedAtmosphere;
+  atmosphere: StageAtmosphere;
   pointer: React.RefObject<Vector2>;
 }) {
   const b = atmosphere.backdrop;
-  const preset = ATMOSPHERE_PRESETS[atmosphere.preset];
   if (b.kind === 'embers')
     return (
       <>
@@ -388,7 +385,7 @@ function Backdrop({
           count={b.count}
           rise={b.rise}
           colorA="#ffd08a"
-          colorB={preset.rig.rim}
+          colorB={atmosphere.rig.rim}
           opacity={0.85}
           pointer={pointer}
         />
@@ -483,7 +480,7 @@ export function ModelViewer({
   labels: rawLabels,
   autoLoad = false,
   className,
-  atmosphere = NEUTRAL,
+  atmosphere = NEUTRAL_ATMOSPHERE,
 }: ModelViewerProps) {
   const labels = { ...DEFAULT_LABELS, ...rawLabels };
   // Rendered client-only (next/dynamic with ssr: false), so the tier can be read on mount.
@@ -775,7 +772,7 @@ export function ModelViewer({
                     if (e.key === 'Escape') setRigOpen(false);
                   }}
                 >
-                  {LIGHT_RIGS.map((r) => (
+                  {LIGHTING_RIGS.map((r) => (
                     <button
                       key={r}
                       type="button"

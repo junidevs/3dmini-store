@@ -3,7 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "3D viewer (three.js + React Three Fiber): device tiers, presets, scale comparison (ADR-0012).",
+  "description": "Product 3D stage for React: device tiers, model normalisation, lighting studio, GPU-only backdrop effects, scale comparison (ADR-0012, ADR-0029, ADR-0031).",
+  "license": "MIT",
+  "keywords": [
+    "three",
+    "react-three-fiber",
+    "3d-viewer",
+    "product-viewer",
+    "glb",
+    "ecommerce"
+  ],
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -15,7 +25,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -23,22 +35,22 @@
     "lint": "eslint .",
     "test": "vitest run"
   },
-  "dependencies": {
-    "@3dmini/contracts": "workspace:*",
-    "@react-three/drei": "10.7.9",
-    "@react-three/fiber": "9.8.2",
-    "three": "0.187.0"
-  },
   "peerDependencies": {
+    "@react-three/drei": "^10.7.0",
+    "@react-three/fiber": "^9.4.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": ">=0.180.0"
   },
   "devDependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "0.187.0",
     "typescript": "6.0.3",
     "vitest": "5.1.1"
   }

@@ -1,0 +1,4 @@
+# Reviewed false positives (gitleaks fingerprints). Fake keys of the offline Stripe webhook
+# integration test (apps/api/src/payments.int.test.ts), not real credentials.
+f04a4db9bac3de4450496a779a82d05d1bb6af42:apps/api/src/payments.int.test.ts:stripe-access-token:34
+f04a4db9bac3de4450496a779a82d05d1bb6af42:apps/api/src/payments.int.test.ts:stripe-access-token:114

@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/immutability -- three.js scene objects, uniforms and lights are
    mutated imperatively by design (per frame); they are not React state. */
 
-import type { LightingRig, ResolvedAtmosphere } from '@3dmini/contracts';
+import type { LightingRig, StageAtmosphere } from './atmosphere.js';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { PMREMGenerator, type PointLight } from 'three';
@@ -17,7 +17,7 @@ interface RigSpec {
 }
 
 /** Light rigs of the Lighting Studio bar; `category` comes from the atmosphere preset. */
-export function rigSpec(rig: LightingRig, atmosphere: ResolvedAtmosphere): RigSpec {
+export function rigSpec(rig: LightingRig, atmosphere: StageAtmosphere): RigSpec {
   const a = atmosphere.rig;
   switch (rig) {
     case 'studio':
@@ -122,7 +122,7 @@ export function Lights({
   animate,
 }: {
   rig: LightingRig;
-  atmosphere: ResolvedAtmosphere;
+  atmosphere: StageAtmosphere;
   animate: boolean;
 }) {
   const spec = rigSpec(rig, atmosphere);

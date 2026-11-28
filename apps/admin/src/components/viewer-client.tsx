@@ -21,6 +21,19 @@ export const VIEWER_LABELS_PL: ModelViewerProps['labels'] = {
   height: 'Skala',
   quality: 'Jakość 3D',
   description: 'Interaktywny model 3D figurki',
+  lighting: 'Światło',
+  lightCategory: 'Atmosfera kategorii',
+  lightStudio: 'Studio neutralne',
+  lightRim: 'Dramatyczny kontur',
+  lightTorch: 'Pochodnia',
+  lightMoon: 'Światło księżyca',
+  material: 'Materiał',
+  materialPbr: 'Oryginał',
+  materialClay: 'Surowa żywica',
+  materialWire: 'Siatka',
+  turntable: 'Obracaj automatycznie',
+  focus: 'Tryb skupienia (bez efektów tła)',
+  keyboardHint: 'Strzałki obracają model, + i - przybliżają, 0 przywraca widok.',
 };
 
 export function ViewerClient(
