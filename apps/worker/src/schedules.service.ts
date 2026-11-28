@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import {
   type DbHandle,
-  inventoryLevels,
+  inventory,
   orderLineEvents,
   orderLines,
   orders,
@@ -66,20 +66,7 @@ export class SchedulesService {
       .limit(200);
     for (const { orderId } of expired) {
       await this.handle.db.transaction(async (tx) => {
-        const rows = await tx.execute<{ id: string; variant_id: string; quantity: number }>(sql`
-          SELECT id, variant_id, quantity FROM stock_reservations
-          WHERE order_id = ${orderId} AND status = 'active' AND expires_at <= now()
-          FOR UPDATE SKIP LOCKED`);
-        for (const r of rows.rows) {
-          await tx
-            .update(inventoryLevels)
-            .set({ reserved: sql`${inventoryLevels.reserved} - ${r.quantity}` })
-            .where(eq(inventoryLevels.variantId, r.variant_id));
-          await tx
-            .update(stockReservations)
-            .set({ status: 'released', settledAt: new Date() })
-            .where(eq(stockReservations.id, r.id));
-        }
+        await inventory.releaseExpiredReservations(tx, orderId);
         const pending = await tx
           .select()
           .from(orderLines)

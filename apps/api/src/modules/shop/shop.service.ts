@@ -21,6 +21,7 @@ import {
   claims,
   coupons,
   featureFlags,
+  inventory,
   inventoryLevels,
   markets,
   mediaAssets,
@@ -29,8 +30,8 @@ import {
   orders,
   payments,
   productMedia,
-  productTranslations,
   products,
+  productTranslations,
   publishEvent,
   refunds,
   shipments,
@@ -501,17 +502,8 @@ export class ShopService {
         .filter((l) => l.availability === 'in_stock')
         .sort((a, b) => a.variantId.localeCompare(b.variantId));
       for (const l of stocked) {
-        const ok = await tx
-          .update(inventoryLevels)
-          .set({ reserved: sql`${inventoryLevels.reserved} + ${l.quantity}` })
-          .where(
-            and(
-              eq(inventoryLevels.variantId, l.variantId),
-              sql`${inventoryLevels.onHand} - ${inventoryLevels.reserved} >= ${l.quantity}`,
-            ),
-          )
-          .returning({ v: inventoryLevels.variantId });
-        if (ok.length === 0)
+        const ok = await inventory.reserve(tx, l.variantId, l.quantity);
+        if (!ok)
           throw ProblemException.conflict(
             `Not enough stock for ${l.sku} - update the cart`,
           ).withCode('insufficient_stock');
@@ -601,12 +593,11 @@ export class ShopService {
             .insert(orderLineEvents)
             .values({ lineId: line.id, fromStatus: null, toStatus: status, actor: 'customer' });
         if (l.availability === 'in_stock') {
-          await tx.insert(stockReservations).values({
+          await inventory.createReservation(tx, {
             orderId: order.id,
             variantId: l.variantId,
             quantity: l.quantity,
-            expiresAt: sql`now() + make_interval(mins => ${ttlMinutes})`,
-            status: 'active',
+            ttlMinutes,
           });
         }
       }
@@ -640,25 +631,9 @@ export class ShopService {
     };
   }
 
-  /** Stock leaves the shelf: reserved -> sold (on_hand and reserved both decrease). */
+  /** Stock leaves the shelf: reserved -> sold (inventory write API, ADR-0010). */
   private async commitReservations(tx: Executor, orderId: string): Promise<void> {
-    const active = await tx
-      .select()
-      .from(stockReservations)
-      .where(and(eq(stockReservations.orderId, orderId), eq(stockReservations.status, 'active')));
-    for (const r of active) {
-      await tx
-        .update(inventoryLevels)
-        .set({
-          onHand: sql`${inventoryLevels.onHand} - ${r.quantity}`,
-          reserved: sql`${inventoryLevels.reserved} - ${r.quantity}`,
-        })
-        .where(eq(inventoryLevels.variantId, r.variantId));
-      await tx
-        .update(stockReservations)
-        .set({ status: 'committed', settledAt: new Date() })
-        .where(eq(stockReservations.id, r.id));
-    }
+    await inventory.commitReservations(tx, orderId);
   }
 
   // =================================================================== payments
@@ -766,17 +741,8 @@ export class ShopService {
       let to: LineStatus = 'paid';
       // Reservation expired before payment: take stock again if possible, else backorder.
       if (expired.some((r) => r.variantId === line.variantId)) {
-        const took = await tx
-          .update(inventoryLevels)
-          .set({ onHand: sql`${inventoryLevels.onHand} - ${line.quantity}` })
-          .where(
-            and(
-              eq(inventoryLevels.variantId, line.variantId),
-              sql`${inventoryLevels.onHand} - ${inventoryLevels.reserved} >= ${line.quantity}`,
-            ),
-          )
-          .returning();
-        if (took.length === 0) to = 'backordered';
+        const took = await inventory.takeFreeStock(tx, line.variantId, line.quantity);
+        if (!took) to = 'backordered';
       }
       await this.moveLine(tx, line.id, orderId, 'pending_payment', to, 'payment');
     }
@@ -1010,28 +976,7 @@ export class ShopService {
     by: 'customer' | 'staff' | 'system',
   ): Promise<void> {
     const lines = await tx.select().from(orderLines).where(eq(orderLines.orderId, orderId));
-    const reservations = await tx
-      .select()
-      .from(stockReservations)
-      .where(eq(stockReservations.orderId, orderId));
-    for (const r of reservations) {
-      if (r.status === 'active') {
-        await tx
-          .update(inventoryLevels)
-          .set({ reserved: sql`${inventoryLevels.reserved} - ${r.quantity}` })
-          .where(eq(inventoryLevels.variantId, r.variantId));
-      } else if (r.status === 'committed') {
-        await tx
-          .update(inventoryLevels)
-          .set({ onHand: sql`${inventoryLevels.onHand} + ${r.quantity}` })
-          .where(eq(inventoryLevels.variantId, r.variantId));
-      }
-      if (r.status !== 'released')
-        await tx
-          .update(stockReservations)
-          .set({ status: 'released', settledAt: new Date() })
-          .where(eq(stockReservations.id, r.id));
-    }
+    await inventory.releaseOrderStock(tx, orderId);
     for (const l of lines) {
       if (l.status !== 'cancelled')
         await this.moveLine(tx, l.id, orderId, l.status as LineStatus, 'cancelled', by);

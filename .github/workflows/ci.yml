@@ -53,6 +53,8 @@ jobs:
         run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
       - name: Formatting
         run: pnpm format:check
+      - name: Module boundaries (no new cross-context writes, ADR-0031)
+        run: pnpm check:boundaries
       - name: Lint, typecheck, unit tests, build
         env:
           EVENT: ${{ github.event_name }}

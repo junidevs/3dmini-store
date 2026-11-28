@@ -10,17 +10,17 @@ import {
   claims,
   coupons,
   customers,
+  inventory,
   inventoryLevels,
   orderLineEvents,
   orderLines,
   orders,
   payments,
-  productTranslations,
   products,
+  productTranslations,
   publishEvent,
   refunds,
   shipments,
-  stockMovements,
   ticketMessages,
   tickets,
   variantCosts,
@@ -188,10 +188,7 @@ export class AdminOpsService {
         line.availability === 'in_stock' &&
         from !== 'backordered'
       ) {
-        await tx
-          .update(inventoryLevels)
-          .set({ onHand: sql`${inventoryLevels.onHand} + ${line.quantity}` })
-          .where(eq(inventoryLevels.variantId, line.variantId));
+        await inventory.returnToShelf(tx, line.variantId, line.quantity);
       }
       await this.shop.moveLine(tx, lineId, line.orderId, from, to, actor, note);
       await this.shop.refreshOrderStatus(tx, line.orderId);
@@ -457,20 +454,13 @@ export class AdminOpsService {
         .where(and(inArray(orderLines.id, w.lineIds), eq(orderLines.status, 'return_requested')));
       for (const l of lines) {
         await this.shop.moveLine(tx, l.id, w.orderId, 'return_requested', 'returned', actor);
-        const [lvl] = await tx
-          .update(inventoryLevels)
-          .set({ onHand: sql`${inventoryLevels.onHand} + ${l.quantity}` })
-          .where(eq(inventoryLevels.variantId, l.variantId))
-          .returning({ onHand: inventoryLevels.onHand });
-        if (lvl)
-          await tx.insert(stockMovements).values({
-            variantId: l.variantId,
-            delta: l.quantity,
-            onHandAfter: lvl.onHand,
-            reason: 'returned',
-            actor,
-            reference: w.id,
-          });
+        await inventory.restock(tx, {
+          variantId: l.variantId,
+          delta: l.quantity,
+          reason: 'returned',
+          actor,
+          reference: w.id,
+        });
       }
       await tx.update(withdrawals).set({ status: 'goods_received' }).where(eq(withdrawals.id, id));
       await this.shop.refreshOrderStatus(tx, w.orderId);

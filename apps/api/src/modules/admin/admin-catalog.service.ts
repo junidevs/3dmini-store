@@ -14,12 +14,13 @@ import {
   categories,
   categoryThemes,
   categoryTranslations,
+  inventory,
   inventoryLevels,
   mediaAssets,
   priceHistory,
   productMedia,
-  productTranslations,
   products,
+  productTranslations,
   publishEvent,
   stockMovements,
   variantPrices,
@@ -496,7 +497,7 @@ export class AdminCatalogService {
           .values({ productId, ...input })
           .returning({ id: variants.id });
         if (!row) throw new Error('insert failed');
-        await tx.insert(inventoryLevels).values({ variantId: row.id, onHand: 0, reserved: 0 });
+        await inventory.createInventoryLevel(tx, row.id);
         await this.audit.record(tx, {
           actor,
           action: 'variant.created',
@@ -637,36 +638,20 @@ export class AdminCatalogService {
     actor: string,
   ): Promise<{ onHand: number }> {
     return this.db.transaction(async (tx) => {
-      const updated = await tx
-        .update(inventoryLevels)
-        .set({ onHand: sql`${inventoryLevels.onHand} + ${input.delta}` })
-        .where(
-          and(
-            eq(inventoryLevels.variantId, variantId),
-            sql`${inventoryLevels.onHand} + ${input.delta} >= ${inventoryLevels.reserved}`,
-          ),
-        )
-        .returning({ onHand: inventoryLevels.onHand });
-      const row = updated[0];
-      if (!row) {
-        const [exists] = await tx
-          .select({ id: inventoryLevels.variantId })
-          .from(inventoryLevels)
-          .where(eq(inventoryLevels.variantId, variantId))
-          .limit(1);
-        if (!exists) throw ProblemException.notFound('Variant not found');
-        throw ProblemException.conflict(
-          'Stock would fall below zero or below the reserved quantity',
-        );
-      }
-      await tx.insert(stockMovements).values({
+      const row = await inventory.adjustOnHand(tx, {
         variantId,
         delta: input.delta,
-        onHandAfter: row.onHand,
         reason: input.reason,
         note: input.note ?? null,
         actor,
       });
+      if (!row) {
+        if (!(await inventory.inventoryExists(tx, variantId)))
+          throw ProblemException.notFound('Variant not found');
+        throw ProblemException.conflict(
+          'Stock would fall below zero or below the reserved quantity',
+        );
+      }
       await this.audit.record(tx, {
         actor,
         action: 'stock.adjusted',
