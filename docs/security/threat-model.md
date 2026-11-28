@@ -36,9 +36,12 @@ Money flows (orders, payments, refunds), stock of limited drops, customer PII, a
 | T17 | Unbounded work (large pages, uploads, arrays) | D | Hard limits (nfr-and-budgets.md), request timeouts, pagination caps | contract tests |
 | T18 | Supply-chain compromise | T/E | pnpm `minimumReleaseAge`, `onlyBuiltDependencies`, lockfile, osv-scanner, SBOM, Actions pinned by SHA, Renovate | CI gates |
 | T19 | Secret leakage | I | No secrets in repo (gitleaks), env validated at boot, `[XXXXX]` placeholders refused in production, PII redaction in logs | gitleaks in CI, boot test |
-| T20 | Backup theft / ransomware | I/D | Client-side encrypted backups, write-only credentials, second provider, weekly restore test | restore job |
+| T20 | Backup theft / ransomware | I/D | Client-side encrypted backups (age / PGP, public keys only on the server), bucket lock, second provider, weekly restore test of dump and WAL-G (ADR-0031) | restore job, PITR drill in CI |
 | T21 | Origin exposure / DDoS | D | No public IP ingress (Tunnel), Cloudflare WAF managed rules, rate rule on checkout/auth | external scan |
 | T22 | SQL injection | T/I | Drizzle parameterized queries; `sql` template only with bound params; Semgrep rule against `sql.raw` with input | Semgrep |
+| T23 | Malicious or huge 3D upload (decompression bomb, parser bug, CPU/memory exhaustion) | D/E | Staff-only upload behind Access; glTF header check; source kept private; optimisation in a worker thread with heap cap, hard timeout and an 8M-triangle source limit; one model at a time; output budgets checked (ADR-0031) | worker unit + integration tests |
+| T24 | Tampered or substituted image at deploy | T/E | Images built once in CI with SBOM, provenance and GitHub artifact attestation; deploy verifies the attestation (repo + `ci.yml` signer) and the server refuses other digests (ADR-0031) | deploy rehearsal |
+| T25 | Backup deletion with a leaked server token (R2 has no write-only tokens) | D | R2 bucket lock 30 days on `db/` and `wal-g/`, second provider (B2 key without delete), heartbeat alerts, weekly restore of dump and WAL-G | restore drill |
 
 ## Residual risks / open items
 - Anything rendered in a browser (3D meshes, images) can be extracted; watermarks and decimation

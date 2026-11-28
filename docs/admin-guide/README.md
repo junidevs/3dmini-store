@@ -188,13 +188,37 @@ błędy płatności), bez technicznych komunikatów.
 
 ## Modele 3D
 
-Wgrywaj pliki `.glb` (glTF 2.0) do 25 MB. Najlepiej odchudzone poleceniem:
+Wgrywaj pliki `.glb` (glTF 2.0) do 25 MB, także prosto z Meshy. Nie musisz ich odchudzać:
+po wgraniu sklep sam robi dwie wersje, zwykle w kilka sekund:
 
-```
-npx @gltf-transform/cli optimize model.glb model-opt.glb --compress meshopt --texture-compress webp --texture-size 2048
-```
+- **komputer**: do 300 tys. trójkątów, tekstury 2K;
+- **telefon**: do 60 tys. trójkątów, tekstury 1K.
 
-Cel to 1-3 MB. Podgląd 3D w zakładce „Media i model 3D” pokazuje model zaraz po wgraniu.
+W tym czasie przy pliku widać „optymalizacja...”, a strona sama się odświeża. Potem pojawia się
+raport, np. „Oryginał 1,43 mln trójkątów → komputer 300 tys., telefon 60 tys.”. Klienci widzą
+model dopiero po optymalizacji. Oryginał zostaje w prywatnym magazynie i nigdy nie jest
+publiczny.
+
+Jeśli plik zostanie **odrzucony**, przy pliku jest powód, np. „plik nie zawiera siatki
+trójkątów” (sama chmura punktów) albo „model ma ponad 8 mln trójkątów”. Popraw plik i wgraj go
+ponownie.
+
+## Kopie zapasowe
+
+Robią się same, nic nie musisz klikać:
+
+- **Baza danych** (zamówienia, klienci, produkty) jest kopiowana na bieżąco: w razie awarii
+  tracimy najwyżej ostatnie 5 minut. Co noc o 2:30 powstaje też pełna kopia i osobny zrzut bazy
+  u drugiego dostawcy (Backblaze).
+- **Zdjęcia i modele 3D** są w Cloudflare R2 i co noc kopiują się do Backblaze.
+- Kopie są zaszyfrowane. Klucze do odszyfrowania są tylko w Twoim menedżerze haseł i w
+  GitHubie, nigdy na serwerze. Przez 30 dni nikt nie może ich usunąć, nawet z dostępem do
+  serwera.
+- **Co tydzień** (poniedziałek rano) GitHub sam odtwarza najnowszą kopię na próbnym serwerze i
+  sprawdza dane.
+
+Jeśli kopia się nie uda albo test odtworzenia nie przejdzie, dostaniesz powiadomienie z Better
+Stack (e-mail i aplikacja). Co wtedy zrobić: `docs/runbooks/backups.md`.
 
 ## Strona produktu i atmosfera
 

@@ -1,7 +1,7 @@
 # Runbook: restore from backup
 
-Targets (ADR-0017): RPO <= 24 h with nightly dumps (<= 5 min once WAL-G archiving is enabled),
-RTO <= 2 h. Backups: `infra/deploy/backup.sh` (cron 02:30 Europe/Warsaw, installed by
+Targets (ADR-0017, ADR-0031): RPO <= 5 min with WAL-G (24 h if only the nightly dump is
+usable), RTO <= 2 h. The whole backup process is described in `backups.md`. Backups: `infra/deploy/backup.sh` (cron 02:30 Europe/Warsaw, installed by
 cloud-init) -> `pg_dump -Fc` -> `age` -> R2 (+ Backblaze B2 copy). The private age key is **not**
 on the server: it lives in the owner's password manager and in the GitHub secret
 `AGE_SECRET_KEY` used by the restore drill.
@@ -14,7 +14,21 @@ queries (migrations, settings, catalog, orders, audit hash chain). A failed dril
 workflow. Locally (dumps the running Docker stack first): `bash scripts/restore-drill.sh`.
 CI runs the same drill on every push against the freshly seeded stack.
 
-## Real restore
+## Real restore, point in time (WAL-G, preferred)
+
+1. Maintenance mode ON; stop api, worker, web, admin (step 2 below).
+2. Start a restore server from the production image on a NEW volume, with `env/walg.env` and the
+   private PGP key as `WALG_PGP_KEY` (from the password manager, only for the incident):
+   `wal-g backup-fetch "$PGDATA" LATEST`, then in `postgresql.auto.conf`
+   `restore_command = 'wal-g wal-fetch %f %p'` and, to stop just before the incident,
+   `recovery_target_time = '<timestamp with zone>'` + `recovery_target_action = 'promote'`;
+   `touch "$PGDATA/recovery.signal"`; start. `scripts/walg-restore-drill.sh` does the same.
+3. Verify: `bash scripts/restore-drill.sh <dump of the restored server>` prints only `ok` lines.
+4. Point `compose.prod.yaml` at the restored volume (or dump it and `pg_restore` into the
+   production database as in the dump procedure), start everything, maintenance mode OFF.
+5. Stripe gap after the target time: step 7 below.
+
+## Real restore from the nightly dump
 
 1. Freeze writes: admin -> Flagi -> `maintenance.mode` ON (checkout refuses new orders).
 2. On the VPS: `cd /opt/3dmini && docker compose -f compose.prod.yaml stop api worker web admin`.

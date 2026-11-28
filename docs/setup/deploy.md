@@ -26,9 +26,18 @@
 Note: PRs opened by release-please with `GITHUB_TOKEN` do not trigger CI by GitHub design; run
 CI on them with "Re-run" or close/reopen, or give release-please a fine-grained PAT later.
 
-## 2. Terraform (manual apply, owner)
+## 2. Terraform (owner approves every apply)
 
-State lives in Cloudflare R2. Create the bucket `3dmini-terraform-state` once by hand, then:
+State lives in Cloudflare R2. Create the bucket `3dmini-terraform-state` once by hand. After the
+first bootstrap from a laptop (below), applies run only through the workflow "Terraform"
+(`workflow_dispatch`, input `apply=<stack>`): it plans and applies in the `production`
+environment, so set **required reviewers** on that environment (you approve each apply). A
+nightly run plans every stack and fails on drift (changes made by hand in a dashboard).
+Secrets: `TF_STATE_ACCESS_KEY_ID`, `TF_STATE_SECRET_ACCESS_KEY`, `TF_STATE_ENDPOINT`,
+`TF_VARS_JSON` (`{"cloudflare": {...}, "monitoring": {...}}`), `CLOUDFLARE_API_TOKEN`,
+`HCLOUD_TOKEN`, `TF_GITHUB_TOKEN`, `BETTERUPTIME_API_TOKEN`; variable `TF_PLAN_ENABLED=true`.
+
+Bootstrap (once, from a laptop):
 
 ```bash
 cp infra/terraform/backend.hcl.example infra/terraform/backend.hcl   # fill the account id
@@ -40,26 +49,37 @@ terraform plan && terraform apply
 
 Order: `github` (import the repo first: `terraform import github_repository.repo 3dmini-store`),
 `hetzner` (verify server type price/stock first, ADR-0004), `cloudflare` (set the registrar
-name servers to output `zone_name_servers`). Variables per stack are in `variables.tf`; keep
-them in a git-ignored `terraform.auto.tfvars`.
+name servers to output `zone_name_servers`), `monitoring` (Better Stack monitors and
+heartbeats; outputs `backup_heartbeat_url`, `restore_drill_heartbeat_url`). Variables per stack
+are in `variables.tf`; keep them in a git-ignored `terraform.auto.tfvars`.
 
 ## 3. VPS preparation (once)
 
 1. `ssh` through Access: `cloudflared access ssh --hostname ssh.<apex>` (or break-glass IP).
 2. As `deploy` in `/opt/3dmini`: create `deploy.env` and `env/*.env` from
-   `infra/deploy/*.example` (all values from Terraform outputs or `openssl rand`).
+   `infra/deploy/*.example` (all values from Terraform outputs or `openssl rand`): `app.env`
+   (incl. R2 media bucket: `STORAGE_DRIVER=s3`, `S3_*`), `api.env`, `worker.env`, `web.env`,
+   `admin.env`, `postgres.env`, `walg.env`, `backup.env`, `cloudflared.env`; plus
+   `env/walg-public.asc` (see section 6). `chmod 600 env/*`.
 3. `docker login ghcr.io` with a read-only package token of the organization.
+4. Fresh database volume: the production PostgreSQL image is Debian-based (WAL-G needs glibc).
+   Never reuse a data directory created by the Alpine image (different collation library).
 
 ## 4. Enable automatic deploys
 
 Set repository secrets in the `production` environment: `DEPLOY_SSH_PRIVATE_KEY`,
 `DEPLOY_SSH_KNOWN_HOSTS`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` (Terraform output of
 the deploy service token); variables `DEPLOY_SSH_HOSTNAME=ssh.<apex>` and `DEPLOY_ENABLED=true`.
-From then on every green CI run on main deploys: pull -> migrate -> up -> health check ->
-automatic rollback to the previous tag on failure (`infra/deploy/deploy.sh`).
+From then on every green CI run on main deploys the images CI tested: the workflow verifies
+each image's GitHub attestation (built by `ci.yml` of this repository) and passes the digests;
+`deploy.sh` refuses pulled images with another digest, migrates, replaces api, web and admin
+start-first (no downtime), recreates the worker, checks health and rolls back to the previous
+tag on failure (`infra/deploy/deploy.sh`). PostgreSQL restarts only when `POSTGRES_IMAGE_TAG`
+in `deploy.env` changes.
 
-Production refuses to boot while required env values are missing or `[XXXXX]`, and the admin
-API refuses `ADMIN_AUTH_MODE=dev` when `APP_ENV=production`.
+Every service validates its env at boot (ADR-0031: `@t3-oss/env-core` / `env-nextjs`) and refuses
+to start in production with missing or `[XXXXX]` values, http URLs, test Stripe keys, local
+storage or `ADMIN_AUTH_MODE=dev`; the failed health check then rolls the deploy back.
 
 ## 5. Payments, invoices, analytics (switch on with credentials)
 
@@ -81,22 +101,28 @@ API refuses `ADMIN_AUTH_MODE=dev` when `APP_ENV=production`.
 
 ## 6. Backups and restore drill
 
-1. Create an age key pair on your laptop: `age-keygen -o backup-key.txt`. Store the private key
-   in the password manager and as the GitHub secret `AGE_SECRET_KEY`; put the public key
-   (`age1...`) into `/opt/3dmini/env/backup.env` (`AGE_RECIPIENT`).
-2. On the VPS as `deploy`: `rclone config` with write-only R2 (and B2) credentials, names as in
-   `infra/deploy/env/backup.env.example`. Cron from cloud-init runs `backup.sh` at 02:30.
-3. Run once by hand: `bash /opt/3dmini/backup.sh`, then the workflow "Restore drill" (secrets
+The full process (layers, keys, retention, restores) is in `docs/runbooks/backups.md`. Setup:
+
+1. Keys on your laptop: `age-keygen -o backup-key.txt` (dumps) and a PGP key for WAL-G
+   (`gpg --quick-gen-key "3dmini backups" rsa4096 encr never`, then
+   `gpg --armor --export` / `--export-secret-keys`). Private keys go to the password manager and
+   the GitHub secrets `AGE_SECRET_KEY` and `WALG_PGP_PRIVATE_KEY`; the public ones to the VPS:
+   `AGE_RECIPIENT` in `env/backup.env` and the file `env/walg-public.asc`.
+2. R2 tokens: WAL-G (`env/walg.env`, Object Read & Write on the backups bucket), rclone remotes
+   as in `infra/deploy/env/backup.env.example` (B2 application key: writeFiles + listFiles only).
+3. `BACKUP_HEARTBEAT_URL` in `env/backup.env` and the secret `RESTORE_DRILL_HEARTBEAT_URL` from
+   the Terraform `monitoring` outputs.
+4. Run once by hand: `bash /opt/3dmini/backup.sh`, then the workflow "Restore drill" (secrets
    `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` - read-only token, `R2_ENDPOINT`, `R2_BUCKET`;
-   variable `BACKUPS_ENABLED=true`). It must be green before the first real order.
+   variable `BACKUPS_ENABLED=true`). Both drills must be green before the first real order.
 
 ## 7. 3D asset pipeline
 
-Workflow "Asset pipeline" (manual): upload the source GLB to the private bucket, run the workflow
-with `source_key` and `asset_id`; it publishes `models/<asset_id>/high.glb` and `low.glb` to the
-media bucket after the budget check. Secrets `R2_ASSETS_ACCESS_KEY_ID`,
-`R2_ASSETS_SECRET_ACCESS_KEY`, `R2_BUCKET_PRIVATE`, `R2_BUCKET_MEDIA`; variable
-`ASSETS_ENABLED=true`.
+Uploading a GLB in the admin is enough: the source is stored privately and the worker optimises
+it into a desktop (300k triangles, 2K textures) and a phone variant (60k, 1K) within seconds
+(ADR-0031). The manual workflow "Asset pipeline" remains for KTX2 / USDZ / turntable renders:
+secrets `R2_ASSETS_ACCESS_KEY_ID`, `R2_ASSETS_SECRET_ACCESS_KEY`, `R2_BUCKET_PRIVATE`,
+`R2_BUCKET_MEDIA`; variable `ASSETS_ENABLED=true`.
 
 ## 8. Before launch
 

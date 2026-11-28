@@ -1,6 +1,6 @@
 # ADR-0017: Backups and restore testing
 
-- Status: Accepted (must run before the first real order)
+- Status: Accepted (must run before the first real order); implemented and amended by ADR-0031
 - Date: 2026-11-23
 
 ## Decision

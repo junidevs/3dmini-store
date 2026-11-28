@@ -41,7 +41,9 @@ If any of these files is missing, stop and tell the owner instead of guessing.
 | Cost-attack drill / restore drill | `node scripts/cost-drill.mjs` / `bash scripts/restore-drill.sh` |
 | Drop load test (staging) | `k6 run load/k6-drop.js` |
 | Install | `corepack enable && pnpm install` |
-| Lint + typecheck + unit tests | `pnpm verify:quick` |
+| Lint + typecheck + unit tests + module boundaries | `pnpm verify:quick` |
+| Module boundaries only (table ownership ratchet) | `pnpm check:boundaries` |
+| Point-in-time recovery drill (WAL-G, Docker) | `bash scripts/pitr-drill.sh` |
 | Integration tests (needs Docker) | `pnpm test:integration` |
 | Build everything | `pnpm build` |
 | Storefront without backend (MSW mocks) | `pnpm dev:mock` |
@@ -67,7 +69,8 @@ Modular monolith, Turborepo + pnpm, TypeScript 6 strict, Node 24 (ADR-0003).
 | `packages/blocks` | Server-driven page block renderers |
 | `packages/mocks` | MSW handlers + fixtures recorded from the real api (component tests, `dev:mock`) |
 | `packages/observability` | pino options with PII redaction, OpenTelemetry bootstrap |
-| `infra/terraform` | GitHub, Cloudflare, Hetzner stacks (state in R2) |
+| `packages/storage` | StoragePort: local filesystem and S3/R2 adapters (api + worker) |
+| `infra/terraform` | GitHub, Cloudflare, Hetzner, monitoring (Better Stack) stacks (state in R2) |
 | `infra/deploy` | Production compose + deploy script (run by `.github/workflows/deploy.yml`) |
 | `docs/` | ADRs, architecture, security, design, setup, runbooks, admin guide |
 
@@ -75,7 +78,8 @@ Request path: browser -> Cloudflare -> Tunnel -> Next.js -> `/api/*` -> api (pri
 
 ## Pointers
 
-- Decisions: `docs/adr/` (0001-0030). Data model: `docs/architecture/erd.md`.
+- Decisions: `docs/adr/` (0001-0031). Data model: `docs/architecture/erd.md`.
+- Module ownership: `docs/architecture/modules.md`. Backups: `docs/runbooks/backups.md`.
 - Threat model: `docs/security/threat-model.md`; pentest checklist, cost drill: `docs/security/`.
 - Compliance register: `docs/compliance.md`. Runbooks: `docs/runbooks/`.
 - Agent skills: `.agents/skills/` (linked to `.claude/skills`, `.cursor/skills`); subagents and

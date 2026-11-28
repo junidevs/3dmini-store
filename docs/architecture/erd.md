@@ -86,7 +86,11 @@ erDiagram
     int height
     text alt_pl
     text alt_en
-    bool is_placeholder }
+    bool is_placeholder
+    text status "processing|ready|failed (ADR-0031)"
+    text source_key "private original"
+    text low_url "phone variant"
+    jsonb processing "triangles and bytes report" }
   product_media { uuid product_id PK "[F]"
     uuid media_id PK
     int position }
