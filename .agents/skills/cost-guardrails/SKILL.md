@@ -1,6 +1,6 @@
 ---
 name: cost-guardrails
-description: Cost caps and budget monitoring (ADR-0018).
+description: 'Limits that stop a feature from creating unbounded cost (ADR-0018). Use when adding an endpoint, job, e-mail, upload or paid integration that anonymous users can trigger.'
 ---
 
 # cost-guardrails

@@ -1,6 +1,6 @@
 ---
 name: cost-reviewer
-description: Checks that a change cannot create unbounded cost (ADR-0018).
+description: 'Checks that a change cannot create unbounded cost (ADR-0018).'
 tools: Read, Grep, Glob, Bash
 ---
 

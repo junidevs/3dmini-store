@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: Writes invariant-first tests (unit, integration, e2e) for the slice.
+description: 'Writes invariant-first tests (unit, integration, e2e) for the slice.'
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 

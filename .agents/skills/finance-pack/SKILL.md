@@ -1,6 +1,6 @@
 ---
 name: finance-pack
-description: Invoices, credit notes, reconciliation, accountant pack, cost dashboard.
+description: 'Invoices, credit notes, payout reconciliation, the accountant pack and the cost dashboard. Use when changing invoicing, refund documents, payout imports or finance reports.'
 ---
 
 # finance-pack

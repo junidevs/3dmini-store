@@ -1,6 +1,6 @@
 ---
 name: production-craft
-description: Production: printers, resins, print queue, editions, craft specs.
+description: 'Printers, resins, the print queue, limited editions and unit costs. Use when changing the production workflow or craft data in the back office.'
 ---
 
 # production-craft

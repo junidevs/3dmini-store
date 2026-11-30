@@ -1,6 +1,6 @@
 ---
 name: analytics-events
-description: Typed analytics taxonomy, consent, attribution.
+description: 'Typed analytics events, cookie consent and attribution. Use when adding or changing a tracked event, GA4 or PostHog code, the consent banner or UTM handling.'
 ---
 
 # analytics-events

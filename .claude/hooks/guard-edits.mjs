@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PreToolUse hook (MASTER_PROMPT <agent_setup>): blocks edits to applied migrations and .env files.
+// PreToolUse hook: blocks edits to applied migrations and .env files.
 import { readFileSync } from 'node:fs';
 
 const input = JSON.parse(readFileSync(0, 'utf8'));

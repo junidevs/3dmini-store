@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Reviews a diff for OWASP ASVS L2 issues: IDOR, price tampering, auth, CSP, uploads, secrets.
+description: 'Reviews a diff for OWASP ASVS L2 issues: IDOR, price tampering, auth, CSP, uploads, secrets.'
 tools: Read, Grep, Glob, Bash
 ---
 

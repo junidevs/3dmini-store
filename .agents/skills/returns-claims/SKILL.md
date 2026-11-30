@@ -1,6 +1,6 @@
 ---
 name: returns-claims
-description: Withdrawal function, claims with evidence, spare parts, help wizard.
+description: 'Withdrawals, claims with photo evidence and the order help wizard. Use when changing returns, complaints, refund eligibility or order help.'
 ---
 
 # returns-claims
@@ -9,5 +9,5 @@ description: Withdrawal function, claims with evidence, spare parts, help wizard
   e-mail to both addresses. Wording awaits the lawyer.
 - Claims: daily code (`ShopService.claimCode`), photos re-encoded and private, EXIF signal, risk
   score; a person decides (`decideClaim`).
-- Help wizard: `resolveHelp()` in `commerce/launch.ts`, UI `apps/web/src/components/order-help.tsx`.
+- Help wizard: `resolveHelp()` in `packages/contracts/src/commerce/launch.ts`, UI `apps/web/src/components/order-help.tsx`.
 - Runbook: `docs/runbooks/fraudulent-claims.md`.

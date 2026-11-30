@@ -1,6 +1,6 @@
 ---
 name: stripe-checkout
-description: Payments through the PaymentPort: Stripe hosted Checkout, webhooks, refunds, simulator.
+description: 'Stripe Checkout, webhooks, refunds and the local payment simulator. Use when changing payments, webhook handling, refunds or the payment port.'
 ---
 
 # stripe-checkout

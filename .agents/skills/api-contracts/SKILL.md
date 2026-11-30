@@ -1,6 +1,6 @@
 ---
 name: api-contracts
-description: Zod contracts, NestJS controllers, problem+json, OpenAPI.
+description: 'Zod contracts, NestJS controllers, problem+json errors and OpenAPI. Use when adding or changing an API endpoint, its input or output, or an error code.'
 ---
 
 # api-contracts

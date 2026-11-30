@@ -3,18 +3,16 @@
 3dmini - e-commerce platform for 3D-printed resin miniatures (EU at launch, PL first).
 Built by an AI coding agent with a human owner. Codename `3dmini`; brand name is `[TBD]`.
 
-## Read first, at the start of every session
+## Read first
 
-1. `docs/MASTER_PROMPT.md` - project inputs, rules, architecture, phases and STOP gates.
-   Highest authority in this repository.
-2. `docs/SPEC.md` - feature scope with priorities [P0] / [P1] / [P2].
-3. `docs/PLAN.md` - current phase, slice status and the next step.
-
-If any of these files is missing, stop and tell the owner instead of guessing.
+1. `docs/SPEC.md` - feature scope with priorities [P0] / [P1] / [P2].
+2. `docs/architecture/modules.md` - bounded contexts and who owns which table.
+3. The ADRs in `docs/adr/` that touch your change; they explain why things are as they are.
+4. The nested `AGENTS.md` of the app or package you edit.
 
 ## Golden rules
 
-- Follow the phases and slices in `docs/PLAN.md`; one vertical slice per session, then STOP.
+- One vertical slice per change: contract, migration, API, UI and tests together.
 - Money: integer minor units + currency (`Money` in `packages/contracts`). Never floats. Prices
   and totals are computed on the server only (Semgrep rule `no-client-price-fields`).
 - PostgreSQL is the only source of truth; jobs go through pg-boss in the same transaction;
@@ -25,10 +23,10 @@ If any of these files is missing, stop and tell the owner instead of guessing.
 - Verify before claiming: run the commands and report the results.
 - Never edit an applied migration; add a new one (`pnpm db:generate`).
 - Conventional Commits on every commit (`feat(scope): ...`), enforced by commitlint + lefthook.
-- Before ending a session: update `docs/PLAN.md` and write decisions to `docs/adr/NNNN-*.md`.
-- Talk to the owner in Polish. Code, comments and technical docs in English;
-  `docs/admin-guide/` in Polish.
-- `docs/MASTER_PROMPT.md` `<project_inputs>` is owner-editable only.
+- Write architectural decisions to `docs/adr/NNNN-*.md` (next free number).
+- Code, comments and technical docs in English; the admin UI and `docs/admin-guide/` in Polish.
+- Never commit third-party images, models or fonts without a licence that allows it
+  (`THIRD_PARTY_NOTICES.md`), and never commit data from a local database.
 
 ## Commands
 
@@ -59,8 +57,8 @@ Modular monolith, Turborepo + pnpm, TypeScript 6 strict, Node 24 (ADR-0003).
 
 | Path | What |
 | --- | --- |
-| `apps/web` | Storefront, Next.js 16 App Router (RSC), next-intl (pl default, `/en`), CSP nonce in `src/proxy.ts`, `/api/*` route handler proxy to the api |
-| `apps/admin` | Admin, Next.js 16, behind Cloudflare Access (read-only in Phase 2) |
+| `apps/web` | Storefront, Next.js 16 App Router (RSC), next-intl (pl default, `/en`), CSP nonce in `apps/web/src/proxy.ts`, `/api/*` route handler proxy to the api |
+| `apps/admin` | Admin back office, Next.js 16, Polish UI, behind Cloudflare Access |
 | `apps/api` | NestJS 12 on Fastify, `/v1`, Zod validation via Standard Schema, problem+json |
 | `apps/worker` | NestJS standalone: pg-boss, outbox relay, consumers, schedules |
 | `packages/contracts` | Zod schemas: Money, markets, settings registry, page blocks, DTOs, events |
@@ -78,7 +76,7 @@ Request path: browser -> Cloudflare -> Tunnel -> Next.js -> `/api/*` -> api (pri
 
 ## Pointers
 
-- Decisions: `docs/adr/` (0001-0031). Data model: `docs/architecture/erd.md`.
+- Decisions: `docs/adr/`. Data model: `docs/architecture/erd.md`.
 - Module ownership: `docs/architecture/modules.md`. Backups: `docs/runbooks/backups.md`.
 - Threat model: `docs/security/threat-model.md`; pentest checklist, cost drill: `docs/security/`.
 - Compliance register: `docs/compliance.md`. Runbooks: `docs/runbooks/`.

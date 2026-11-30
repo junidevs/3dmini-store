@@ -1,6 +1,6 @@
 ---
 name: mcp-tools
-description: MCP tools for the P1 support agent.
+description: 'Rules for the planned support-agent MCP tools. Use when designing or adding a tool that an AI agent can call.'
 ---
 
 # mcp-tools

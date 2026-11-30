@@ -1,6 +1,6 @@
 ---
 name: db-migration-reviewer
-description: Reviews schema and migration changes: expand/contract, money columns, indexes.
+description: 'Reviews schema and migration changes: expand/contract, money columns, indexes.'
 tools: Read, Grep, Glob, Bash
 ---
 

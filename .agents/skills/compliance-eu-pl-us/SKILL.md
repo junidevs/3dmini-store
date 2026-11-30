@@ -1,6 +1,6 @@
 ---
 name: compliance-eu-pl-us
-description: EU/PL compliance register and legal UI rules.
+description: 'EU and Polish consumer-law requirements for the shop UI and data. Use when touching checkout wording, withdrawals, price history, cookies, product safety, packaging, tax or invoices.'
 ---
 
 # compliance-eu-pl-us

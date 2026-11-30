@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: ElevenLabs-style minimal design: tokens, Geist, light/dark.
+description: 'Design tokens, typography, light and dark mode and accessibility rules. Use when building or changing any storefront or admin UI.'
 ---
 
 # design-system

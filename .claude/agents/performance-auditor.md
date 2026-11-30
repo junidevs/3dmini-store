@@ -1,6 +1,6 @@
 ---
 name: performance-auditor
-description: Audits web performance budgets: LCP, INP, CLS, JS size, 3D chunk.
+description: 'Audits web performance budgets: LCP, INP, CLS, JS size, 3D chunk.'
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: Run every check and report
+description: 'Run every check and report'
 ---
 
 Run in order and report each result verbatim: `pnpm format:check`, `pnpm verify:quick`,

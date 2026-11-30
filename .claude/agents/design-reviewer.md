@@ -1,6 +1,6 @@
 ---
 name: design-reviewer
-description: Checks UI changes against DESIGN.md: tokens, Geist, light/dark, accessibility.
+description: 'Checks UI changes against DESIGN.md: tokens, Geist, light/dark, accessibility.'
 tools: Read, Grep, Glob, Bash
 ---
 

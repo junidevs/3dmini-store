@@ -1,5 +1,5 @@
 ---
-description: Update the threat model for a change
+description: 'Update the threat model for a change'
 ---
 
 Read docs/security/threat-model.md and the current diff. For $ARGUMENTS list new assets, entry

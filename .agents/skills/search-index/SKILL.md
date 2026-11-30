@@ -1,6 +1,6 @@
 ---
 name: search-index
-description: Client-side search index and search UX.
+description: 'The client-side product search index and search UX. Use when changing search, synonyms, suggestions or the index payload.'
 ---
 
 # search-index

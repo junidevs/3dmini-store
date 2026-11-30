@@ -1,6 +1,6 @@
 ---
 name: money-pricing
-description: Money, VAT and pricing rules: integer minor units, server-side totals, Omnibus.
+description: 'Money, VAT, discounts and Omnibus price rules. Use when code calculates, stores, parses or displays a price, total, tax or discount.'
 ---
 
 # money-pricing
@@ -11,5 +11,5 @@ description: Money, VAT and pricing rules: integer minor units, server-side tota
 - VAT: gross prices, VAT split per line with `vatRateBp`; regime from setting `tax.regime`.
 - Omnibus: every price change writes `price_history`; reductions show the lowest 30-day price.
 - Parse admin money input with `parseMoneyInput()`; CSV amounts with `parseAmountMinor()`.
-- Tests: `packages/contracts/src/money.test.ts`, `commerce/commerce.test.ts` (add cases for every
+- Tests: `packages/contracts/src/money.test.ts`, `packages/contracts/src/commerce/commerce.test.ts` (add cases for every
   rounding change).

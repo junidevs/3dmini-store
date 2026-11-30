@@ -1,5 +1,5 @@
 ---
-description: Review cost exposure of the current change
+description: 'Review cost exposure of the current change'
 ---
 
 Use the cost-reviewer agent on the current diff, then run `node scripts/cost-drill.mjs` against

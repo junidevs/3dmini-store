@@ -1,6 +1,6 @@
 ---
 name: sdui-blocks-themes
-description: Server-driven page blocks and category themes.
+description: 'Server-driven page blocks and category themes. Use when adding a page block, editing the page builder or changing theme tokens.'
 ---
 
 # sdui-blocks-themes
