@@ -1,6 +1,7 @@
 {
   "name": "@3dmini/contracts",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Zod schemas shared by all apps: Money, DTOs, events, settings registry, page blocks.",

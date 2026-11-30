@@ -414,7 +414,7 @@ export type HelpResolution =
   | { kind: 'eta'; etaFrom: string | null; etaTo: string | null }
   | { kind: 'ticket'; reason: string };
 
-/** Automatic resolution before a ticket (Steam-style order help, MASTER_PROMPT <support>). */
+/** Automatic resolution before a ticket (Steam-style order help). */
 export function resolveHelp(
   problem: HelpProblem,
   order: {

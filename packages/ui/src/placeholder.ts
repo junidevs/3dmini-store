@@ -1,5 +1,5 @@
 /**
- * Neutral placeholder image (MASTER_PROMPT <placeholder_content>): tile colour, slot label and
+ * Neutral placeholder image: tile colour, slot label and
  * size, with a transparent background so the themed tile colour (light/dark) shows through.
  * Returned as SVG text by the apps' /media/placeholder route. The label is escaped and
  * truncated, so a crafted URL cannot inject markup.

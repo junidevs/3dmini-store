@@ -10,7 +10,7 @@ try {
   console.warn('lefthook install failed - run `pnpm exec lefthook install` manually');
 }
 
-// One source of truth for Claude Code and Cursor (MASTER_PROMPT <agent_setup>):
+// One source of truth for Claude Code and Cursor:
 // .agents/skills is linked as .claude/skills and .cursor/skills (junctions on Windows).
 for (const link of ['.claude/skills', '.cursor/skills']) {
   try {

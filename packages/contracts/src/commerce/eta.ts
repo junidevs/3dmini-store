@@ -1,5 +1,5 @@
 /**
- * Delivery ETA engine (MASTER_PROMPT <shipping_and_delivery>): lead time in business days +
+ * Delivery ETA engine: lead time in business days +
  * daily cut-off + carrier transit days, skipping weekends and Polish public holidays.
  * Dates are calendar dates in Europe/Warsaw (YYYY-MM-DD).
  */

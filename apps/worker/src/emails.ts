@@ -2,8 +2,7 @@ import { type Currency, formatMoney } from '@3dmini/contracts';
 
 /**
  * Transactional email templates (PL/EN). Plain, accessible HTML + text alternative; no tracking
- * pixels; every order email links to the order page with the withdrawal button
- * (MASTER_PROMPT <returns_and_claims>).
+ * pixels; every order email links to the order page with the withdrawal button.
  */
 export type Locale = 'pl' | 'en';
 

@@ -23,7 +23,7 @@ type Params = Promise<{ locale: AppLocale; slug: string }>;
 
 const SITE = env.APP_URL;
 
-/** schema.org Product + Offer per variant (MASTER_PROMPT <seo_and_analytics>). */
+/** schema.org Product + Offer per variant. */
 function productJsonLd(product: Awaited<ReturnType<typeof api.product>>, locale: AppLocale) {
   const url = `${SITE}${hrefFor(locale, 'product', product.slug)}`;
   return {

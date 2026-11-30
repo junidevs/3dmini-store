@@ -63,7 +63,7 @@ export function clientIp(req: FastifyRequest): string {
 
 // -------------------------------------------------------------------------- rate limit
 /**
- * App-level token bucket per IP and route class (MASTER_PROMPT abuse protection). In-memory:
+ * App-level token bucket per IP and route class (abuse protection). In-memory:
  * one api process per VPS; Cloudflare's rate rule is the first line.
  */
 export const RATE_LIMIT = 'rate-limit';
@@ -106,7 +106,7 @@ export class RateLimitGuard implements CanActivate {
   }
 }
 
-/** Cloudflare Turnstile (MASTER_PROMPT: sign-in, reserve, checkout, claims, contact). */
+/** Cloudflare Turnstile (sign-in, reserve, checkout, claims, contact). */
 export async function verifyTurnstile(
   env: ApiEnv,
   token: string | undefined,

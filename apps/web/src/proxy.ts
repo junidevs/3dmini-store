@@ -6,7 +6,7 @@ import { env } from './env';
 const handleI18nRouting = createMiddleware(routing);
 
 /**
- * Per-request CSP nonce (MASTER_PROMPT <security>, Next.js 16 proxy.ts) + next-intl routing.
+ * Per-request CSP nonce (Next.js 16 proxy.ts) + next-intl routing.
  * The nonce and CSP are set on the request headers before next-intl runs; next-intl copies
  * request headers into its rewrite, so Next.js can apply the nonce while rendering.
  * Stripe origins are allowed for the hosted Checkout redirect; GTM / GA4 / PostHog only when set.

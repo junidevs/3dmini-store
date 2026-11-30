@@ -12,7 +12,7 @@ interface Reply {
   body: string;
 }
 
-/** Canned replies for tickets (MASTER_PROMPT <support>). */
+/** Canned replies for tickets. */
 export default async function RepliesPage() {
   await connection();
   const replies = await adminGet<Reply[]>('/canned-replies');

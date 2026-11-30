@@ -73,3 +73,6 @@ backend.hcl
 /.claude/skills
 /.cursor/skills
 /.lighthouseci/
+
+# Local 3D sources and design references (large or third-party files are never committed)
+/docs/design/references/

@@ -7,7 +7,7 @@
 ## Context
 
 After ADR-0025 the local product covered the main purchase flow, but several P0 items from
-SPEC.md / MASTER_PROMPT were missing: waitlists and wishlist, passkeys, saved addresses, GDPR
+SPEC.md were missing: waitlists and wishlist, passkeys, saved addresses, GDPR
 self-service, the real payment adapter, reconciliation, production catalogs and print queue,
 packaging/EPR, CSV import/export, schedules, cost dashboard, analytics with consent, Merchant
 feed, AR, the asset pipeline and the S11 hardening (k6, restore drill, pentest checklist,

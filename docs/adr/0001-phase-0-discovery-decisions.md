@@ -1,12 +1,12 @@
 # ADR-0001: Phase 0 discovery decisions
 
-- Status: Accepted; decisions 4 and 10 amended by [ADR-0002](0002-amend-vat-regime-and-country-selection.md)
+- Status: Accepted; decisions 4 and 10 amended by [ADR-0002](0002-amend-vat-regime-and-country-selection.md), decision 7 superseded by [ADR-0032](0032-open-source-release.md)
 - Date: 2026-11-22
 - Deciders: owner, AI agent (lead engineer)
 
 ## Context
 
-Phase 0 of `docs/MASTER_PROMPT.md` requires at most 10 questions to the owner, each with a
+Phase 0 of the project brief (private, not in this repository) requires at most 10 questions to the owner, each with a
 recommended default, limited to decisions that are ambiguous and expensive to reverse.
 The owner answered all ten on 2026-11-22. This ADR records the answers so later sessions and
 Phase 1 ADRs can rely on them. Values the owner has not provided stay `[TBD]` / `[XXXXX]`.
@@ -41,8 +41,8 @@ Phase 1 ADRs can rely on them. Values the owner has not provided stay `[TBD]` / 
 7. **GitHub.** Private repository in a GitHub organization on the Team plan.
    *Rationale:* branch protection and rulesets on private repositories need a paid plan; an
    organization makes adding a second developer simple.
-8. **Design references.** The owner delivered 7 PNG references to `docs/design/references/`
-   during Phase 0 (2026-11-22). Phase 1 writes `docs/design/DESIGN.md` from them. The
+8. **Design references.** The owner delivered 7 PNG references (third-party work, not part of
+   this repository) during Phase 0 (2026-11-22). Phase 1 writes `docs/design/DESIGN.md` from them. The
    references are third-party sites and templates, used for inspiration only: no logos,
    brand assets or proprietary fonts are copied, and the nearest OFL equivalents are chosen
    instead. First reading (Phase 1 refines it):
@@ -78,7 +78,7 @@ Phase 1 ADRs can rely on them. Values the owner has not provided stay `[TBD]` / 
   - it tracks year-to-date sales against the art. 113 limit and the EU-wide 10,000 EUR
     distance-sales threshold;
   - it raises admin alerts before either is reached.
-  Open tax questions are listed for the accountant in `docs/PLAN.md`.
+  Open tax questions go to the accountant.
 - Invoices for exempt sales are issued as "zw" invoices through Fakturownia. B2B reverse charge
   for intra-EU sales stays behind the VIES check and depends on the seller's VAT-UE status. The
   accountant must confirm this.

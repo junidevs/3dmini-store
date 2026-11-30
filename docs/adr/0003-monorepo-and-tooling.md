@@ -4,7 +4,7 @@
 - Date: 2026-11-23
 
 ## Context
-MASTER_PROMPT fixes a TypeScript modular monolith (Next.js web + admin, NestJS api + worker) in
+The project brief fixes a TypeScript modular monolith (Next.js web + admin, NestJS api + worker) in
 one repository. The owner chose the tooling on 2026-11-23. Versions were resolved with
 `pnpm view <pkg> version` on 2026-11-23.
 

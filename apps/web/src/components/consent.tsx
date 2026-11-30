@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 /**
- * Consent manager (MASTER_PROMPT <seo_and_analytics>: consent first). Stores the choice in a
+ * Consent manager (consent first). Stores the choice in a
  * first-party cookie; GA4 / PostHog load only when it is "all" (Consent Mode v2 default denied).
  * Locally no analytics keys are configured, so nothing is loaded either way.
  */

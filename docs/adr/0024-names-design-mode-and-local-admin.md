@@ -5,7 +5,7 @@
 - Deciders: owner, AI agent
 
 ## Context
-After the Phase 2 STOP the owner answered the open questions from PLAN.md.
+After the Phase 2 STOP the owner answered the open questions.
 
 ## Decision
 1. **Names.** GitHub organization, repository and customer-facing brand are `3dmini-store`.
@@ -26,8 +26,5 @@ After the Phase 2 STOP the owner answered the open questions from PLAN.md.
    (`DEPLOY_ENABLED=false`).
 
 ## Consequences
-- `<project_inputs>` in MASTER_PROMPT still says `[TBD]` for BRAND_NAME/DOMAINS/org: it is
-  owner-editable, so the agent proposes the change and the owner applies it (or grants
-  permission).
 - Existing local databases keep the old `owner@3dmini.local` staff row; `docker compose down -v`
   reseeds with `seed@admin`.

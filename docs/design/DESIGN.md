@@ -1,8 +1,8 @@
 # DESIGN
 
-Design system for the storefront and admin. Built from the references in
-`docs/design/references/` (inspiration only - no logos, brand assets or proprietary fonts are
-copied). Tokens live in `packages/ui/src/styles/tokens.css` (Tailwind v4 `@theme`); category
+Design system for the storefront and admin. Informed by public
+references named below (inspiration only: no logos, brand assets, images or proprietary fonts
+are copied, and the reference images are not part of this repository). Tokens live in `packages/ui/src/styles/tokens.css` (Tailwind v4 `@theme`); category
 themes override a whitelisted subset at runtime (ADR-0014).
 
 **The miniatures are the hero.** Photography/renders sit on a background of the same tone,

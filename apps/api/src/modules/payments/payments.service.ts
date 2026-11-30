@@ -125,7 +125,7 @@ export class PaymentsService {
 
   /**
    * Applies a verified event exactly once: event.id goes into processed_webhook_events in the
-   * same transaction as the state change (MASTER_PROMPT <inventory_orders_integrity>).
+   * same transaction as the state change.
    */
   async apply(event: Stripe.Event): Promise<'processed' | 'duplicate' | 'ignored'> {
     return this.db.db.transaction(async (tx) => {

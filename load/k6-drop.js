@@ -1,4 +1,4 @@
-// k6 drop load test (MASTER_PROMPT <testing_and_quality>, P0 hardening). Simulates a limited
+// k6 drop load test (P0 hardening). Simulates a limited
 // drop: many visitors open the product, add to cart and try to check out at the same moment.
 // Invariants: no 5xx, p95 latency within budget, and the API never oversells (checked after the
 // run with `SELECT on_hand, reserved FROM inventory_levels` - reserved <= on_hand, on_hand >= 0).

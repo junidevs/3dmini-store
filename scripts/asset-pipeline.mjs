@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 3D asset pipeline (MASTER_PROMPT <three_d_experience>, ADR-0012), run in GitHub Actions
+// 3D asset pipeline (ADR-0012), run in GitHub Actions
 // (.github/workflows/asset-pipeline.yml) or locally:
 //   node scripts/asset-pipeline.mjs <source.glb> <out-dir> [--asset-id <id>]
 // Steps: clean (dedup, prune, weld) -> high LOD (meshopt quantize) -> low LOD (simplify to ~20%)

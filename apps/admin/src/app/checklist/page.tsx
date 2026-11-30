@@ -88,7 +88,7 @@ export default async function ChecklistPage() {
             <Item
               done={false}
               title="Dane firmy: nazwa, NIP, REGON, adres zwrotów"
-              hint="MASTER_PROMPT REGISTRATIONS - wpisywane jako [XXXXX] do czasu uzupełnienia."
+              hint="Dane rejestrowe sklepu - wpisywane jako [XXXXX] do czasu uzupełnienia."
             />
             <Item done={false} title="Rejestracja BDO (opakowania, Polska)" href="/markets" />
             <Item

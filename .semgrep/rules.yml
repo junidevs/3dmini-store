@@ -1,4 +1,4 @@
-# Custom security rules (MASTER_PROMPT <money_pricing_currencies>, threat model T1/T22).
+# Custom security rules (threat model T1/T22).
 rules:
   - id: no-client-price-fields
     message: >-

@@ -1,5 +1,5 @@
 /**
- * Order line state machine (MASTER_PROMPT <inventory_orders_integrity>). Illegal transitions
+ * Order line state machine. Illegal transitions
  * throw; every transition is stored in order_line_events.
  */
 export const LINE_STATUSES = [

@@ -4,7 +4,7 @@
 - Date: 2026-11-23
 
 ## Decision
-Progressive tiers as in MASTER_PROMPT `<three_d_experience>`: poster (always, LCP) -> 360
+Progressive tiers: poster (always, LCP) -> 360
 turntable (no WebGL) -> low LOD GLB -> high LOD GLB. three.js WebGL2 + React Three Fiber with
 `frameloop="demand"`, DPR clamps, PerformanceMonitor downgrade, iOS crash guard through a
 sessionStorage flag, `webglcontextlost` -> turntable. Decoders (meshopt, KTX2/Basis) are

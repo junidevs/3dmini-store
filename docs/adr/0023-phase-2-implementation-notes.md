@@ -43,5 +43,5 @@ here with its reason, so later slices do not undo it by accident.
     `linux/arm64` if an Arm VPS is chosen (QEMU builds cost more Actions minutes).
 
 ## Consequences
-ADR-0003 (source packages) and the placeholder format in MASTER_PROMPT are refined by items 1
-and 6. Follow-ups are listed in `docs/PLAN.md`.
+ADR-0003 (source packages) and the placeholder format are refined by items 1
+and 6.

@@ -22,7 +22,7 @@ import { DB, LOGGER, WORKER_ENV, type WorkerEnv } from './env.js';
  * Cron schedules (pg-boss) and the liveness file used by the Docker healthcheck:
  * - reservation sweeper every minute (ADR-0010 safety net: expired reservations are released,
  *   unpaid orders cancelled, stock never leaks);
- * - outbox cleanup daily; accountant pack on the 1st of every month (MASTER_PROMPT <finance>).
+ * - outbox cleanup daily; accountant pack on the 1st of every month.
  */
 @Injectable()
 export class SchedulesService {

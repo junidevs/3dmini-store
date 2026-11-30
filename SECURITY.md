@@ -2,26 +2,26 @@
 
 ## Reporting a vulnerability
 
-Please do **not** open a public issue. Report privately through GitHub (Security -> Report a
-vulnerability) or by e-mail to `[XXXXX]`. Include steps to reproduce and the affected version or
-commit. You will get an answer within 3 working days; fixes for confirmed issues are released as
-soon as possible and credited if you wish.
+Please do **not** open a public issue. On GitHub, open the **Security** tab and choose **Report a
+vulnerability**. Include the steps to reproduce the problem and the affected commit.
+
+This is a volunteer project under the MIT licence. Reports are read and fixed when time allows,
+with no guaranteed response time and no bug bounty. Only the latest commit on `main` is supported.
 
 ## Scope
 
-The storefront, admin, API, worker and the packages in this repository. Out of scope: findings
-that need a compromised staff account or device, denial of service by volume, and issues in
-third-party services (Stripe, Cloudflare, Better Stack) - report those to the vendor.
+The code in this repository. Please report problems in third-party services or dependencies to
+their maintainers. If you run your own copy, you are responsible for its configuration, keys,
+updates and data.
 
-## What protects production
+## Before you run it in public
 
-- Threat model and checklist: `docs/security/threat-model.md`, `docs/security/`.
-- Every service validates its environment at boot and refuses placeholder or unsafe values in
-  production (ADR-0031). Secrets never live in the repository (`.env*` is blocked by hooks;
-  gitleaks scans the full history in CI).
-- Images are built once in CI with SBOM, provenance and a GitHub artifact attestation; the
-  deploy verifies the attestation and the digests before anything runs on the server.
-- The origin is reachable only through Cloudflare Tunnel; the admin and SSH sit behind
-  Cloudflare Access.
-- Backups are encrypted with public keys only on the server; the R2 bucket lock keeps them
-  undeletable for 30 days (`docs/runbooks/backups.md`).
+- The local setup signs everyone in to the back office as the owner and uses public default
+  passwords. Never expose it to the internet.
+- Set `APP_ENV=production` for every service. They then refuse to start with placeholder values or
+  known unsafe settings such as local admin access.
+- Read the [threat model](docs/security/threat-model.md), work through the
+  [pentest checklist](docs/security/pentest-checklist.md) and test a restore
+  ([backups](docs/runbooks/backups.md)).
+- GitHub Actions logs in a public repository are public. Terraform plans and production restore
+  drills are limited to private repositories for that reason.

@@ -32,5 +32,4 @@ Events are published through the transactional outbox (ADR-0011). Payload schema
 | `finance.invoice_issued` | finance | invoiceId, orderId | notifications |
 | `support.ticket_created` | support | ticketId | SLA timers |
 
-Analytics events (client taxonomy, not outbox) are listed in `packages/contracts/src/analytics`
-and in MASTER_PROMPT `<seo_and_analytics>`.
+Analytics events (client taxonomy, not outbox) are listed in `packages/contracts/src/analytics`.

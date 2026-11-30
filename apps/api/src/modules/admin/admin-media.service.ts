@@ -26,7 +26,7 @@ export function isValidGlb(data: Buffer): boolean {
 }
 
 /**
- * Product media uploads (S1/S2, MASTER_PROMPT <security> uploads): images are decoded and
+ * Product media uploads (S1/S2): images are decoded and
  * re-encoded to WebP (EXIF stripped, size capped, pixel bomb limit); GLB models are accepted
  * only with a valid glTF 2.0 header and stored privately as the source; the worker optimises
  * them into public high / low variants (ADR-0031). Files go to the StoragePort under generated

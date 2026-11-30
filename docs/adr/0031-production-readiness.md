@@ -1,6 +1,6 @@
 # ADR-0031: Production readiness - storage, env, 3D pipeline, backups, delivery, boundaries
 
-- Status: accepted
+- Status: accepted; decision 9 superseded by ADR-0032
 - Date: 2026-11-28
 - Context: owner review "architecture, structure, scalability, pipelines, Terraform, production
   and open source"; the product page froze while orbiting the 3D model
@@ -73,8 +73,8 @@ animated.
   directories use another collation library) and the new env files (`walg.env`, `admin.env`).
 - A local-only demo can no longer run with `APP_ENV=production` (storage must be s3).
 - Owner decisions still open: the licence and copyright holder for the packages, whether the
-  shop itself is ever open-sourced, and a staging environment (MASTER_PROMPT currently says one
-  production environment; a small staging VPS is recommended before real payments).
+  shop itself is ever open-sourced, and a staging environment (ADR-0004
+  plans one production environment; a small staging VPS is recommended before real payments).
 - Deferred: plain-CSS theming of `@3dmini/three` (it still uses Tailwind utility classes and
   the shop tokens; changing it needs a visual comparison), moving the remaining 47 back-office
   and worker writes into their owning contexts, rendering the stage in a worker

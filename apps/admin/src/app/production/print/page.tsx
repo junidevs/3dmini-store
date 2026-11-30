@@ -65,7 +65,7 @@ const MOVE_PL: Record<PrintJobStatus, string> = {
 };
 
 /**
- * Print queue (MASTER_PROMPT <production_and_craft>): plates grouped from order lines, assigned
+ * Print queue: plates grouped from order lines, assigned
  * to a printer and resin. Start moves paid lines to "in production"; resin stock drops when the
  * plate leaves the printer, a low level raises a task.
  */

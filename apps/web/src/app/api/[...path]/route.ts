@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 import { env } from '../../../env';
 
 /**
- * Same-origin proxy /api/* -> api /v1/* on the private network (MASTER_PROMPT <architecture>).
+ * Same-origin proxy /api/* -> api /v1/* on the private network.
  * Implemented as a route handler (not next.config rewrites) so the target is read at runtime.
  * Admin routes are never reachable through the storefront hostname.
  */

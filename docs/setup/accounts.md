@@ -5,7 +5,7 @@ accounts are never committed; they go to GitHub secrets, Terraform variables or 
 
 | Account | Purpose | Env vars / secrets | 2FA | Cost tier | Needed from |
 | --- | --- | --- | --- | --- | --- |
-| GitHub organization (Team plan) | Repo, Actions, GHCR, rulesets | `TF_GITHUB_TOKEN` (Terraform), `GITHUB_TOKEN` (automatic) | yes | Team, per seat | now |
+| GitHub account or organization | Repo, Actions, GHCR, rulesets | `TF_GITHUB_TOKEN` (Terraform), `GITHUB_TOKEN` (automatic) | yes | Team, per seat | now |
 | Cloudflare | DNS, CDN, WAF, Tunnel, Access, R2, Turnstile | `CLOUDFLARE_API_TOKEN` (Terraform/CI only), `TUNNEL_TOKEN`, `CF_ACCESS_*`, `R2_*`, `TURNSTILE_*` | yes | Free (+ R2 free tier) | first deploy |
 | Hetzner Cloud | Production VPS (ADR-0004) | `HCLOUD_TOKEN` (Terraform only) | yes | ~EUR 25-35/month | first deploy |
 | Domain registrar | Apex domain ([TBD]) | name servers from Terraform output | yes | yearly | first deploy |

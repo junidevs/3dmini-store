@@ -1,6 +1,7 @@
 {
   "name": "@3dmini/mocks",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "MSW handlers that mimic the public /v1 API (contracts-validated fixtures, problem+json errors, scenarios) for component tests and API-less frontend dev.",

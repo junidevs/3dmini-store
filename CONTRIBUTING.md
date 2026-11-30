@@ -33,5 +33,7 @@ E2E, Lighthouse and both restore drills). CI on pull requests from forks has no 
 
 ## Licence
 
-Packages that carry a `LICENSE` file are MIT. The shop application itself is not licensed for
-reuse yet; see the owner's decision in `docs/adr/0031-production-readiness.md`.
+The whole repository is [MIT](LICENSE). By contributing you agree that your contribution is
+released under the same licence. Only add images, models, fonts or code that you are allowed to
+share, and list redistributed files in `THIRD_PARTY_NOTICES.md`. Do not add data recorded from
+your own shop or database.

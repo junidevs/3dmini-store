@@ -2,31 +2,40 @@
 
 ## 1. First push (CI starts automatically)
 
-1. Create the GitHub organization `3dmini-store` (Team plan) and an **empty private** repository `3dmini-store`
-   (no README, no licence - the history already exists locally).
+1. Create an **empty** repository on GitHub (no README, no licence: both are in the history).
 2. Push:
    ```bash
-   git remote add origin git@github.com:3dmini-store/3dmini-store.git
+   git remote add origin git@github.com:<owner>/<repository>.git
    git push -u origin main
    ```
 3. These workflows run on the push with no secrets at all:
-   - **CI** - Verify (format, lint, typecheck, unit + integration tests, build, OpenAPI
-     freshness), Docker stack smoke test (`docker compose up --build` + `scripts/smoke.sh`),
-     Publish images to `ghcr.io/3dmini-store/3dmini-{migrate,api,worker,web,admin}` (main only).
+   - **CI** - quality and integration tests; on main it publishes
+     `ghcr.io/<owner>/3dmini-{migrate,api,worker,web,admin,postgres}` with attestations, then
+     runs the Docker stack tests on those images. Attestations need a public repository (or
+     GitHub Enterprise Cloud), so on other private plans the image job fails.
    - **Security** - gitleaks, osv-scanner, Semgrep (also weekly on Monday).
    - **Release** - release-please opens a release PR with the next version and CHANGELOG.md.
-   - **Terraform** - fmt + validate of all three stacks (when `infra/terraform` changes).
+   - **Terraform** - fmt + validate of all four stacks (when `infra/terraform` changes).
    - **Deploy** - skipped until `DEPLOY_ENABLED=true`.
 4. Repository settings needed once (or let the Terraform `github` stack set them):
    - Settings -> Actions -> General -> Workflow permissions: "Read repository contents" and
      "Allow GitHub Actions to create and approve pull requests" (release-please).
-   - Organization billing: Actions spending limit 0 (ADR-0018).
+   - Settings -> Advanced Security (or Code security): enable private vulnerability
+     reporting, secret scanning and push protection.
+   - Settings -> Rules: protect `main` (pull request, required CI and Security checks).
+   - Settings -> Actions: require approval for workflows from all outside contributors.
+   - Billing: Actions spending limit 0 (ADR-0018).
    - Install the Renovate GitHub App for the repository.
 
 Note: PRs opened by release-please with `GITHUB_TOKEN` do not trigger CI by GitHub design; run
 CI on them with "Re-run" or close/reopen, or give release-please a fine-grained PAT later.
 
 ## 2. Terraform (owner approves every apply)
+
+**Private repository only.** Plans print staff e-mails and server addresses, and Actions logs
+of a public repository are public, so plan, drift and apply are skipped there (ADR-0032). The
+same applies to the restore drill workflow in section 6. Run them from a private copy, and
+set `visibility` in `infra/terraform/github` for the repository you manage.
 
 State lives in Cloudflare R2. Create the bucket `3dmini-terraform-state` once by hand. After the
 first bootstrap from a laptop (below), applies run only through the workflow "Terraform"

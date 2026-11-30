@@ -14,7 +14,7 @@ import { createPlaceholderGlb } from './placeholder-model.js';
 import * as s from './schema/index.js';
 
 /**
- * Demo store seed (MASTER_PROMPT <placeholder_content>). Idempotent: reference data is inserted
+ * Demo store seed. Idempotent: reference data is inserted
  * with ON CONFLICT DO NOTHING (admin edits are never overwritten) and demo content is created
  * only when the catalog is empty. Every content row is marked is_placeholder = true.
  */

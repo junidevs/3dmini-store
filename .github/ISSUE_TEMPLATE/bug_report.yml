@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please report security problems privately (see SECURITY.md), not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. docker compose up --build
+        2. Open ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Commit, operating system and browser
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (remove keys and personal data first)
+      render: text

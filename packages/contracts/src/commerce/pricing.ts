@@ -2,7 +2,7 @@ import { allocateProportionally, divRoundHalfEven } from '../money.js';
 import type { Currency } from '../money.js';
 
 /**
- * Pure pricing engine (ADR-0020, MASTER_PROMPT zero-trust pricing). Inputs come from the
+ * Pure pricing engine (ADR-0020, zero-trust pricing). Inputs come from the
  * database only (catalog prices, settings, coupon rows); the client sends ids and quantities.
  * EU B2C: unit prices are gross. VAT is computed per line on the discounted line total.
  */

@@ -1,4 +1,4 @@
-/** Typed analytics taxonomy (MASTER_PROMPT <seo_and_analytics>). Sent only after consent. */
+/** Typed analytics taxonomy. Sent only after consent. */
 export const ANALYTICS_EVENTS = [
   'product_view',
   '3d_model_interact',

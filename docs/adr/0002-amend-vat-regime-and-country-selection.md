@@ -21,7 +21,7 @@ After approving Phase 0 the owner changed one answer and clarified another:
    other value of the `tax_regime` platform setting, and switching needs no code change.
    Threshold monitoring (art. 113 limit, EU 10,000 EUR distance-sales threshold) stays, because
    it decides when OSS registration becomes necessary once other EU countries are enabled.
-   `VAT_STATUS` in `<project_inputs>` stays `[XXXXX]` until the owner states the actual
+   `VAT_STATUS` stays `[XXXXX]` until the owner states the actual
    registration.
 2. **Country selector in the header drives the currency.**
    - The storefront header has a country selector. The currency is derived from the country
@@ -41,7 +41,7 @@ After approving Phase 0 the owner changed one answer and clarified another:
 - Pricing engine: one code path. `exempt` = VAT rate 0 with the "zw" legal basis on invoices;
   `vat_active` = gross price includes VAT, net and VAT are derived (rounding in the pricing ADR).
 - Omnibus price history is per currency, so a market switch never mixes histories.
-- Accountant questions in `docs/PLAN.md` are updated: VAT-active registration date, JPK_V7,
+- Questions for the accountant: VAT-active registration date, JPK_V7,
   and when OSS is needed.
 - Static-shell caching: the price island varies by the `market` cookie; the static shell does
   not contain prices.

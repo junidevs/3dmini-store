@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cost-attack drill (MASTER_PROMPT <security>, S11 hardening): bursts against the endpoints that
+// Cost-attack drill (S11 hardening): bursts against the endpoints that
 // cost money or e-mail quota and checks that the app answers 429 (rate limit) before the burst
 // ends, and that uploads / bodies above the caps are refused. Run against local or staging only.
 //   node scripts/cost-drill.mjs        (WEB=http://localhost:3000)

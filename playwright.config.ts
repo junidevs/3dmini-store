@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Browser E2E + accessibility (MASTER_PROMPT <testing_and_quality>) against the running Docker
+ * Browser E2E + accessibility against the running Docker
  * stack (`docker compose up --build`). WebKit covers functionality only, not 3D performance.
  */
 export default defineConfig({

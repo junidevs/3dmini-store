@@ -566,7 +566,7 @@ export class AdminLaunchService {
   /**
    * Imports a payout report (Stripe payout CSV or carrier COD report, normalised columns:
    * order_number,type,gross,fee) and matches every row against what the shop expects.
-   * Mismatches become admin tasks (MASTER_PROMPT <finance>).
+   * Mismatches become admin tasks.
    */
   async importPayout(
     input: {

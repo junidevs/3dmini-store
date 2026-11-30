@@ -7,7 +7,7 @@ import { sha256 } from './http.js';
 import { ProblemException } from './problem.js';
 
 /**
- * Idempotency-Key for payment/order/refund/claim mutations (MASTER_PROMPT): the key + scope
+ * Idempotency-Key for payment/order/refund/claim mutations: the key + scope
  * + request hash is stored; a replay returns the stored response, a different payload -> 422,
  * a request still in flight -> 409.
  */

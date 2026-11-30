@@ -38,7 +38,7 @@ export function formatEnvIssues(
 }
 
 /**
- * Validates process env at boot (MASTER_PROMPT <docs_env_and_git>, ADR-0031). With
+ * Validates process env at boot (ADR-0031). With
  * APP_ENV=production any value still equal to [XXXXX] is refused, so a half-configured deploy
  * never starts. Error messages name the variable but never echo its value.
  */

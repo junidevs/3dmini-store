@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Restore drill (ADR-0017, MASTER_PROMPT <infrastructure_and_cost>): restores a pg_dump into a
+# Restore drill (ADR-0017): restores a pg_dump into a
 # throwaway PostgreSQL container and runs sanity queries. Exit code != 0 = drill failed.
 #   bash scripts/restore-drill.sh                 # dumps the local Docker stack, then restores
 #   bash scripts/restore-drill.sh path/to.dump    # restores an existing (decrypted) dump

@@ -1,6 +1,7 @@
 {
   "name": "@3dmini/observability",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "OpenTelemetry bootstrap and pino logger options with PII redaction (ADR-0019).",

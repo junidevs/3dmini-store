@@ -167,7 +167,7 @@ export function DropCountdown({ at }: { at: string }) {
 }
 
 /**
- * AR without extra libraries (MASTER_PROMPT <three_d_experience>): iOS Quick Look with USDZ
+ * AR without extra libraries: iOS Quick Look with USDZ
  * (rel="ar"), Android Scene Viewer intent with the GLB; true size uses resizable=false.
  */
 export function ArButtons({

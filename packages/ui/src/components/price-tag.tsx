@@ -14,7 +14,7 @@ export interface PriceTagProps {
 
 /**
  * Price with Omnibus note: a reduced price always shows the lowest price of the previous
- * 30 days (MASTER_PROMPT <money_pricing_currencies>). Amounts come from the server only.
+ * 30 days. Amounts come from the server only.
  */
 export function PriceTag({
   current,

@@ -1,4 +1,4 @@
-// Conventional Commits; scope = bounded context or package (MASTER_PROMPT <docs_env_and_git>).
+// Conventional Commits; scope = bounded context or package.
 export default {
   extends: ['@commitlint/config-conventional'],
   rules: {

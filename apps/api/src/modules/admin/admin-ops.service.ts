@@ -348,7 +348,7 @@ export class AdminOpsService {
     });
   }
 
-  /** Refunds only from admin, owner role, audited (MASTER_PROMPT <payments>). */
+  /** Refunds only from admin, owner role, audited. */
   async refund(orderId: string, amountMinor: number, reason: string, actor: string) {
     return this.db.transaction(async (tx) => {
       await tx.execute(sql`select id from orders where id = ${orderId} for update`);
@@ -499,7 +499,7 @@ export class AdminOpsService {
       .limit(200);
   }
 
-  /** A human always decides (MASTER_PROMPT evidence rule 6). */
+  /** A human always decides (evidence rule 6). */
   async decideClaim(
     id: string,
     decision: 'approved' | 'rejected',
@@ -710,7 +710,7 @@ export class AdminOpsService {
     });
   }
 
-  /** Monthly accountant pack data (MASTER_PROMPT <finance>): sales by currency/country/VAT rate. */
+  /** Monthly accountant pack data: sales by currency/country/VAT rate. */
   async financeReport(month: string) {
     const from = new Date(`${month}-01T00:00:00Z`);
     const to = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));

@@ -12,7 +12,7 @@ const esc = (s: string) =>
   );
 
 /**
- * Google Merchant Center product feed (free listings, MASTER_PROMPT <seo_and_analytics>):
+ * Google Merchant Center product feed (free listings):
  * RSS 2.0 with the g: namespace, Polish storefront, PLN prices computed by the API.
  * Placeholder (demo) products are never listed.
  */

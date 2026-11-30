@@ -393,7 +393,7 @@ export class ShopController {
   }
 
   /**
-   * Claim photos (MASTER_PROMPT evidence rules): EXIF presence is recorded as a fraud signal
+   * Claim photos (evidence rules): EXIF presence is recorded as a fraud signal
    * before re-encoding strips metadata; stored in the private area, never publicly served.
    */
   @Post('orders/:number/claims/:claimId/photos')

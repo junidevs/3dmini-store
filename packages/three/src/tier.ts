@@ -1,5 +1,5 @@
 /**
- * Device tiering for the 3D viewer (ADR-0012, MASTER_PROMPT <three_d_experience>).
+ * Device tiering for the 3D viewer (ADR-0012).
  * 0 = poster only, 1 = poster + manual 3D (weak device / Save-Data / slow network),
  * 2 = 3D on demand at low DPR, 3 = 3D with full quality.
  * iOS Safari exposes neither navigator.connection nor deviceMemory, so screen size and the

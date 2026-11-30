@@ -4,7 +4,7 @@ import { ANALYTICS_EVENTS, ATTRIBUTION_KEYS, type AnalyticsEvent } from '@3dmini
 import { useEffect } from 'react';
 
 /**
- * Consent-gated analytics (MASTER_PROMPT <seo_and_analytics>): consent manager first, then
+ * Consent-gated analytics: consent manager first, then
  * Google tags with Consent Mode v2 (defaults denied; analytics_storage granted only after the
  * analytics consent, ad_* stay denied - the banner has no marketing category) and PostHog EU
  * through its public capture API (no SDK, no session replay).

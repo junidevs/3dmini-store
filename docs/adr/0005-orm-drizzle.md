@@ -10,7 +10,7 @@ they are applied. Migrations follow expand/contract so the previous image keeps 
 deploy.
 
 ## Alternatives
-- Prisma: the `latest` npm tag is the 8.0 release candidate (MASTER_PROMPT warning); less direct
+- Prisma: the `latest` npm tag is the 8.0 release candidate; less direct
   control over `FOR UPDATE SKIP LOCKED` and conditional updates used by reservations and outbox.
 - Drizzle 1.0 beta: not stable yet; upgrade when 1.0 ships.
 

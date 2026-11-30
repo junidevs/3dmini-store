@@ -40,7 +40,7 @@ const PROVIDER_PL: Record<string, string> = {
 };
 
 /**
- * Reconciliation (MASTER_PROMPT <finance>): Stripe payout reports and carrier COD payout reports
+ * Reconciliation: Stripe payout reports and carrier COD payout reports
  * matched against what each order should bring. Mismatches become tasks.
  */
 export default async function ReconciliationPage() {

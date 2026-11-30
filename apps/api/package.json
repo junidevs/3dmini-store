@@ -1,6 +1,7 @@
 {
   "name": "@3dmini/api",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "NestJS HTTP API /v1 (Fastify).",

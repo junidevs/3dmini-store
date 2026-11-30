@@ -42,7 +42,7 @@ pnpm dev
 
 The api and worker `dev` scripts run the compiled output with `node --watch`; run
 `pnpm --filter @3dmini/api exec tsc -p tsconfig.build.json --watch` in a second terminal to
-recompile on save. (A faster SWC-based dev loop is a follow-up in PLAN.md.)
+recompile on save.
 
 ## Option C - storefront without a backend (MSW mocks)
 

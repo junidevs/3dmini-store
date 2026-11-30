@@ -9,7 +9,7 @@ import { track } from './analytics';
 import type { OrderDto } from './order-view';
 
 /**
- * Order help wizard (MASTER_PROMPT <support>, Steam-style): pick the problem, get the automatic
+ * Order help wizard (Steam-style): pick the problem, get the automatic
  * resolution (tracking, cancel, withdrawal, claim, spare part, invoice); only then a ticket.
  */
 export function OrderHelp({

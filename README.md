@@ -1,41 +1,148 @@
 # 3dmini-store
 
-Shop platform for 3D-printed resin miniatures: Next.js storefront and admin, NestJS API and
-worker, PostgreSQL, all in one Docker Compose stack.
+An open-source shop platform for 3D-printed miniatures: a storefront with an interactive 3D
+product stage, a back office, an API and a background worker. One command starts all of it
+locally, with no accounts or keys.
 
-## Quick start (one command)
+![Product page with the 3D stage in dark mode](docs/assets/product-dark.png)
 
-Requirements: Docker Desktop (or Docker Engine with Compose v2).
+<details>
+<summary>More screenshots</summary>
+
+![Product page in light mode](docs/assets/product-light.png)
+![Home page](docs/assets/home-light.png)
+
+</details>
+
+The screenshots show demo content: the figure is a generated placeholder model, and product photos
+are placeholders.
+
+## What is inside
+
+- **3D product stage.** Upload a GLB and the worker produces a desktop version (up to 300k
+  triangles) and a phone version (up to 60k). The viewer has five light setups, raw resin and
+  wireframe views, AR links and a tested limit on idle CPU use.
+- **Stock that cannot be oversold.** Checkout reserves stock with conditional updates, and
+  reservations expire. Concurrency tests cover limited drops.
+- **Prices calculated on the server.** Money is stored as integer minor units. The shop handles VAT,
+  coupons and the EU rule to show the lowest price of the last 30 days.
+- **Reliable side effects.** Events go through a transactional outbox to idempotent consumers, with
+  PostgreSQL as both the database and the job queue.
+- **Full order lifecycle.** Guest checkout, passkeys, order tracking, withdrawals, claims with
+  photos, reviews from verified buyers and support tickets.
+- **Back office (in Polish).** Catalogue, page builder, orders, production queue, packaging,
+  reconciliation, reports and an audit log.
+- **Operations as code.** Terraform, signed container images, start-first deploys with rollback, and
+  encrypted backups with restore drills.
+
+## Quick start
+
+You need Docker with Compose v2.
 
 ```bash
 docker compose up --build
 ```
 
-| Service | URL |
+| Service | Address |
 | --- | --- |
 | Storefront | http://localhost:3000 (English: http://localhost:3000/en) |
-| Admin | http://localhost:3001 |
-| API | http://localhost:4000/v1/health/ready |
-| Mailpit (local inbox) | http://localhost:58025 |
+| Back office | http://localhost:3001 |
+| API health check | http://localhost:4000/v1/health/ready |
+| Mailpit (catches all e-mail) | http://localhost:58025 |
 | PostgreSQL | `postgres://app:app@localhost:55432/app` |
 
-The `migrate` service applies migrations and seeds a demo store (4 categories, 10 products,
-placeholder images, PL/EN lorem ipsum) before the apps start. No external accounts or keys are
-needed locally. Ports can be changed in a `.env` file (see `.env.example`).
+The first start applies the migrations and adds demo products. Payments use a local simulator.
+Anyone who can open the local back office is signed in as the owner, so **do not expose this setup
+to the internet**. To start again with an empty database, run `docker compose down -v`.
 
-Check everything works: `bash scripts/smoke.sh`, then a full purchase: `node scripts/e2e-flow.mjs`
-(67 steps), browser tests with accessibility checks: `pnpm test:e2e --project=chromium` (first
-`pnpm exec playwright install chromium`), rate-limit drill: `node scripts/cost-drill.mjs`,
-backup restore drill: `bash scripts/restore-drill.sh`. Reset the database: `docker compose down -v`.
-
-## Development
+To run only the storefront on recorded data, without Docker (needs Node.js 24):
 
 ```bash
-corepack enable
-pnpm install
-pnpm verify:quick          # lint + typecheck + unit tests
-pnpm test:integration      # PostgreSQL via Testcontainers (needs Docker)
+corepack enable && pnpm install
+pnpm dev:mock
 ```
 
-More: [docs/setup/local-dev.md](docs/setup/local-dev.md). Architecture and decisions:
-[docs/README.md](docs/README.md). Agent instructions: [AGENTS.md](AGENTS.md).
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser --> Web["Storefront<br/>Next.js"]
+  Staff --> Admin["Back office<br/>Next.js"]
+  Web --> API["API<br/>NestJS + Fastify"]
+  Admin --> API
+  API --> DB[("PostgreSQL<br/>data, outbox, jobs")]
+  Worker["Worker<br/>NestJS + pg-boss"] --> DB
+  API --> Files[("Files<br/>local disk or S3 / R2")]
+  Worker --> Files
+  Worker --> Mail["E-mail, invoices"]
+  API --> Pay["Stripe or simulator"]
+```
+
+It is a modular monolith written in strict TypeScript, in a pnpm and Turborepo workspace. Each table
+has one owning module. A check in CI fails on new writes across module boundaries and tracks the 47
+that still exist.
+
+| Path | Contents |
+| --- | --- |
+| `apps/web`, `apps/admin` | Storefront and back office (Next.js 16, React 19, Tailwind CSS 4) |
+| `apps/api`, `apps/worker` | API and background jobs (NestJS 12) |
+| `packages/three` | 3D product stage (React Three Fiber) |
+| `packages/storage` | File storage for a local disk or S3 / Cloudflare R2 |
+| `packages/contracts`, `packages/db` | Zod schemas and pricing rules; Drizzle schema and migrations |
+| `packages/ui`, `packages/blocks`, `packages/mocks` | UI components, page blocks, API mocks |
+| `infra` | Terraform and production deployment |
+
+Start with [module ownership](docs/architecture/modules.md), the
+[architecture decisions](docs/adr/) and the [threat model](docs/security/threat-model.md). All
+documentation is listed in [docs/README.md](docs/README.md).
+
+## Tests
+
+```bash
+pnpm verify:quick                 # lint, types, unit tests, module boundaries
+pnpm test:integration             # PostgreSQL and an S3 emulator (needs Docker)
+
+# With the Docker stack running:
+bash scripts/smoke.sh
+node scripts/e2e-flow.mjs         # a complete purchase through the API
+pnpm exec playwright install chromium
+pnpm test:e2e --project=chromium  # browser, accessibility and 3D performance tests
+
+bash scripts/pitr-drill.sh        # database backup and point-in-time restore
+```
+
+## Working with AI agents
+
+The project was built by an AI coding agent working with a human owner, and the setup is part of the
+repository:
+
+- [AGENTS.md](AGENTS.md) holds the rules and the project map, with a shorter guide for each app.
+- [.agents/skills](.agents/skills) has 21 short skills that say when to use them and how to check the
+  result. `pnpm install` links them for Claude Code and Cursor.
+- [.claude](.claude) has review subagents, commands, and hooks that block edits to migrations and
+  `.env` files. Its stop hook runs `pnpm verify:quick` at the end of each turn.
+
+## Project status
+
+This is a working reference project, not a finished product:
+
+- It has not run in production. Cloudflare, R2, Backblaze, Better Stack, live Stripe and the
+  invoicing service have not been tested with real accounts. Shipping labels come from a fake
+  adapter.
+- 3D performance is tested without a graphics card, so check it on your own devices.
+- The legal texts are placeholders. The consumer-law and tax features target Poland and the EU and
+  **are not legal or tax advice**. Have them reviewed before you sell anything.
+- The packages are not published to npm.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report
+vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## Licence
+
+[MIT](LICENSE) © 2026 junidevs. You can use, change and sell this software, including commercially,
+as long as you keep the copyright and licence notice. It is provided **"as is", without warranty**,
+and the author is not liable for any problems that come from using it; the licence has the exact
+terms. Bundled fonts and the Draco decoder have
+[their own licences](THIRD_PARTY_NOTICES.md).
