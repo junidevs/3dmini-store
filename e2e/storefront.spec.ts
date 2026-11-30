@@ -172,14 +172,13 @@ test('3D stage stays idle and leak-free while orbiting', async ({ page, browserN
   page.on('response', (r) => {
     if (r.url().endsWith('.glb')) glbs.push(r.url());
   });
-  await page.goto('/produkt/dragon-bale');
+  // A seeded product (packages/db/src/seed.ts): it exists in every environment, CI included.
+  const response = await page.goto('/produkt/smok-skalny');
+  expect(response?.status(), 'the seeded product page').toBe(200);
   await acceptCookies(page);
   const canvas = page.locator('figure canvas');
-  const hasWebgl = await canvas
-    .waitFor({ timeout: 20_000 })
-    .then(() => true)
-    .catch(() => false);
-  test.skip(!hasWebgl, 'no WebGL in this browser build');
+  // No WebGL or no model is a failure, never a skip: a skipped budget test looks like a pass.
+  await expect(canvas, 'the 3D stage starts by itself on desktop').toBeVisible({ timeout: 30_000 });
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
@@ -193,7 +192,8 @@ test('3D stage stays idle and leak-free while orbiting', async ({ page, browserN
   };
   await page.waitForTimeout(4000); // model in, framing done, degrade ladder settled
   // Only optimised variants are public (worker output under products/, never private/).
-  expect(glbs.length).toBeGreaterThan(0);
+  expect(glbs.length, 'a model was downloaded').toBeGreaterThan(0);
+  await expect(canvas, 'the stage did not fall back to the poster').toBeVisible();
   for (const url of glbs) expect(url).not.toContain('/private/');
   const before = await metrics();
   await page.waitForTimeout(4000);

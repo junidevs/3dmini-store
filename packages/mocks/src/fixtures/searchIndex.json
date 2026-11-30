@@ -24,16 +24,6 @@
         "poster": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg"
       },
       {
-        "id": "278f71c3-46da-4941-96d0-774cdc9e634f",
-        "slug": "dragon-bale",
-        "name": "Dragon Bale",
-        "category": "Średniowiecze",
-        "type": "single",
-        "availability": "in_stock",
-        "priceMinor": 50000,
-        "poster": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp"
-      },
-      {
         "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
         "slug": "rycerz-konny-zestaw",
         "name": "Rycerz konny - zestaw",
@@ -138,16 +128,6 @@
         "availability": "in_stock",
         "priceMinor": 3920,
         "poster": "/media/placeholder/1600x2000/Longbow%20archer%20-%20poster.svg"
-      },
-      {
-        "id": "278f71c3-46da-4941-96d0-774cdc9e634f",
-        "slug": "dragon-bale",
-        "name": "Dragon Bale",
-        "category": "Medieval",
-        "type": "single",
-        "availability": "in_stock",
-        "priceMinor": 50000,
-        "poster": "/api/media/products/278f71c3-46da-4941-96d0-774cdc9e634f/605756da-c147-482f-8860-42b7b7d07e6b.webp"
       },
       {
         "id": "12a7e54b-49b1-48f1-a409-fc91e84c333b",
