@@ -1,5 +1,5 @@
 # Cloudflare (Free plan): zone, DNS, Tunnel, Access (admin + SSH), R2 buckets, Turnstile, one
-# rate-limit rule (ADR-0001 #2, ADR-0004, MASTER_PROMPT <security>). Provider v5 schema.
+# rate-limit rule (ADR-0001 #2, ADR-0004). Provider v5 schema.
 
 terraform {
   required_version = ">= 1.15.0"

@@ -4,6 +4,8 @@
 # - apply: manual (workflow_dispatch, one stack), runs in the `production` environment, so the
 #   owner approves it in GitHub; the plan that is applied is the one shown in the same run;
 # - drift: nightly plan of every stack; any change made outside Terraform fails the run.
+# Plans print staff e-mails and server addresses, and Actions logs of a public repository are
+# public: plan, drift and apply only run in a private repository (validate runs everywhere).
 # Secrets: TF_STATE_ACCESS_KEY_ID, TF_STATE_SECRET_ACCESS_KEY, TF_STATE_ENDPOINT, TF_VARS_JSON,
 # CLOUDFLARE_API_TOKEN, HCLOUD_TOKEN, TF_GITHUB_TOKEN, BETTERUPTIME_API_TOKEN
 # (docs/setup/deploy.md). Never run `apply` from a laptop: state and audit live here.
@@ -66,7 +68,7 @@ jobs:
     # validate is skipped on schedule: a skipped dependency must not skip the drift check.
     if: >-
       !cancelled() && needs.validate.result != 'failure' &&
-      vars.TF_PLAN_ENABLED == 'true' &&
+      vars.TF_PLAN_ENABLED == 'true' && github.event.repository.private == true &&
       (github.event_name == 'pull_request' || github.event_name == 'schedule')
     needs: [validate]
     runs-on: ubuntu-24.04
@@ -120,7 +122,8 @@ jobs:
 
   apply:
     name: Terraform apply (${{ inputs.apply }})
-    if: github.event_name == 'workflow_dispatch' && inputs.apply != 'none'
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.apply != 'none' && github.event.repository.private == true
     needs: [validate]
     runs-on: ubuntu-24.04
     timeout-minutes: 30

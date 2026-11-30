@@ -1,4 +1,4 @@
-# Monitoring (MASTER_PROMPT <observability>, ADR-0019, ADR-0031): Better Stack Uptime monitors for
+# Monitoring (ADR-0019, ADR-0031): Better Stack Uptime monitors for
 # the public endpoints and heartbeats for the jobs whose silence is the failure (nightly
 # backups, weekly restore drill). Free plan: 10 monitors, 10 heartbeats, 3-minute checks.
 # Token from BETTERUPTIME_API_TOKEN (Better Stack -> Settings -> API tokens), CI/Terraform only.

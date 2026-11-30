@@ -1,0 +1,9 @@
+# gitleaks configuration (Security workflow). Default rules plus one reviewed exception: the
+# fake Stripe key of the offline webhook test (apps/api/src/payments.int.test.ts).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake Stripe key used by the offline webhook integration test"
+regexTarget = "match"
+regexes = ['''sk_test_integration''']

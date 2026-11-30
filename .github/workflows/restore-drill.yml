@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   drill:
-    if: vars.BACKUPS_ENABLED == 'true'
+    # Logs show row counts and the last order time: never run in a public repository.
+    if: vars.BACKUPS_ENABLED == 'true' && github.event.repository.private == true
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: production

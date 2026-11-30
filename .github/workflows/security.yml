@@ -1,4 +1,4 @@
-# Security gates (MASTER_PROMPT <security>): secrets (gitleaks), dependency vulnerabilities
+# Security gates: secrets (gitleaks), dependency vulnerabilities
 # (osv-scanner, reviewed exceptions in osv-scanner.toml) and SAST (Semgrep registry rules +
 # custom rules in .semgrep/). Tools run as pinned container images. CodeQL is not used: it needs
 # a paid GitHub code-security licence on private repositories.

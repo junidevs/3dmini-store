@@ -1,9 +1,11 @@
-# Deploy to the production VPS after CI passed on main (MASTER_PROMPT <infrastructure_and_cost>).
+# Deploy to the production VPS after CI passed on main.
 # Disabled until the owner sets the repository variable DEPLOY_ENABLED=true and the secrets
 # listed in docs/setup/deploy.md (Cloudflare Access service token, SSH key, host).
 # The VPS has no public SSH: the connection goes through Cloudflare Tunnel + Access.
 name: Deploy
 
+# `branches: [main]` matches the head branch NAME, so a fork branch called main would match
+# too: the job condition also requires a push event from this repository.
 on:
   workflow_run:
     workflows: [CI]
@@ -28,7 +30,10 @@ jobs:
   deploy:
     if: >-
       vars.DEPLOY_ENABLED == 'true' &&
-      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production

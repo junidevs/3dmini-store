@@ -1,4 +1,4 @@
-# GitHub repository settings as code (MASTER_PROMPT <infrastructure_and_cost>, ADR-0001 #7).
+# GitHub repository settings as code (ADR-0001 #7).
 # The repository is created by the owner first (to push the code); import it before the first
 # apply:  terraform import github_repository.repo 3dmini-store   (see docs/setup/deploy.md)
 
@@ -20,8 +20,8 @@ provider "github" {
 
 resource "github_repository" "repo" {
   name                        = var.repository_name
-  description                 = "3D printed resin miniatures shop"
-  visibility                  = "private"
+  description                 = "E-commerce platform for 3D-printed miniatures: Next.js, NestJS, PostgreSQL, React Three Fiber"
+  visibility                  = "public"
   has_issues                  = true
   has_projects                = false
   has_wiki                    = false
@@ -51,7 +51,7 @@ resource "github_repository_dependabot_security_updates" "repo" {
   enabled    = false # Renovate owns dependency PRs (renovate.json); alerts stay on.
 }
 
-# Branch protection for main (rulesets need the Team plan on private repositories).
+# Branch protection for main (rulesets are free on public repositories).
 resource "github_repository_ruleset" "main" {
   name        = "main"
   repository  = github_repository.repo.name

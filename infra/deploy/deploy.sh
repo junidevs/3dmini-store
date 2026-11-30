@@ -53,7 +53,8 @@ wait_healthy() {
     sleep 3
   done
   log "container ${id:0:12} is ${state}"
-  docker logs --tail 30 "${id}" || true
+  # Application logs stay on the server: this output goes to the (public) Actions log.
+  docker logs --tail 200 "${id}" > "last-failed-${id:0:12}.log" 2>&1 || true
   return 1
 }
 
