@@ -1,32 +1,40 @@
-<div align="center">
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="" width="96" height="96">
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-  <img src="docs/assets/logo-light.svg" alt="" width="96" height="96">
-</picture>
+<h1 align="center">3dmini-store</h1>
 
-# 3dmini-store
+<p align="center">
+  <strong>An open-source shop for 3D-printed miniatures, with an interactive 3D product stage.</strong>
+</p>
 
-**An open-source shop for 3D-printed miniatures, with an interactive 3D product stage.**
+<p align="center">
+  A storefront, a back office, an API and a background worker in one TypeScript monorepo. Prices
+  are calculated on the server, stock cannot be oversold, and one command starts the whole stack
+  locally with no accounts or keys.
+</p>
 
-A storefront, a back office, an API and a background worker in one TypeScript monorepo. Prices are
-calculated on the server, stock cannot be oversold, and one command starts the whole stack locally
-with no accounts or keys.
+<p align="center">
+  <a href="https://github.com/junidevs/3dmini-store/actions/workflows/ci.yml"><img src="https://github.com/junidevs/3dmini-store/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/junidevs/3dmini-store/actions/workflows/security.yml"><img src="https://github.com/junidevs/3dmini-store/actions/workflows/security.yml/badge.svg?branch=main" alt="Security"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Node.js-24-5fa04e?logo=nodedotjs&logoColor=white" alt="Node.js 24">
+  <img src="https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white" alt="TypeScript 6">
+  <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/NestJS-12-e0234e?logo=nestjs&logoColor=white" alt="NestJS 12">
+  <img src="https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white" alt="PostgreSQL 17">
+</p>
 
-[![CI](https://github.com/junidevs/3dmini-store/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/junidevs/3dmini-store/actions/workflows/ci.yml)
-[![Security](https://github.com/junidevs/3dmini-store/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/junidevs/3dmini-store/actions/workflows/security.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-![Node.js 24](https://img.shields.io/badge/Node.js-24-5fa04e?logo=nodedotjs&logoColor=white)
-![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)
-![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
-![NestJS 12](https://img.shields.io/badge/NestJS-12-e0234e?logo=nestjs&logoColor=white)
-![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
-
-[Quick start](#quick-start) · [Screenshots](#screenshots) · [Features](#what-is-inside) ·
-[Architecture](#architecture) · [Tests](#tests) · [AI agents](#working-with-ai-agents) ·
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
-
-</div>
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#what-is-inside">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#tests">Tests</a> ·
+  <a href="#working-with-ai-agents">AI agents</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
 ## Screenshots
 
