@@ -7,6 +7,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import type { AbstractIntlMessages } from 'next-intl';
 import { Analytics } from '../../components/analytics';
 import { ConsentBanner } from '../../components/consent';
+import { JsonLd } from '../../components/json-ld';
 import { Providers } from '../../components/providers';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -124,13 +125,7 @@ export default async function LocaleLayout({
       className={`${geist.variable} ${geistMono.variable} ${shoulders.variable}`}
     >
       <body className="min-h-dvh">
-        <script
-          type="application/ld+json"
-          nonce={nonce}
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organization).replace(/</g, '\\u003c'),
-          }}
-        />
+        <JsonLd data={organization} nonce={nonce} />
         <a
           href="#main"
           className="focus:rounded-pill focus:bg-accent focus:text-accent-ink sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2"

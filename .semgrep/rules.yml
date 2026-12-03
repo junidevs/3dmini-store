@@ -27,4 +27,7 @@ rules:
     message: Admin/CMS content is plain text; never render raw HTML.
     severity: ERROR
     languages: [typescript]
+    paths:
+      exclude:
+        - apps/web/src/components/json-ld.tsx # escaped JSON-LD only
     pattern: '<$EL dangerouslySetInnerHTML={...} />'

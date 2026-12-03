@@ -9,6 +9,7 @@ import { type AppLocale, hrefFor } from '../../../../i18n/routing';
 import { ApiNotFound, api } from '../../../../lib/api';
 import { ProductViewer } from '../../../../components/product-viewer';
 import { AddToCart } from '../../../../components/cart';
+import { JsonLd } from '../../../../components/json-ld';
 import {
   ArButtons,
   DropCountdown,
@@ -204,16 +205,9 @@ export default async function ProductPage({ params }: { params: Params }) {
       className="atm-page bg-bg text-ink -mx-4 px-4 pt-6 pb-16 md:-mx-8 md:px-8"
     >
       {css ? <style nonce={nonce}>{css}</style> : null}
-      <script
-        type="application/ld+json"
+      <JsonLd
+        data={[productJsonLd(product, locale), breadcrumbJsonLd(product, locale)]}
         nonce={nonce}
-        // JSON-LD from our own data; '<' escaped so the payload cannot close the script tag.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify([
-            productJsonLd(product, locale),
-            breadcrumbJsonLd(product, locale),
-          ]).replace(/</g, '\\u003c'),
-        }}
       />
       <TrackView event="product_view" props={{ product: product.slug }} />
       <ViewPing slug={product.slug} />
