@@ -1,8 +1,34 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+  <img src="docs/assets/logo-light.svg" alt="" width="96" height="96">
+</picture>
+
 # 3dmini-store
 
-An open-source shop platform for 3D-printed miniatures: a storefront with an interactive 3D
-product stage, a back office, an API and a background worker. One command starts all of it
-locally, with no accounts or keys.
+**An open-source shop for 3D-printed miniatures, with an interactive 3D product stage.**
+
+A storefront, a back office, an API and a background worker in one TypeScript monorepo. Prices are
+calculated on the server, stock cannot be oversold, and one command starts the whole stack locally
+with no accounts or keys.
+
+[![CI](https://github.com/junidevs/3dmini-store/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/junidevs/3dmini-store/actions/workflows/ci.yml)
+[![Security](https://github.com/junidevs/3dmini-store/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/junidevs/3dmini-store/actions/workflows/security.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Node.js 24](https://img.shields.io/badge/Node.js-24-5fa04e?logo=nodedotjs&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![NestJS 12](https://img.shields.io/badge/NestJS-12-e0234e?logo=nestjs&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169e1?logo=postgresql&logoColor=white)
+
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [Features](#what-is-inside) ·
+[Architecture](#architecture) · [Tests](#tests) · [AI agents](#working-with-ai-agents) ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+</div>
+
+## Screenshots
 
 ![Product page with the 3D stage in dark mode](docs/assets/product-dark.png)
 
