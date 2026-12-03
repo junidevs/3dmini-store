@@ -14,7 +14,8 @@
      runs the Docker stack tests on those images. Attestations need a public repository (or
      GitHub Enterprise Cloud), so on other private plans the image job fails.
    - **Security** - gitleaks, osv-scanner, Semgrep (also weekly on Monday).
-   - **Release** - release-please opens a release PR with the next version and CHANGELOG.md.
+   - **Release** - skipped until `RELEASE_ENABLED=true` (and the workflow permission below);
+     then release-please opens a release PR with the next version and CHANGELOG.md.
    - **Terraform** - fmt + validate of all four stacks (when `infra/terraform` changes).
    - **Deploy** - skipped until `DEPLOY_ENABLED=true`.
 4. Repository settings needed once (or let the Terraform `github` stack set them):
