@@ -8,3 +8,7 @@ minimumReleaseAge: 4320
 onlyBuiltDependencies: []
 patchedDependencies:
   sonner@2.0.8: patches/sonner@2.0.8.patch
+
+# Security floors for transitive dependencies (osv-scanner in .github/workflows/security.yml).
+overrides:
+  cross-spawn: ^7.1.0 # GHSA-ghv9-86vm-4v8m

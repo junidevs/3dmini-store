@@ -1,5 +1,5 @@
 # Reviewed exceptions for osv-scanner (CI fails on any other finding).
-# All three are dev-only tooling dependencies and are absent from the production images
+# All of them are dev-only tooling dependencies and are absent from the production images
 # (verified 2026-11-23: node_modules of api/worker/migrate images contain none of them).
 # Remove each entry once the upstream package updates; the dates force a re-review.
 
@@ -17,3 +17,8 @@ reason = "glob 10 CLI; only via testcontainers -> archiver (test-only, CLI not u
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2027-01-31
 reason = "minimatch 9 ReDoS; only via testcontainers -> archiver -> glob on trusted local paths (test-only)"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-01-31
+reason = "minimatch 9 escape() mismatch, fixed only in 11.x; only via testcontainers -> archiver -> glob on trusted local paths, escape() not used (test-only)"
