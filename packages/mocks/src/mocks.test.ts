@@ -142,7 +142,7 @@ describe('handlers behave like the api', () => {
     });
     expect(down.body).toMatchObject({ status: 500, code: 'internal' });
     await expect(
-      fetch(`${BASE}/categories`, { headers: { 'x-mock-scenario': 'offline' } }),
+      call('/categories', { headers: { 'x-mock-scenario': 'offline' } }),
     ).rejects.toThrow();
   });
 });
